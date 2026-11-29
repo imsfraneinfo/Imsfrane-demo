@@ -157,6 +157,8 @@ jobs:
         run: python3 build_weekend_offers.py
       - name: Build demo About team
         run: python3 build_about_team.py
+      - name: Apply experimental Ahansal and Atlas visual identity
+        run: python3 build_visual_identity.py
       - name: Improve demo image clarity
         run: |
           python3 -m pip install Pillow==11.3.0
@@ -201,8 +203,6 @@ jobs:
         run: python3 build_rental_booking.py
       - name: Align AdSense with the active publisher
         run: python3 sync_adsense_publisher.py public
-      - name: Apply the Imsfrane identity to all public pages
-        run: python3 build_visual_identity.py
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
