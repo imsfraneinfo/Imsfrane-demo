@@ -1,97 +1,15 @@
-
-html body { background-color: #fff; color: #151515; }
-
-body.atnav-ready #siteHeader,
-body.atnav-ready .atnav-article-header,
-#atnavDrawer,
-body.atnav-ready .atnav-langmini-panel {
-  background: #fff !important;
-  border-color: #d5d5d5 !important;
-  color: #151515 !important;
-}
-#ims-footer,
-.site-footer {
-  background: #111 !important;
-  border-color: #333 !important;
-}
-body.atnav-ready #siteHeader .brand-content strong,
-body.atnav-ready .atnav-article-brand,
-body.atnav-ready #siteHeader .atnav-desktop a,
-body.atnav-ready .atnav-langmini-panel a,
-#atnavDrawer :is(.atnav-drawer-brand strong, .atnav-intro-title, .atnav-item, .atnav-submenu a, .atnav-languages a) {
-  color: #151515 !important;
-}
-body.atnav-ready #siteHeader .brand-content small,
-#atnavDrawer :is(.atnav-drawer-brand small, .atnav-label, .atnav-mark, .atnav-item-icon, .atnav-subicon, .atnav-chevron) {
-  color: #464646 !important;
-}
-#atnavDrawer :is(.atnav-drawer-top, .atnav-label-separated, .atnav-actions) {
-  border-color: #dedede;
-}
-body.atnav-ready :is(.atnav-open, .atnav-langmini-trigger, .ims-member-entry),
-#atnavDrawer :is(.atnav-close, .atnav-whatsapp, .atnav-languages a) {
-  background: #fff !important;
-  border-color: #b5b5b5 !important;
-  color: #151515 !important;
-}
-body.atnav-ready :is(.atnav-open, .atnav-langmini-trigger, .ims-member-entry):hover,
-body.atnav-ready .atnav-langmini-trigger[aria-expanded="true"],
-body.atnav-ready .atnav-langmini-panel a:is(:hover, :focus-visible, [aria-current="page"]),
-#atnavDrawer :is(.atnav-close, .atnav-whatsapp):hover {
-  background: #eee !important;
-  color: #151515 !important;
-}
-body.atnav-ready #siteHeader .header-book-button,
-body.atnav-ready .atnav-article-book,
-#atnavDrawer .atnav-book {
-  background: #171717 !important;
-  border-color: #171717 !important;
-  color: #fff !important;
-}
-body.atnav-ready #siteHeader .atnav-desktop a:is(:hover, [aria-current="page"]),
-#atnavDrawer :is(.atnav-item, .atnav-submenu a):is(:hover, [aria-current="page"]),
-#atnavDrawer .atnav-drawer-brand:hover strong {
-  text-decoration: underline;
-  text-underline-offset: .25em;
-}
-#atnavDrawer .atnav-drawer-brand:focus-visible {
-  outline: 2px solid #333;
-  outline-offset: 5px;
-}
-#ims-footer .fp-cta {
-  background: #fff !important;
-  border-color: #fff !important;
-  color: #111 !important;
-}
-#ims-footer .fp-cta:hover { background: #dedede !important; }
-
-/* Give labels over busy photographs an opaque reading surface. */
-html body main.rando .mosaic .stamp,
-html body .hp-home .hp-activity-grid > .hp-activity-card > .hp-activity-image > .hp-photo-tag,
-html body .hp-home .hp-destination-label,
-html body .hero-badge {
-  background: #fff !important;
-  color: #151515 !important;
-  border-color: #dedede !important;
-  text-shadow: none;
-}
-html body :is(.hp-destination-label, .hero .hero-badge) { border-radius: 4px; }
-html body .hp-destination-label { padding: .45em .7em; }
-html body .hero-badge :is(b, span, strong) { color: #151515 !important; }
-::selection { background: #191919; color: #fff; }
-
 /* Imsfrane forest green, gold and cream. */
 :root {
-  --atlas-paper: #f8f6ef;
-  --atlas-nav: #09291d;
+  --atlas-paper: #f7f2e5;
+  --atlas-nav: #0c2c23;
   --atlas-nav-panel: #113726;
   --atlas-nav-line: #d5b45a88;
   --atlas-white: #fffdf7;
   --atlas-ink: #17392e;
-  --atlas-forest: #12473c;
+  --atlas-forest: #173e35;
   --atlas-muted: #4c6458;
   --atlas-line: #e5e8dc;
-  --atlas-gold: #e5b946;
+  --atlas-gold: #e5bc56;
   --atlas-gold-hover: #f1d995;
 }
 html body {
@@ -228,10 +146,10 @@ html body :is(.atnav-close, .atnav-whatsapp, .atnav-langmini-trigger, .atnav-ope
   color: inherit;
 }
 html body .hp-hero :is(.hp-slide-arrow, .hp-slide-dot) {
-  border-color: #f8f6ef;
+  border-color: #f7f2e5;
 }
 html body .hp-hero .hp-slide-dot.is-active {
-  background: #f8f6ef;
+  background: #f7f2e5;
 }
 @media (min-width: 861px) {
   html body .hp-home .hp-hero-content {
@@ -245,72 +163,94 @@ html body .hp-home .hp-hero :is(.hp-eyebrow, .hp-hero-foot, .hp-hero-picture-not
 }
 html body .hp-home .hp-hero .hp-hero-picture-note > span { color: var(--atlas-ink) !important; }
 
-/* Keep hero photographs clear of decorative labels and captions. */
-html body :is(
-  .ky-hero-photo > .ky-hero-photo-label,
-  .quad-r-media :is(.quad-r-badge, .quad-r-vertical),
-  .hero-media :is(.hero-badge, .hero-vert),
-  main.rando .hero .mosaic .stamp,
-  .founder-hero .founder-photo figcaption,
-  .members-cover > :is(#heroEyebrow, #heroTitle, #heroDescription)
-) {
-  display: none !important;
+/* Shared reading surfaces, typography and actions on the public pages. */
+:root {
+  --atlas-heading: "Cormorant Garamond", Georgia, serif;
+  --atlas-radius: 14px;
+  --atlas-card-shadow: 0 12px 32px #0c2c2310;
 }
 
-/* Keep headings and actions in their own row below full-bleed photos. */
-html body :is(.article-hero, .ims-weekend .wk-hero, .team-about .founder-hero, .error-page) {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  padding: 0;
-  min-height: 0;
-  align-items: start;
+html:not([lang|="ar"]) body main :is(h1, h2),
+html:not([lang|="ar"]) body #ims-footer .fp-cta-title {
+  font-family: var(--atlas-heading);
 }
-html body :is(.article-hero > img, .ims-weekend .wk-hero > img, .team-about .founder-hero .founder-photo, .error-background) {
-  position: relative;
-  inset: auto;
-  z-index: auto;
-  grid-row: 1;
-  width: 100%;
-  height: clamp(240px, 52vw, 580px);
+
+html body :is(.hp-activity-card, .gp-card, .stay-card, .journal-card, .sp-card,
+  .vt-card, .ky-service, .wk-stage) {
+  border-radius: var(--atlas-radius);
+  border-color: var(--atlas-line);
+  box-shadow: var(--atlas-card-shadow);
 }
-html body :is(.error-background img, .team-about .founder-photo img) {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+
+html body :is(.hp-button, .btn-gold, .enquiry-email, .wo-btn, .wk-btn-primary,
+  .ky-btn-primary, .gp-btn-primary, .sp-cart-add, .camp-btn, .fp-cta) {
+  border-radius: 8px;
 }
-html body .article-shade {
-  display: none;
+
+html body :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
-html body :is(.ims-weekend .wk-hero, .team-about .founder-hero, .error-background, .members-cover)::after,
-html body .members-cover::before {
+
+html body :is(.hp-hero, #siteHeader, #atnavDrawer, #ims-footer)
+  :is(a, button):focus-visible {
+  outline-color: var(--atlas-gold-hover);
+}
+
+/* Frame the real photo gallery and keep the text aligned with the navigation. */
+html body .hp-home .hp-hero {
+  background: linear-gradient(125deg, var(--atlas-forest), var(--atlas-nav) 74%);
+}
+
+html body .hp-home .hp-hero-content {
+  background: none;
+}
+
+html body .hp-home .hp-hero-content::after {
   content: none;
 }
-html body :is(.article-hero-text, .ims-weekend .wk-hero > .wk-wrap, .team-about .founder-hero .team-heading) {
-  grid-row: 2;
-  width: min(1120px, calc(100% - 40px));
-  max-width: none;
-  margin: 0 auto;
-  padding: clamp(24px, 5vw, 58px) 0;
-}
-html body .article-hero {
-  background: var(--atlas-nav);
-}
-html body .error-content {
-  grid-row: 2;
-  margin: clamp(20px, 5vw, 56px) auto;
+
+html body .hp-home .hp-hero-visual {
+  border: 1px solid var(--atlas-nav-line);
+  border-radius: var(--atlas-radius);
 }
 
-/* Keep the back-to-top button below WhatsApp, with room for the safe area. */
-html body a.floating-whatsapp {
-  background: #25d366 !important;
-  color: #fff !important;
+html body .hp-home .hp-hero-picture-note {
+  padding: 8px 13px;
+  border-radius: 8px;
 }
 
-html body:has(.back-to-top) a.floating-whatsapp {
-  bottom: calc(72px + env(safe-area-inset-bottom));
+html body .hp-home .hp-hero-content > p {
+  font-size: 1rem;
+  line-height: 1.65;
 }
 
-html body .back-to-top {
-  bottom: calc(18px + env(safe-area-inset-bottom));
+@media (min-width: 861px) {
+  html body .hp-home .hp-hero-inner {
+    grid-template-columns: minmax(0, 46%) minmax(0, 54%);
+    min-height: clamp(560px, 78vh, 770px);
+  }
+  html body .hp-home .hp-hero-content {
+    padding-inline: clamp(26px, 4.6vw, 86px) clamp(20px, 2.7vw, 50px);
+  }
+  html body .hp-home .hp-hero h1 {
+    font-size: clamp(48px, 6.2vw, 104px) !important;
+  }
+  html body .hp-home .hp-hero-visual {
+    margin-block: 28px 48px;
+    margin-inline-end: clamp(24px, 4.6vw, 86px);
+    min-height: 0;
+  }
+}
+
+@media (max-width: 860px) {
+  html body .hp-home .hp-hero-visual {
+    margin: 0 16px 34px;
+    min-height: clamp(260px, 68vw, 460px);
+  }
+}
+
+html body .hp-home .hp-hero-picture-note {
+  inset-inline-start: 16px;
+  inset-inline-end: auto;
 }
