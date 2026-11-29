@@ -314,3 +314,9 @@ html body:has(.back-to-top) a.floating-whatsapp {
 html body .back-to-top {
   bottom: calc(18px + env(safe-area-inset-bottom));
 }
+
+@media (max-width: 860px) {
+  html body .hp-home .hp-hero-content {
+    background: transparent;
+  }
+}
