@@ -191,6 +191,8 @@ def build(root, prefix):
 
         home_path = root / lang / "index.html"
         home = BeautifulSoup(home_path.read_text(encoding="utf-8"), "html.parser")
+        if home.select_one(".hp-activity-card.hp-ouzoud"):
+            continue
         more = home.select_one("details.ims-more")
         grid = more.find_previous_sibling(class_="hp-activity-grid") if more else None
         if grid is None:
