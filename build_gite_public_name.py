@@ -28,6 +28,14 @@ def update_public_name(root):
                 match = re.search(r'<html\b[^>]*\blang=["\'](fr|en|es|ar)', source, re.I)
                 language = match[1].lower() if match else "fr"
             updated = OLD_NAMES.sub(lambda _: NAMES[language], updated)
+            if language == "fr":
+                updated = re.sub(r"\bau Notre gîte", "dans notre gîte", updated)
+                updated = re.sub(r"\bdu Notre gîte", "de notre gîte", updated)
+                updated = re.sub(r"\ble Notre gîte", "notre gîte", updated)
+            if language == "en":
+                updated = updated.replace("at Our gîte", "at our gîte")
+            if language == "es":
+                updated = re.sub(r"\bel Nuestro alojamiento", "nuestro alojamiento", updated)
         if path.name == "dashboard-pro.js":
             for language, name in NAMES.items():
                 updated = re.sub(
