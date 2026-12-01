@@ -30,7 +30,7 @@ function rerender(){
       const doc=document.getElementById("giteExperienceFrame")?.contentDocument;
       if(doc)doc.querySelectorAll("[data-ims-favorite]").forEach(b=>icon(b,b.dataset.imsFavorite));
     }
-function matchLink(a){if(!a)return null;try{let u=new URL(a.getAttribute("href"),location.href);if(u.origin!==location.origin)return null;let match=u.pathname.match(/\/(fr|en|ar|es)\/(gite-atlas|rafting|kayak|camping|randonnee|vtt|quad|hebergement)(?:\.html|\/)?$/);return match?.[2]||null}catch(e){return null}}
+function matchLink(a){if(!a)return null;try{let u=new URL(a.getAttribute("href"),location.href);if(u.origin!==location.origin)return null;let match=u.pathname.match(/\/(fr|en|ar|es)\/(hebergement-2|gite-atlas|rafting|kayak|camping|randonnee|vtt|quad|hebergement)(?:\.html|\/)?$/);return match?.[2]==="hebergement-2"?"gite-atlas":match?.[2]||null}catch(e){return null}}
 function button(slug,detail){
  let b=document.createElement("button");b.type="button";b.className=detail?"ims-fav-detail":"ims-fav-heart";b.dataset.imsFavorite=slug;
  b.append(heartSvg());
@@ -70,7 +70,8 @@ function place(){
   const slug=links.map(matchLink).find(Boolean);
   if(slug)addHeart(slug,card);
  });
- const slug=location.pathname.match(/\/(gite-atlas|rafting|kayak|camping|randonnee|vtt|quad|hebergement)(?:\.html|\/)?$/)?.[1];
+ let slug=location.pathname.match(/\/(hebergement-2|gite-atlas|rafting|kayak|camping|randonnee|vtt|quad|hebergement)(?:\.html|\/)?$/)?.[1];
+ if(slug==="hebergement-2")slug="gite-atlas";
  if(slug&&!document.getElementById("imsFavDetailButton")){
   const h=document.querySelector("main h1")||document.querySelector("h1");
   if(h){let b=button(slug,true);b.id="imsFavDetailButton";const actions=slug==="kayak"?document.querySelector(".ky-hero-actions"):null;if(actions)actions.append(b);else h.insertAdjacentElement("afterend",b)}
