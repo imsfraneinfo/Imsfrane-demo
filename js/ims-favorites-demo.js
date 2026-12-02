@@ -1,9 +1,9 @@
 /* Demo-wide account favorites: all 15 home activities, activity listings and detail pages. */
 (function(){
 "use strict";
-const m=location.pathname.match(/^\/(?:Imsfrane-demo\/)?(fr|en|ar|es)\//);
+const m=location.pathname.match(/^\/(?:Imsfrane-demo\/)?(?:(fr|en|ar|es)\/|(?:maison|auberge)(?:\/|$))/);
 if(!m)return;
-const lang=m[1],catalog=["gite-atlas","gite-atlas","gite-atlas","gite-atlas","gite-atlas","rafting","kayak","camping","randonnee","vtt","quad","hebergement","tubing","jetski","4x4","passage","zrkan","anergui","almou","ahidous"],tags={
+const lang=m[1]||"fr",catalog=["gite-atlas","gite-atlas","gite-atlas","gite-atlas","gite-atlas","rafting","kayak","camping","randonnee","vtt","quad","hebergement","tubing","jetski","4x4","passage","zrkan","anergui","almou","ahidous"],tags={
  fr:{save:"Ajouter aux favoris",remove:"Retirer des favoris",login:"Connectez-vous pour enregistrer vos favoris.",saved:"Ajouté à vos favoris",removed:"Retiré de vos favoris",error:"Impossible d’enregistrer ce favori."},
  en:{save:"Add to favorites",remove:"Remove from favorites",login:"Sign in to save your favorites.",saved:"Added to favorites",removed:"Removed from favorites",error:"Could not save this favorite."},
  ar:{save:"إضافة إلى المفضلة",remove:"إزالة من المفضلة",login:"سجّل الدخول لحفظ الأنشطة المفضلة.",saved:"أُضيف إلى المفضلة",removed:"أُزيل من المفضلة",error:"تعذّر حفظ النشاط المفضل."},
@@ -30,7 +30,8 @@ function rerender(){
       const doc=document.getElementById("giteExperienceFrame")?.contentDocument;
       if(doc)doc.querySelectorAll("[data-ims-favorite]").forEach(b=>icon(b,b.dataset.imsFavorite));
     }
-function matchLink(a){if(!a)return null;try{let u=new URL(a.getAttribute("href"),location.href);if(u.origin!==location.origin)return null;let match=u.pathname.match(/\/(fr|en|ar|es)\/(hebergement-2|gite-atlas|rafting|kayak|camping|randonnee|vtt|quad|hebergement)(?:\.html|\/)?$/);return match?.[2]==="hebergement-2"?"gite-atlas":match?.[2]||null}catch(e){return null}}
+function offerKey(slug){return {auberge:"gite-atlas","hebergement-2":"gite-atlas",maison:"hebergement"}[slug]||slug||null}
+function matchLink(a){if(!a)return null;try{let u=new URL(a.getAttribute("href"),location.href);if(u.origin!==location.origin)return null;let match=u.pathname.match(/^\/(?:Imsfrane-demo\/)?(?:(fr|en|ar|es)\/)?(auberge|maison|hebergement-2|gite-atlas|rafting|kayak|camping|randonnee|vtt|quad|hebergement)(?:\.html|\/)?$/);return offerKey(match?.[2])}catch(e){return null}}
 function button(slug,detail){
  let b=document.createElement("button");b.type="button";b.className=detail?"ims-fav-detail":"ims-fav-heart";b.dataset.imsFavorite=slug;
  b.append(heartSvg());
@@ -70,8 +71,8 @@ function place(){
   const slug=links.map(matchLink).find(Boolean);
   if(slug)addHeart(slug,card);
  });
- let slug=location.pathname.match(/\/(hebergement-2|gite-atlas|rafting|kayak|camping|randonnee|vtt|quad|hebergement)(?:\.html|\/)?$/)?.[1];
- if(slug==="hebergement-2")slug="gite-atlas";
+ let slug=location.pathname.match(/\/(auberge|maison|hebergement-2|gite-atlas|rafting|kayak|camping|randonnee|vtt|quad|hebergement)(?:\.html|\/)?$/)?.[1];
+ slug=offerKey(slug);
  if(slug&&!document.getElementById("imsFavDetailButton")){
   const h=document.querySelector("main h1")||document.querySelector("h1");
   if(h){let b=button(slug,true);b.id="imsFavDetailButton";const actions=slug==="kayak"?document.querySelector(".ky-hero-actions"):null;if(actions)actions.append(b);else h.insertAdjacentElement("afterend",b)}

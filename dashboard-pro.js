@@ -166,7 +166,7 @@ let currentUser=null,storedName="",tab="home";
 const getLang=()=>langs.includes(document.documentElement.lang)?document.documentElement.lang:"fr";
 const tr=()=>translations[getLang()];
 const el=id=>document.getElementById(id);
-const path=slug=>base+getLang()+"/"+(slug==="gite-atlas"?"hebergement-2/":slug+".html");
+const path=slug=>base+(slug==="gite-atlas"||slug==="hebergement"?(getLang()==="fr"?"":getLang()+"/")+(slug==="gite-atlas"?"auberge/":"maison/"):getLang()+"/"+slug+".html");
 const safe=(fn,fallback)=>{try{return fn()}catch(_e){return fallback}};
 
 let favoriteIds=[],storedPhone="",storedAvatar="",apiPromise=null;

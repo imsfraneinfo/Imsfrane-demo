@@ -1,7 +1,7 @@
 {
-  "official_commit": "c3ec0e71eb2e21b207edcb52491b43cdbfe80ac1",
+  "official_commit": "e541f3a0ca08738e88c41d6204bad81e78d99a9d",
   "changes": [
-    "exact official mirror with demo hosting paths and noindex"
+    "official snapshot with demo hosting paths, noindex and accommodation routes"
   ],
   "locales": [
     "fr",
