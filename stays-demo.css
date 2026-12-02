@@ -65,3 +65,34 @@
   font-size: clamp(12px, 2.8vw, 15px);
   line-height: 1.25;
 }
+
+/* A short landscape hero leaves both accommodation choices in view. */
+.stay-main .stay-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(94px, 17vw, 156px);
+  margin-block: 16px 12px;
+  padding: 12px clamp(14px, 4vw, 38px);
+  border-radius: 16px;
+  background:
+    linear-gradient(90deg, rgba(5, 29, 21, .91), rgba(5, 29, 21, .46)),
+    url("/Imsfrane-demo/images/optimized/hero-ahansal-gorge-640.avif") center 52% / cover,
+    #16372a;
+}
+
+.stay-main[dir="rtl"] .stay-intro {
+  background-image:
+    linear-gradient(270deg, rgba(5, 29, 21, .91), rgba(5, 29, 21, .46)),
+    url("/Imsfrane-demo/images/optimized/hero-ahansal-gorge-640.avif");
+}
+
+.stay-main .stay-intro .stay-eyebrow,
+.stay-main .stay-intro h1 {
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+}
+
+.stay-main .stay-intro h1 {
+  margin-block: 6px 0;
+}
