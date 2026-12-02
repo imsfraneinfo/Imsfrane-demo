@@ -20,6 +20,29 @@ HELP_ES = "¿Necesitas ayuda para preparar tu estancia?"
 BOARD_AR = "الإقامة في دار ضيافتنا بإمسفران، مع دش ومرحاض خاصين بكل غرفة وخيارَي نصف الإقامة والإقامة الكاملة."
 
 
+HOUSE_DESCRIPTIONS = {
+    "fr": "Deux appartements à louer près de l’oued Ahansal à Tilouguite, à 300 ou 250 DH par nuit selon le logement.",
+    "en": "Two apartments for rent near the Ahansal River in Tilouguite, at 300 or 250 MAD per night depending on the apartment.",
+    "es": "Dos apartamentos en alquiler cerca del río Ahansal, en Tilouguite, por 300 o 250 MAD por noche según el alojamiento.",
+    "ar": "شقتان للكراء قرب وادي أحنصال في تيلوكيت، بسعر 300 أو 250 درهمًا لليلة حسب الشقة.",
+}
+SOCIAL_LOCALES = {"fr": "fr_FR", "en": "en_GB", "es": "es_ES", "ar": "ar_MA"}
+
+
+def house_metadata(source, language):
+    source = re.sub(
+        r'<meta content="[^"]*" ((?:name|property)="(?:description|og:description|twitter:description)")/>',
+        lambda match: f'<meta content="{HOUSE_DESCRIPTIONS[language]}" {match[1]}/>',
+        source,
+    )
+    tags = f'<meta content="{SOCIAL_LOCALES[language]}" property="og:locale"/>'
+    for alternate, locale in SOCIAL_LOCALES.items():
+        if alternate != language:
+            tags += f'<meta content="{locale}" property="og:locale:alternate"/>'
+    source = re.sub(r'<meta content="[^"]*" property="og:locale:alternate"/>', '', source)
+    return re.sub(r'<meta content="[^"]*" property="og:locale"/>', tags, source)
+
+
 def offer_route(language, offer):
     return f"/{language}/{offer}/" if language != "fr" else f"/{offer}/"
 
@@ -75,6 +98,8 @@ def update_site(root):
             new_page = path_at(root, route)
             source = new_page.read_text() if new_page.exists() else old_page.read_text()
             source = update_menu(update_links(source), language)
+            if new_slug == "maison":
+                source = house_metadata(source, language)
             if language == "es":
                 source = source.replace("Besoin d’aide pour préparer votre séjour ?", HELP_ES)
             if language == "ar" and new_slug == "auberge":
