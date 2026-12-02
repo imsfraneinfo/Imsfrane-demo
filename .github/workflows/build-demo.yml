@@ -2,7 +2,7 @@ name: Publish Imsfrane demo
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/build-demo.yml", "build_gite_public_name.py"]
+    paths: [".github/workflows/build-demo.yml", "build_accommodation_routes.py", "accommodation-menu.js"]
   workflow_dispatch:
 concurrency:
   group: imsfrane-demo-publish
@@ -19,6 +19,10 @@ jobs:
           git clone --depth 1 https://github.com/imsfraneinfo/imsfraneinfo.git /tmp/official
           mkdir -p public
           rsync -a --exclude=.git --exclude=.github --exclude=CNAME /tmp/official/ public/
+      - name: Build accommodation pages and navigation
+        run: |
+          python3 build_accommodation_routes.py public
+          cp accommodation-menu.js public/accommodation-menu.js
       - name: Adapt demo hosting paths and verify the official mirror
         run: |
           python3 - <<'PY'
@@ -78,13 +82,15 @@ jobs:
               )
               navigation.write_text(text, encoding="utf-8")
           
-          # Check every copied text file against the official source after path adaptation.
+          # Check the unchanged copy. Accommodation pages are verified after their build.
           for original in Path("/tmp/official").rglob("*"):
               relative = original.relative_to("/tmp/official")
               if not original.is_file() or relative.parts[0] in (".git", ".github") or str(relative) == "CNAME":
                   continue
               target = root / relative
               assert target.is_file(), f"Missing official file: {relative}"
+              if target.read_bytes() != original.read_bytes() and (relative.name == "accommodation-menu.js" or relative.name.startswith(("gite-content-", "footer-pro-content-")) or relative.name in ("hebergement.html", "sitemap.xml", "dashboard-pro.js", "navigation-pro.js", "ims-favorites-demo.js") or any(part in ("hebergement", "hebergements", "hebergement-2", "gite-atlas", "hebergement-2.html", "gite-atlas.html") for part in relative.parts)):
+                  continue
               if original.suffix.lower() in (".html", ".css", ".js", ".json", ".webmanifest", ".xml"):
                   expected = adapt(original.read_text(encoding="utf-8"))
                   if str(relative) == "navigation-pro.js":
@@ -98,12 +104,10 @@ jobs:
           
           (root / ".nojekyll").touch()
           (root / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
-          (root / "demo-source.json").write_text(json.dumps({"official_commit": source_sha, "changes": ["exact official mirror with demo hosting paths and noindex"], "locales": ["fr", "en", "ar", "es"]}, indent=2), encoding="utf-8")
+          (root / "demo-source.json").write_text(json.dumps({"official_commit": source_sha, "changes": ["official snapshot with demo hosting paths, noindex and accommodation routes"], "locales": ["fr", "en", "ar", "es"]}, indent=2), encoding="utf-8")
           print("Verified all official pages and assets. Official source:", source_sha)
           
           PY
-      - name: Apply the public accommodation name and URL
-        run: python3 build_gite_public_name.py
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

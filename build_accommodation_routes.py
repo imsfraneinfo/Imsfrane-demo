@@ -1,0 +1,135 @@
+"""Publish the accommodation selector and each offer at its public address."""
+
+import re
+import sys
+from pathlib import Path
+
+LOCALES = {
+    "fr": "Notre gîte",
+    "en": "Our gîte",
+    "es": "Nuestro alojamiento",
+    "ar": "دار ضيافتنا",
+}
+OLD_OFFER = re.compile(r"/(fr|en|es|ar)/(hebergement-2|gite-atlas|hebergement)(?:/|\.html)(?![\w/.-])")
+MENU = re.compile(
+    r'<section class="stay-menu"><button(?=[^>]*id="atnavAccommodation")[^>]*>'
+    r'(.*?)<span class="atnav-chevron">.*?</button>.*?</section>',
+    re.S,
+)
+HELP_ES = "¿Necesitas ayuda para preparar tu estancia?"
+BOARD_AR = "الإقامة في دار ضيافتنا بإمسفران، مع دش ومرحاض خاصين بكل غرفة وخيارَي نصف الإقامة والإقامة الكاملة."
+
+
+def offer_route(language, offer):
+    return f"/{language}/{offer}/" if language != "fr" else f"/{offer}/"
+
+
+def path_at(root, route):
+    return root / route.strip("/") / "index.html"
+
+
+def update_links(source):
+    # Keep language-specific canonical and social URLs explicit for the clean routes.
+    old_paths = {
+        f"/{language}/{slug}{suffix}": offer_route(language, offer)
+        for language in LOCALES
+        for slug, offer in (("hebergement", "maison"), ("hebergement-2", "auberge"), ("gite-atlas", "auberge"))
+        for suffix in ("/", ".html")
+    }
+    return OLD_OFFER.sub(lambda match: old_paths[match[0]], source)
+
+
+def redirect(language, route, title):
+    return (
+        f'<!doctype html><html lang="{language}"' + (' dir="rtl"' if language == "ar" else "") +
+        f'><head><meta charset="utf-8"><title>{title}</title>'
+        '<meta name="robots" content="noindex,follow">'
+        f'<link rel="canonical" href="https://imsfrane.com{route}">'
+        f'<script>location.replace("{route}"+location.search+location.hash)</script>'
+        f'<meta http-equiv="refresh" content="0;url={route}"></head>'
+        f'<body><a href="{route}">{title}</a></body></html>\n'
+    )
+
+
+def update_menu(source, language):
+    return MENU.sub(
+        lambda match: f'<a class="atnav-item" href="/{language}/hebergements/">{match[1]}</a>',
+        source,
+    )
+
+
+def update_site(root):
+    for language, title in LOCALES.items():
+        folder = root / language
+        hub = folder / "hebergements" / "index.html"
+        hub_source = update_menu(update_links(hub.read_text()), language)
+        hub_source = re.sub(r'(<div class="stay-intro">.*?</h1>).*?</div>', r'\1</div>', hub_source, count=1, flags=re.S)
+        hub_source = re.sub(r'<span class="stay-eyebrow">0[12] · .*?</span>', '', hub_source)
+        hub_source = re.sub(r' · (?:4 ou 7 personnes selon l’appartement|4 or 7 guests depending on the apartment|4 o 7 personas según el apartamento|أربعة أو سبعة أشخاص حسب الشقة)', '', hub_source)
+        hub_source = re.sub(r'(?:Jusqu’à 30 personnes|Up to 30 guests|Hasta 30 personas|حتى 30 شخصًا) · ', '', hub_source)
+        hub.write_text(hub_source)
+
+        for old_slug, new_slug in (("hebergement", "maison"), ("hebergement-2", "auberge")):
+            route = offer_route(language, new_slug)
+            old_page = folder / old_slug / "index.html"
+            new_page = path_at(root, route)
+            source = new_page.read_text() if new_page.exists() else old_page.read_text()
+            source = update_menu(update_links(source), language)
+            if language == "es":
+                source = source.replace("Besoin d’aide pour préparer votre séjour ?", HELP_ES)
+            if language == "ar" and new_slug == "auberge":
+                source = source.replace(
+                    "الإقامة في دار ضيافتنا بإمسفران، مع دش ومرحاض خاصين بكل غرفة وخيارات الإقامة مع الوجبات.",
+                    BOARD_AR,
+                )
+            new_page.parent.mkdir(parents=True, exist_ok=True)
+            new_page.write_text(source)
+            page_title = re.search(r"<title>([^<]+)</title>", source)[1]
+            aliases = [old_slug, "gite-atlas"] if new_slug == "auberge" else [old_slug]
+            for alias in aliases:
+                index = folder / alias / "index.html"
+                index.parent.mkdir(parents=True, exist_ok=True)
+                index.write_text(redirect(language, route, page_title))
+                (folder / f"{alias}.html").write_text(redirect(language, route, page_title))
+
+        frame = root / f"gite-content-{language}.html"
+        source = re.sub(r"<h1>.*?</h1>", f"<h1>{title}</h1>", frame.read_text(), count=1, flags=re.S)
+        frame.write_text(update_links(source))
+        footer = root / f"footer-pro-content-{language}.json"
+        footer.write_text(update_links(footer.read_text()))
+
+    (root / "hebergement.html").write_text(redirect("fr", "/maison/", "Maison à louer"))
+    navigation = root / "navigation-pro.js"
+    navigation.write_text(navigation.read_text().replace(
+        r"(fr|en|ar|es)\//.test(location.pathname)",
+        r"(?:(?:fr|en|ar|es)\/|(?:maison|auberge)(?:\/|$))/.test(location.pathname)",
+    ).replace("gite=2&demo=", "stays=3&demo="))
+    favorites = root / "js/ims-favorites-demo.js"
+    favorites.write_text(favorites.read_text().replace(
+        r'/^\/(?:Imsfrane-demo\/)?(fr|en|ar|es)\//',
+        r'/^\/(?:Imsfrane-demo\/)?(?:(fr|en|ar|es)\/|(?:maison|auberge)(?:\/|$))/',
+    ).replace('const lang=m[1],', 'const lang=m[1]||"fr",').replace(
+        r'/\/(fr|en|ar|es)\/(hebergement-2|',
+        r'/^\/(?:Imsfrane-demo\/)?(?:(fr|en|ar|es)\/)?(auberge|maison|hebergement-2|',
+    ).replace('(hebergement-2|gite-atlas|rafting', '(auberge|maison|hebergement-2|gite-atlas|rafting').replace(
+        'return match?.[2]==="hebergement-2"?"gite-atlas":match?.[2]||null',
+        'return offerKey(match?.[2])',
+    ).replace(
+        'function matchLink(a)', 
+        'function offerKey(slug){return {auberge:"gite-atlas","hebergement-2":"gite-atlas",maison:"hebergement"}[slug]||slug||null}\nfunction matchLink(a)',
+    ) if 'function offerKey(' not in favorites.read_text() else favorites.read_text())
+    source = favorites.read_text().replace('if(slug==="hebergement-2")slug="gite-atlas";', 'slug=offerKey(slug);')
+    favorites.write_text(source)
+    sitemap = root / "sitemap.xml"
+    sitemap.write_text(update_links(sitemap.read_text()))
+    dashboard = root / "dashboard-pro.js"
+    dashboard.write_text(dashboard.read_text().replace(
+        'base+getLang()+"/"+(slug==="gite-atlas"?"hebergement-2/":slug+".html")',
+        'base+(slug==="gite-atlas"||slug==="hebergement"'
+        '?(getLang()==="fr"?"":getLang()+"/")+(slug==="gite-atlas"?"auberge/":"maison/")'
+        ':getLang()+"/"+slug+".html")',
+    ))
+
+
+if __name__ == "__main__":
+    update_site(Path(sys.argv[1]))
