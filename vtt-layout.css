@@ -1,0 +1,127 @@
+/* Shared typography and photo proportions for the four VTT pages. */
+.vt-page {
+  --vtt-text: Inter, Arial, sans-serif;
+  --vtt-display: "Playfair Display", Georgia, serif;
+  font-family: var(--vtt-text);
+}
+
+html[lang="ar"] .vt-page {
+  --vtt-text: "Imsfrane Tajawal", Tahoma, sans-serif;
+  --vtt-display: "Imsfrane Alexandria", Tahoma, sans-serif;
+  font-family: var(--vtt-text);
+}
+
+.vt-page .quad-r-main {
+  min-height: 0;
+}
+
+.vt-page .quad-r-copy {
+  min-width: 0;
+  padding-block: clamp(32px, 5vw, 72px);
+}
+
+.vt-page :is(.quad-r-copy h1, .vt-heading h2, .vt-rental h3, .vt-card h3, .vt-practical h2, .quad-r-badge b, .quad-r-stats strong) {
+  font-family: var(--vtt-display);
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.16;
+}
+
+.vt-page .quad-r-copy h1 {
+  font-size: clamp(42px, 5.8vw, 88px);
+  margin-block: 0 20px;
+}
+
+.vt-page .quad-r-copy h1 em {
+  font-weight: inherit;
+}
+
+html[lang="ar"] .vt-page .quad-r-copy h1 {
+  font-size: clamp(34px, 4.6vw, 66px);
+  line-height: 1.42;
+}
+
+.vt-page .quad-r-summary {
+  font-size: clamp(14px, 1.4vw, 16px);
+  line-height: 1.65;
+  margin-block-end: 20px;
+}
+
+.vt-page .quad-r-acts {
+  margin-block: 0 24px;
+}
+
+.vt-page .quad-r-stats strong {
+  font-size: clamp(19px, 2.1vw, 26px);
+}
+
+.vt-page .quad-r-media {
+  min-height: 0;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.vt-page .quad-r-shot img {
+  position: absolute;
+  inset: 0;
+}
+
+.vt-page .vt-heading h2 {
+  font-size: clamp(29px, 4vw, 52px);
+}
+
+.vt-page :is(.vt-rental h3, .vt-card h3, .vt-practical h2) {
+  font-size: clamp(23px, 2.6vw, 34px);
+}
+
+html[lang="ar"] .vt-page :is(.vt-heading h2, .vt-rental h3, .vt-card h3, .vt-practical h2) {
+  line-height: 1.45;
+}
+
+.vt-page :is(.vt-heading p, .vt-summary, .vt-practical p, details li) {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.vt-page :is(.vt-route, summary, .vt-price span, .vt-quote) {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.vt-page .vt-tags span {
+  font-size: 12px;
+}
+
+.vt-page :is(.vt-rental-copy, .vt-card-copy) {
+  padding: clamp(18px, 3vw, 32px);
+}
+
+.vt-page .vt-card-photo {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.vt-page .vt-gallery a {
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 650px) {
+  .vt-page .quad-r-media {
+    height: auto;
+    aspect-ratio: 16 / 10;
+  }
+
+  .vt-page .quad-r-copy h1 {
+    font-size: clamp(35px, 10vw, 58px);
+  }
+
+  .vt-page .quad-r-btn {
+    min-width: 0;
+    min-inline-size: min(140px, 100%);
+  }
+
+  .vt-page .vt-rental-photo {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+}
