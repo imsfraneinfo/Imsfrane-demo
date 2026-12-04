@@ -98,11 +98,11 @@ html[lang="ar"] .vt-page :is(.vt-heading h2, .vt-rental h3, .vt-card h3, .vt-pra
 
 .vt-page .vt-card-photo {
   height: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 4 / 3;
 }
 
 .vt-page .vt-gallery a {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 3 / 4;
 }
 
 @media (max-width: 650px) {
@@ -122,6 +122,27 @@ html[lang="ar"] .vt-page :is(.vt-heading h2, .vt-rental h3, .vt-card h3, .vt-pra
 
   .vt-page .vt-rental-photo {
     min-height: 0;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 4 / 3;
   }
+}
+
+/* Frame portraits around the riders instead of cropping every photo at the same height. */
+.vt-page .quad-r-big img {
+  object-position: 50% 0%;
+}
+
+.vt-page .quad-r-shot img[src$="IMG_7410.webp"] {
+  object-position: 50% 65%;
+}
+
+.vt-page .quad-r-shot img[src$="IMG_2667.webp"] {
+  object-position: 50% 82%;
+}
+
+.vt-page .vt-card-photo img[src$="IMG_2604.webp"] {
+  object-position: 50% 58%;
+}
+
+.vt-page .vt-rental-photo img {
+  object-position: 50% 54%;
 }
