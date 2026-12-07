@@ -2,7 +2,7 @@ name: Publish Imsfrane demo
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/build-demo.yml", "build_accommodation_routes.py", "accommodation-menu.js"]
+    paths: [".github/workflows/build-demo.yml", "build_accommodation_routes.py", "accommodation-menu.js", "build_survey_preview.py", "survey-preview-assets.patch"]
   workflow_dispatch:
 concurrency:
   group: imsfrane-demo-publish
@@ -17,6 +17,8 @@ jobs:
       - name: Copy the latest official website
         run: |
           git clone --depth 1 https://github.com/imsfraneinfo/imsfraneinfo.git /tmp/official
+          python3 build_survey_preview.py /tmp/official
+          git -C /tmp/official apply "$GITHUB_WORKSPACE/survey-preview-assets.patch"
           mkdir -p public
           rsync -a --exclude=.git --exclude=.github --exclude=CNAME /tmp/official/ public/
       - name: Build accommodation pages and navigation
@@ -104,7 +106,7 @@ jobs:
           
           (root / ".nojekyll").touch()
           (root / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
-          (root / "demo-source.json").write_text(json.dumps({"official_commit": source_sha, "changes": ["official snapshot with demo hosting paths, noindex and accommodation routes"], "locales": ["fr", "en", "ar", "es"]}, indent=2), encoding="utf-8")
+          (root / "demo-source.json").write_text(json.dumps({"official_commit": source_sha, "changes": ["official snapshot with demo hosting paths, accommodation routes and approved booking, homepage and VTT updates"], "locales": ["fr", "en", "ar", "es"]}, indent=2), encoding="utf-8")
           print("Verified all official pages and assets. Official source:", source_sha)
           
           PY
