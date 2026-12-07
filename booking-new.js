@@ -72,10 +72,13 @@ function calculate(){
  if(accommodationFits&&stay==='weekend')add(t[25],null,t[26]);
  selectedServices.forEach(a=>{if(people < (a.minGuests || 1) || (a.minGuests || 1) > limit)return;const qty = a.unit === 'person' ? people : (quadQuantities[a.id] ?? 1); if (!qty) return;const needsQuote = a.price === null || (a.maxGuests && people > a.maxGuests); add(a.name,needsQuote?null:a.price*qty,needsQuote?t[30]:a.price+' × '+qty);});
  $('summaryList').replaceChildren();lines.forEach(a=>{const li=document.createElement('li'),strong=document.createElement('strong'),small=document.createElement('div');strong.textContent=a.name;small.textContent=a.detail+' · '+(a.amount===null?t[30]:a.amount+currency);li.append(strong,small);$('summaryList').append(li)});
- const campingTooSmall = selectedServices.some(service => service.id === 'camping' && people < service.minGuests);
+ const campingTooSmall = selectedServices.some(service => ['camping', 'campMeals'].includes(service.id) && people < service.minGuests);
  if (groupConflict || campingTooSmall) {
    const notice = document.createElement('li');
-   notice.textContent = conflictMessage || t[38];
+   notice.textContent = conflictMessage || selectedServices
+     .filter(service => ['camping', 'campMeals'].includes(service.id) && people < service.minGuests)
+     .map(service => form.querySelector('[value="' + service.id + '"]').closest('label').querySelector('small').textContent)
+     .join(' · ');
    $('summaryList').append(notice);
  }
  $('emptySummary').hidden=lines.length>0 || campingTooSmall || groupConflict;$('total').textContent=quotes&&total===0?t[30]:total.toLocaleString()+currency;$('quoteNote').hidden=!quotes;
@@ -101,7 +104,15 @@ function syncBookingLanguageLinks(stay, people, children, arrival, departure, se
    link.href = url.href;
  }
 }
-form.addEventListener('input',calculate);form.addEventListener('change',calculate);
+form.addEventListener('input', event => {
+ const selected = event.target;
+ if (selected.checked && ['camping', 'campMeals'].includes(selected.value)) {
+   const other = selected.value === 'camping' ? 'campMeals' : 'camping';
+   form.querySelector('[value="' + other + '"]').checked = false;
+ }
+ calculate();
+});
+form.addEventListener('change', calculate);
 form.addEventListener('submit',e=>{
  e.preventDefault();const c=calculate();$('bookingError').textContent='';
  const emailChannel = e.submitter?.dataset.channel === 'email';
@@ -136,7 +147,9 @@ if (Array.from($('stay').options).some(option => option.value === selectedStay))
 }
 const selectedActivities = selection.getAll('activity');
 for (const input of form.querySelectorAll('[data-service]')) {
-  if (selectedActivities.includes(input.value)) input.checked = true;
+  if (selectedActivities.includes(input.value)) {
+    input.checked = input.value !== 'campMeals' || !selectedActivities.includes('camping');
+  }
 }
 for (const service of ['quadSolo', 'quadDuo']) {
   const quantity = Number(selection.get(service));
