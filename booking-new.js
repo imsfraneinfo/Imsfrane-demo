@@ -23,6 +23,14 @@ function calculate(){
  const people=Number($('guests').value)||1,start=$('arrival').value,end=hasStay?departure.value:'';
  const nights=start&&end?Math.round((Date.parse(end)-Date.parse(start))/86400000):0;
  const lines=[];let total=0,quotes=false;
+ const giteRate = stay === 'gite250' ? 250 : stay === 'gite350' ? 350 : 0;
+ const childrenInput = $('children');
+ $('children-field').hidden = !giteRate;
+ childrenInput.disabled = !giteRate;
+ childrenInput.required = Boolean(giteRate);
+ childrenInput.max = people;
+ const children = giteRate ? childrenInput.valueAsNumber : 0;
+ const adults = people - children;
  const limit=stay==='house'?4:stay==='apartment2'?7:stay==='none'?60:30;
  $('guests').max=limit;
  const selectedServices = [...form.querySelectorAll('[data-service]:checked')]
@@ -53,8 +61,14 @@ function calculate(){
   const label=$('stay').selectedOptions[0].textContent.split(' · ')[0];
   add(label,rate*Math.max(nights,1),rate+' × '+Math.max(nights,1)+' '+t[33]);
  }
- if(accommodationFits&&stay==='gite250')add(t[21],250*people*Math.max(nights,1),'250 × '+people+' × '+Math.max(nights,1)+' '+t[33]);
- if(accommodationFits&&stay==='gite350')add(t[23],350*people*Math.max(nights,1),'350 × '+people+' × '+Math.max(nights,1)+' '+t[33]);
+ if (accommodationFits && giteRate && childrenInput.validity.valid) {
+  const childRate = giteRate / 2;
+  const rates = [];
+  if (adults) rates.push(adults + ' × ' + giteRate);
+  if (children) rates.push(children + ' × ' + childRate);
+  const detail = '(' + rates.join(' + ') + ') × ' + nights + ' ' + t[33];
+  add(t[stay === 'gite250' ? 21 : 23], (adults * giteRate + children * childRate) * nights, detail);
+ }
  if(accommodationFits&&stay==='weekend')add(t[25],null,t[26]);
  selectedServices.forEach(a=>{if(people < (a.minGuests || 1) || (a.minGuests || 1) > limit)return;const qty = a.unit === 'person' ? people : (quadQuantities[a.id] ?? 1); if (!qty) return;const needsQuote = a.price === null || (a.maxGuests && people > a.maxGuests); add(a.name,needsQuote?null:a.price*qty,needsQuote?t[30]:a.price+' × '+qty);});
  $('summaryList').replaceChildren();lines.forEach(a=>{const li=document.createElement('li'),strong=document.createElement('strong'),small=document.createElement('div');strong.textContent=a.name;small.textContent=a.detail+' · '+(a.amount===null?t[30]:a.amount+currency);li.append(strong,small);$('summaryList').append(li)});
@@ -66,12 +80,13 @@ function calculate(){
  }
  $('emptySummary').hidden=lines.length>0 || campingTooSmall || groupConflict;$('total').textContent=quotes&&total===0?t[30]:total.toLocaleString()+currency;$('quoteNote').hidden=!quotes;
  $('campNote').hidden=!form.querySelector('[value="camping"]:checked');$('raftNote').hidden=!form.querySelector('[value^="raft"]:checked');
- syncBookingLanguageLinks(stay, people, start, end, selectedServices, quadQuantities);
- return {people,nights,lines,total,quotes,stay};
+ syncBookingLanguageLinks(stay, people, children, start, end, selectedServices, quadQuantities);
+ return {people,children,nights,lines,total,quotes,stay};
 }
-function syncBookingLanguageLinks(stay, people, arrival, departure, selectedServices, quantities) {
+function syncBookingLanguageLinks(stay, people, children, arrival, departure, selectedServices, quantities) {
  const bookingState = new URLSearchParams();
  if (Number.isInteger(people) && people >= 1 && people <= 60) bookingState.set('guests', people);
+ if (Number.isInteger(children) && children > 0 && children <= people) bookingState.set('children', children);
  if (stay !== 'none') bookingState.set('stay', stay);
  if (arrival) bookingState.set('arrival', arrival);
  if (departure) bookingState.set('departure', departure);
@@ -96,7 +111,8 @@ form.addEventListener('submit',e=>{
  if(!c.lines.length){$('bookingError').textContent=t[36];return;}
  if(c.stay!=='none'&&(!Number.isInteger(c.nights)||c.nights<1||c.nights>45)){$('bookingError').textContent=t[37];return;}
  if($('arrival').value<date){$('arrival').focus();return;}
- const msg=[(arabic ? 'مسفران · ' : 'IMSFRANE · ')+t[6],t[10]+': '+$('name').value,t[11]+': '+$('phone').value,t[12]+': '+$('email').value,t[8]+': '+$('arrival').value,t[9]+': '+(c.stay==='none'?'':$('departure').value),t[7]+': '+c.people,'',t[56]+':',...c.lines.map(a=>'- '+a.name+' | '+a.detail+' | '+(a.amount===null?t[30]:a.amount+currency)),'',t[28]+': '+(c.quotes&&c.total===0?t[30]:c.total+currency+(c.quotes?' + '+t[40]:'')),t[13]+': '+$('notes').value,t[35]].join('\n');
+ const childCount = c.children ? [$('children-field').textContent.trim()+': '+c.children] : [];
+ const msg=[(arabic ? 'مسفران · ' : 'IMSFRANE · ')+t[6],t[10]+': '+$('name').value,t[11]+': '+$('phone').value,t[12]+': '+$('email').value,t[8]+': '+$('arrival').value,t[9]+': '+(c.stay==='none'?'':$('departure').value),t[7]+': '+c.people,...childCount,'',t[56]+':',...c.lines.map(a=>'- '+a.name+' | '+a.detail+' | '+(a.amount===null?t[30]:a.amount+currency)),'',t[28]+': '+(c.quotes&&c.total===0?t[30]:c.total+currency+(c.quotes?' + '+t[40]:'')),t[13]+': '+$('notes').value,t[35]].join('\n');
  if(e.submitter?.dataset.channel==='email'){
  window.ImsEnquiry.send(form,{kind:'booking',name:$('name').value.trim(),email:$('email').value.trim(),subject:t[6],message:msg},$('bookingSendStatus'),e.submitter);
  }else{window.open('https://wa.me/212667772551?text='+encodeURIComponent(msg),'_blank','noopener');}
@@ -109,6 +125,10 @@ for (const field of ['arrival', 'departure']) {
 const selectedGuests = Number(selection.get('guests'));
 if (Number.isInteger(selectedGuests) && selectedGuests >= 1 && selectedGuests <= 60) {
   $('guests').value = selectedGuests;
+}
+const selectedChildren = Number(selection.get('children'));
+if (Number.isInteger(selectedChildren) && selectedChildren >= 0 && selectedChildren <= Number($('guests').value)) {
+  $('children').value = selectedChildren;
 }
 const selectedStay = selection.get('stay');
 if (Array.from($('stay').options).some(option => option.value === selectedStay)) {

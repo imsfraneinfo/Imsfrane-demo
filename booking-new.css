@@ -105,3 +105,7 @@
 #bookingNew .bk-choice small,
 #bookingNew .bk-summary p,
 #bookingNew .bk-error { font-size:14px; }
+
+.bk #children-field[hidden] {
+  display: none;
+}

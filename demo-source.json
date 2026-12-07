@@ -1,7 +1,7 @@
 {
   "official_commit": "792b7dce185863a0086141167cf725dffca1508a",
   "changes": [
-    "official snapshot with demo hosting paths, noindex and accommodation routes"
+    "official snapshot with demo hosting paths, accommodation routes and approved booking, homepage and VTT updates"
   ],
   "locales": [
     "fr",

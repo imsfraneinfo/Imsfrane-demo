@@ -146,3 +146,32 @@ html[lang="ar"] .vt-page :is(.vt-heading h2, .vt-rental h3, .vt-card h3, .vt-pra
 .vt-page .vt-rental-photo img {
   object-position: 50% 54%;
 }
+
+.vt-page .quad-r-media {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+}
+
+.vt-page .quad-r-shot img[src$="IMG_7410.webp"] {
+  object-position: 70% 65%;
+}
+
+.vt-page .quad-r-copy .vt-title-row {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+
+.vt-page .vt-title-row #imsFavDetailButton {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  min-inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  margin: 0;
+}
+
+.vt-page .vt-title-row .ims-heart-label {
+  display: none;
+}
