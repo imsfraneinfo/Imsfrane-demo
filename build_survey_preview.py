@@ -29,8 +29,11 @@ copy={
 }
 for lang,c in copy.items():
     def home(text):
-        for label in ['Préparer mon séjour','Plan your stay','خطط لرحلتك','Prepara tu viaje']:
-            text=re.sub(r'(<a class="hp-button hp-button-outline"[^>]*>[^<]*)'+label,r'\g<1>'+c['book'],text)
+        text, count = re.subn(
+            r'(<a class="hp-button hp-button-outline"[^>]*><i[^>]*></i> )[^<]+',
+            lambda match: match[1] + c["book"], text, count=1,
+        )
+        assert count == 1, lang
         cards=re.findall(r'<article class="hp-activity-card hp-([^"]+)"[^>]*>.*?</article>',text,re.S)
         full=re.findall(r'<article class="hp-activity-card hp-[^"]+"[^>]*>.*?</article>',text,re.S)
         by_slug=dict(zip(cards,full))
