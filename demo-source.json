@@ -1,7 +1,7 @@
 {
-  "official_commit": "2b9ee6db35182d0b08573953b2ced908f60eb8ca",
+  "official_commit": "c3940a5866175b5e4a1223bc26bf400475a0cb64",
   "changes": [
-    "official snapshot with the approved full audit corrections"
+    "official snapshot with demo hosting paths, noindex and accommodation routes"
   ],
   "locales": [
     "fr",
