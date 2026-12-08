@@ -1,7 +1,7 @@
 {
-  "official_commit": "c3940a5866175b5e4a1223bc26bf400475a0cb64",
+  "official_commit": "3028e0b9b5c43e8e2f836ac26786e6082f188b3a",
   "changes": [
-    "official snapshot with approved booking estimate, rafting selection and cancellation wording"
+    "official snapshot with demo hosting paths, noindex and accommodation routes"
   ],
   "locales": [
     "fr",
