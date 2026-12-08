@@ -13,6 +13,9 @@ const groupConflictMessages = {
 };
 const groupConflictMessage = groupConflictMessages[document.documentElement.lang] || groupConflictMessages.en;
 const services=JSON.parse(document.getElementById('bookingServices').textContent);
+const raftingIds = new Set(['raft12', 'raft30', 'raft50', 'raft4']);
+const totalLabel = $('bookingTotalLabel');
+const totalCaption = totalLabel.textContent;
 function calculate(){
  const stay = $('stay').value;
  const hasStay = stay !== 'none';
@@ -81,7 +84,15 @@ function calculate(){
      .join(' · ');
    $('summaryList').append(notice);
  }
- $('emptySummary').hidden=lines.length>0 || campingTooSmall || groupConflict;$('total').textContent=quotes&&total===0?t[30]:total.toLocaleString()+currency;$('quoteNote').hidden=!quotes;
+ const waitingForDates = hasStay && !(start >= date && nights >= 1 && nights <= 45);
+ const showAmount = !waitingForDates || lines.length > 0;
+ $('emptySummary').hidden = waitingForDates || lines.length > 0 || campingTooSmall || groupConflict;
+ totalLabel.textContent = waitingForDates ? totalLabel.dataset.subtotal : totalCaption;
+ totalLabel.hidden = !showAmount;
+ $('total').hidden = !showAmount;
+ $('total').textContent = quotes && total === 0 ? t[30] : total.toLocaleString() + currency;
+ $('bookingTotalPending').hidden = !waitingForDates;
+ $('quoteNote').hidden = !quotes;
  $('campNote').hidden=!form.querySelector('[value="camping"]:checked');$('raftNote').hidden=!form.querySelector('[value^="raft"]:checked');
  syncBookingLanguageLinks(stay, people, children, start, end, selectedServices, quadQuantities);
  return {people,children,nights,lines,total,quotes,stay};
@@ -106,6 +117,11 @@ function syncBookingLanguageLinks(stay, people, children, arrival, departure, se
 }
 form.addEventListener('input', event => {
  const selected = event.target;
+ if (selected.checked && raftingIds.has(selected.value)) {
+   for (const input of form.querySelectorAll('[data-service]:checked')) {
+     if (input !== selected && raftingIds.has(input.value)) input.checked = false;
+   }
+ }
  if (selected.checked && ['camping', 'campMeals'].includes(selected.value)) {
    const other = selected.value === 'camping' ? 'campMeals' : 'camping';
    form.querySelector('[value="' + other + '"]').checked = false;
@@ -146,7 +162,9 @@ if (Array.from($('stay').options).some(option => option.value === selectedStay))
   $('stay').value = selectedStay;
 }
 const selectedActivities = selection.getAll('activity');
+const selectedRafting = selectedActivities.find(id => raftingIds.has(id));
 for (const input of form.querySelectorAll('[data-service]')) {
+  if (raftingIds.has(input.value) && input.value !== selectedRafting) continue;
   if (selectedActivities.includes(input.value)) {
     input.checked = input.value !== 'campMeals' || !selectedActivities.includes('camping');
   }
