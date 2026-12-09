@@ -1,0 +1,45 @@
+/* Shared typography and spacing for the four preview page types. */
+html.layout-preview {
+  --layout-title: clamp(2.25rem, 1.5rem + 3.3vw, 4.75rem);
+  --layout-section-title: clamp(1.875rem, 1.45rem + 1.65vw, 3.25rem);
+  --layout-card-title: clamp(1.125rem, 1rem + .55vw, 1.5rem);
+  --layout-section-space: clamp(2.5rem, 1.4rem + 4.3vw, 5rem);
+  --layout-heading-gap: clamp(.75rem, .55rem + .65vw, 1.25rem);
+}
+html.layout-preview[lang="ar"] {
+  --layout-title: clamp(2rem, 1.4rem + 2.8vw, 4rem);
+  --layout-heading-leading: 1.45;
+}
+.layout-preview :is(.hero h1, #rental-page .rental-intro h1, #imsfrane-guide .gp-hero h1, .vt-page .quad-r-copy h1) {
+  font-size: var(--layout-title);
+  line-height: var(--layout-heading-leading, 1.1);
+  text-wrap: balance;
+}
+.layout-preview :is(main h2.heading, main .gite-gallery h2, main .room-copy h2.heading, #rental-page .rental-card h2, #rental-page .rental-shared h2, #imsfrane-guide .gp-heading h2, .vt-page .vt-heading h2, .vt-page .vt-practical h2) {
+  font-size: var(--layout-section-title);
+  line-height: var(--layout-heading-leading, 1.18);
+  text-wrap: balance;
+  margin-block: 0 var(--layout-heading-gap);
+}
+.layout-preview :is(#imsfrane-guide .gp-card h3, #imsfrane-guide .gp-route h3, #imsfrane-guide .gp-hike h3, .vt-page .vt-card h3, .vt-page .vt-rental h3) {
+  font-size: var(--layout-card-title);
+  line-height: var(--layout-heading-leading, 1.3);
+}
+.layout-preview.layout-auberge main > :is(.section, .gite-gallery),
+.layout-preview.layout-auberge main > #rooms .room-section,
+.layout-preview #rental-page .rental-card {
+  padding-block: var(--layout-section-space);
+}
+.layout-preview #imsfrane-guide .gp-section {
+  padding-block-end: calc(var(--layout-section-space) / 2);
+  margin-block-end: calc(var(--layout-section-space) / 2);
+}
+.layout-preview.layout-auberge main .gite-gallery-top {
+  margin-block-end: var(--layout-heading-gap);
+}
+.layout-preview.layout-auberge main .gite-gallery-top h2 {
+  margin-block-end: 0;
+}
+.layout-preview.layout-auberge main .room-copy .kicker {
+  margin-block-end: var(--layout-heading-gap);
+}
