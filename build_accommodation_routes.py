@@ -157,4 +157,8 @@ def update_site(root):
 
 
 if __name__ == "__main__":
-    update_site(Path(sys.argv[1]))
+    from build_auberge_gallery import build as build_auberge_gallery
+
+    root = Path(sys.argv[1])
+    update_site(root)
+    build_auberge_gallery(root)
