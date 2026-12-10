@@ -1,0 +1,86 @@
+/* Shared dimensions for equivalent content, independent of each page's visual identity. */
+:root {
+  --ims-section-title-size: clamp(1.75rem, 1.35rem + 1.7vw, 3rem);
+  --ims-card-title-size: clamp(1.125rem, .975rem + .65vw, 1.5rem);
+  --ims-section-space: clamp(2.5rem, 1.6rem + 4vw, 5rem);
+  --ims-heading-gap: clamp(1rem, .75rem + 1vw, 2rem);
+  --ims-grid-gap: clamp(.75rem, .5rem + 1vw, 1.5rem);
+  --ims-card-media-ratio: 4 / 3;
+  --ims-title-leading: 1.22;
+}
+html[dir="rtl"] { --ims-title-leading: 1.45; }
+
+html :is(.hp-home .hp-heading h2, #imsfrane-guide .gp-heading h2,
+  .vt-page .vt-heading h2, .vt-page .vt-practical h2, #rental-page .rental-card h2,
+  #rental-page .rental-shared h2, .camp-page .camp-section h2,
+  .camp-page .camp-details h2, .camp-page .camp-tariffs h2, main.rando .section h2,
+  main .gite-gallery h2, main .room-copy h2.heading, main .section-header h2.heading,
+  main .story-copy h2.heading, main .season-left h2) {
+  font-size: var(--ims-section-title-size);
+  line-height: var(--ims-title-leading);
+}
+html :is(.hp-home .hp-activity-grid > .hp-activity-card .hp-activity-body h3,
+  .stay-main .stay-grid .stay-card h2, .vt-page .vt-card h3, .rp-card h3,
+  main.rando .cards .card h3, main .route-card h3, .oz-card-body h2,
+  .camp-page .camp-detail h3, .camp-page .camp-feature h3) {
+  font-size: var(--ims-card-title-size);
+  line-height: var(--ims-title-leading);
+}
+html[lang="ar"] .hp-home .hp-activity-grid > .hp-activity-card .hp-activity-body h3 {
+  font-size: var(--ims-card-title-size);
+  line-height: var(--ims-title-leading);
+}
+:is(.hp-home .hp-activities, .camp-page .camp-section, .camp-page .camp-details,
+  .camp-page .camp-tariffs, main.rando > .section, main > .gite-gallery,
+  main > #rooms .room-section, main > #parcours, main > #programme) {
+  padding-block: var(--ims-section-space);
+}
+:is(.hp-home .hp-activities .hp-heading, main #parcours .section-header,
+  .vt-page .vt-heading, main .gite-gallery-top) { margin-block-end: var(--ims-heading-gap); }
+
+html :is(.hp-home .hp-activity-grid, .stay-main .stay-grid, .vt-page .vt-grid,
+  main .route-grid, .rp-cards, main.rando .cards, .camp-page .camp-detail-grid) {
+  align-items: stretch;
+  gap: var(--ims-grid-gap) !important;
+}
+:is(.hp-home .hp-activity-grid > .hp-activity-card, .stay-grid > .stay-card,
+  .vt-grid > .vt-card, main .route-grid > .route-card, .rp-cards > .rp-card,
+  main.rando .cards > .card) {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+:is(.hp-home .hp-activity-card > .hp-activity-body, .stay-card > .stay-card-body,
+  .vt-card > .vt-card-copy, .route-card > .route-content, .rp-card > .rp-card-copy,
+  main.rando .cards > .card > .body) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+:is(.hp-home .hp-activity-card .hp-activity-bottom, .stay-card .stay-button,
+  .vt-card .vt-card-bottom, .route-card .route-price, .rp-card .rp-card-copy > .btn,
+  main.rando .cards > .card > .body > .price) { margin-block-start: auto; }
+.hp-home .hp-activity-grid > .hp-activity-card .hp-activity-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+}
+.hp-home .hp-activity-grid > .hp-activity-card .hp-activity-bottom > a { min-block-size: 44px; }
+.hp-home .hp-activity-grid > .hp-activity-card .hp-activity-bottom > strong { min-block-size: 0; }
+
+html :is(.hp-home .hp-activity-grid > .hp-activity-card > .hp-activity-image,
+  .stay-grid .stay-card > img, .vt-grid .vt-card .vt-card-photo,
+  main .route-grid .route-card .route-visual, .rp-cards .rp-card > img) {
+  inline-size: 100%;
+  aspect-ratio: var(--ims-card-media-ratio);
+  block-size: auto !important;
+  min-block-size: 0 !important;
+  flex: 0 0 auto;
+  object-fit: cover;
+}
+:is(.hp-home .hp-activity-image, .vt-grid .vt-card-photo, .route-grid .route-visual) img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
