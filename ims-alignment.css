@@ -85,11 +85,7 @@ html :is(.hp-home .hp-activity-grid > .hp-activity-card > .hp-activity-image,
   object-fit: cover;
 }
 
-/* Equal card heights across rows and a two-line preview of the existing copy. */
-html :is(.hp-home .hp-activity-grid, .stay-main .stay-grid, .vt-page .vt-grid,
-  main .route-grid, .rp-cards, main.rando .cards):not(:has(details[open])) {
-  grid-auto-rows: 1fr !important;
-}
+/* Two-line previews follow the natural height of the text. */
 html .hp-home .hp-activity-grid > .hp-activity-card .hp-activity-body > p:empty {
   display: none !important;
 }
@@ -102,7 +98,7 @@ html .hp-home .hp-activity-grid > .hp-activity-card .hp-activity-body > p:not(:e
   -webkit-line-clamp: 2;
   overflow: hidden;
   line-height: 1.5;
-  min-block-size: 3em !important;
+  min-block-size: 0 !important;
   max-block-size: 3em;
   overflow-wrap: anywhere;
 }
@@ -110,3 +106,7 @@ html .hp-home .hp-activity-grid > .hp-activity-card .hp-activity-bottom > a {
   align-self: end;
   min-block-size: 44px;
 }
+html .hp-home .hp-activity-grid > .hp-activity-card .hp-activity-body > p:not(:empty) {
+  margin-block-end: .5rem;
+}
+
