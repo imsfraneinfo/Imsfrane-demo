@@ -110,3 +110,17 @@ html .hp-home .hp-activity-grid > .hp-activity-card .hp-activity-body > p:not(:e
   margin-block-end: .5rem;
 }
 
+
+/* Keep the price and action aligned even when a card has two rates. */
+html .hp-home .hp-activity-grid > .hp-activity-card .hp-activity-bottom > strong {
+  display: block;
+  align-content: start;
+  min-block-size: 2.8em;
+  line-height: 1.4;
+}
+.hp-home .hp-activity-grid .hp-stay-rates > span { display: block; }
+@media (max-width: 600px) {
+  html .hp-home .hp-activity-grid > .hp-activity-card .hp-stay-rates {
+    font-size: clamp(.625rem, 2.65vw, .75rem);
+  }
+}
