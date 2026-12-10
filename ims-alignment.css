@@ -88,7 +88,7 @@ html :is(.hp-home .hp-activity-grid > .hp-activity-card > .hp-activity-image,
 /* Equal card heights across rows and a two-line preview of the existing copy. */
 html :is(.hp-home .hp-activity-grid, .stay-main .stay-grid, .vt-page .vt-grid,
   main .route-grid, .rp-cards, main.rando .cards):not(:has(details[open])) {
-  grid-auto-rows: 1fr;
+  grid-auto-rows: 1fr !important;
 }
 html .hp-home .hp-activity-grid > .hp-activity-card .hp-activity-body > p:empty {
   display: none !important;
