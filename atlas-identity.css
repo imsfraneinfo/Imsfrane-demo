@@ -487,3 +487,50 @@ html body main.stay-main .stay-grid .stay-card .stay-button {
   margin-block-start: auto;
   text-align: center;
 }
+
+/* Align equivalent card media and actions while keeping each layout's style. */
+html body main.rando .cards .card .hiking-card-photos {
+  aspect-ratio: 9 / 4;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+html body main.rando .cards .card .hiking-card-photos img {
+  aspect-ratio: auto;
+  block-size: 100%;
+  min-block-size: 0;
+  object-fit: cover;
+}
+html body main.journal-page .journal-grid .journal-card .journal-card-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .25rem;
+  margin-block-start: auto;
+  padding-block-start: .625rem;
+}
+html body main.journal-page .journal-grid .journal-card-foot > span {
+  min-block-size: 1.4em;
+  line-height: 1.4;
+}
+html body main.journal-page .journal-grid .journal-card-foot > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  inline-size: 100%;
+  min-block-size: var(--ims-control-size);
+}
+html body main .rp-cards .rp-card .rp-card-copy > .btn {
+  align-self: stretch;
+  inline-size: 100%;
+  justify-content: center;
+  text-align: center;
+}
+html body main.hp-home .hp-program-grid .hp-program .hp-program-foot {
+  margin-block-start: auto;
+}
+html body main.hp-home .hp-program-grid .hp-program .hp-program-foot > a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--ims-control-size);
+  text-align: end;
+}
