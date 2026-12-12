@@ -320,3 +320,130 @@ html body .back-to-top {
     background: transparent;
   }
 }
+
+/* Shared dimensions for content sections. Hero and gallery layouts keep their own rules. */
+:root {
+  --ims-section-title-size: clamp(1.75rem, 1.35rem + 1.7vw, 3rem);
+  --ims-card-title-size: clamp(1.125rem, .975rem + .65vw, 1.5rem);
+  --ims-section-space: clamp(2.5rem, 1.6rem + 4vw, 5rem);
+  --ims-heading-gap: clamp(1rem, .75rem + 1vw, 2rem);
+  --ims-grid-gap: clamp(.75rem, .5rem + 1vw, 1.5rem);
+  --ims-title-leading: 1.22;
+  --ims-control-size: 44px;
+}
+html[lang="ar"], html[dir="rtl"] { --ims-title-leading: 1.45; }
+
+html body main :is(
+  .journal-index-heading h2, .team-heading h2, .memories-heading h2,
+  .sp-catalog-heading h2, .sp-story-inner h2, .contact-form h2, .contact-landing-aside h2,
+  .ky-section h2, .ky-programs-section h2, .ky-prep-section h2, .ky-season h2,
+  .wk-day h2, .wk-info h2, .oz-programme-list > h2, .wo-day h2, .wo-info-panel h2,
+  .room-copy h2.heading, .rental-card h2, .rental-shared h2, .article-body h2,
+  .rp-twelve-step h2.heading, .rp-section-note h2.heading, .rp-gallery h2.heading,
+  .jet-detail-grid h2, #main-content > .card h2
+) {
+  font-size: var(--ims-section-title-size);
+  line-height: var(--ims-title-leading);
+}
+html body.page-quad main .section h2.heading {
+  font-size: var(--ims-section-title-size);
+  line-height: var(--ims-title-leading);
+}
+html body :is(#bookingNew .bk-panel h2, #bookingNew .bk-summary h2) {
+  font-size: clamp(1.375rem, 1.15rem + .8vw, 1.875rem);
+  line-height: var(--ims-title-leading);
+}
+
+html body main :is(
+  .journal-card h3, .sp-card h3, .person-card h3, .ky-service h3,
+  .ky-program h3, .ky-prep-item h3, .oz-card-body h2, .wo-day h3
+) {
+  font-size: var(--ims-card-title-size);
+  line-height: var(--ims-title-leading);
+}
+
+html body main :is(
+  .team-section, .memories-gallery-section, .ky-section, .ky-programs-section,
+  .ky-prep-section, .sp-story, .wk-gallery-section
+) { padding-block: var(--ims-section-space); }
+
+html body main :is(
+  .journal-index-heading, .team-heading, .memories-heading, .sp-catalog-heading
+) { margin-block-end: var(--ims-heading-gap); }
+
+html body main :is(
+  .journal-grid, .sp-grid, .people-grid, .ky-services, .ky-programs-grid, .ky-prep-grid
+) {
+  align-items: stretch;
+  gap: var(--ims-grid-gap);
+}
+
+html body main :is(.journal-card-image, .sp-card .sp-photo, .ky-program .ky-program-visual) {
+  aspect-ratio: 4 / 3;
+  block-size: auto;
+  min-block-size: 0;
+  overflow: hidden;
+}
+html body main :is(.journal-card-image, .sp-card .sp-photo, .ky-program .ky-program-visual) img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+html body main :is(.journal-card-body, .sp-card-body, .ky-program-body) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+html body main :is(.journal-card-body > p, .sp-card-description, .ky-program-body > p) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  flex: 0 0 auto;
+  line-height: 1.55;
+  max-block-size: 3.1em;
+  min-block-size: 0;
+  overflow: hidden;
+  margin-block-end: .75rem;
+}
+html body main :is(.journal-card-foot, .sp-card-bottom) { margin-block-start: auto; }
+html body main :is(.journal-card-foot a, .sp-add, .oz-button, .rental-book) {
+  min-block-size: var(--ims-control-size);
+  align-content: center;
+}
+
+html body :is(#bookingNew .bk-fields, .contact-form .contact-field, .ky-form .ky-form-grid) {
+  row-gap: .75rem;
+}
+html body :is(#bookingNew .bk-field, .contact-form .contact-field, .ky-form label) {
+  min-inline-size: 0;
+}
+html body :is(#bookingNew .bk-field, .contact-form .contact-field, .ky-form label)
+  :is(input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"]), select, textarea) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: var(--ims-control-size);
+  border-radius: 8px;
+  font-size: 1rem;
+}
+html body :is(#bookingNew .bk-send, .contact-form #sendEmail, .contact-form #sendWhatsApp, .ky-form button[type="submit"]) {
+  min-block-size: var(--ims-control-size);
+  border-radius: 8px;
+}
+html body .article-body :is(h2, h3) { margin-block: 1.5em .5em; }
+html body .article-body :is(p, ul, ol) { max-inline-size: 72ch; }
+
+@media (max-width: 480px) {
+  html body .camp-page .camp-tariff strong {
+    font-size: clamp(1rem, 4.6vw, 1.25rem);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  html body.page-quad .facts .wrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html body.page-quad .facts .fact {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}
