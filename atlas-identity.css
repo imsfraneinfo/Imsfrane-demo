@@ -447,3 +447,30 @@ html body .article-body :is(p, ul, ol) { max-inline-size: 72ch; }
     overflow-wrap: anywhere;
   }
 }
+
+/* Give equivalent titles the same type scale, including embedded pages. */
+html body main.journal-page .journal-grid .journal-card h3,
+html body #imsfrane-shop .sp-grid .sp-card h3 {
+  font-size: var(--ims-card-title-size);
+  line-height: var(--ims-title-leading);
+}
+html body main :is(#programmes, #gite, #programme, #booking) h2.heading {
+  font-size: var(--ims-section-title-size);
+  line-height: var(--ims-title-leading);
+}
+html body #imsfrane-shop .sp-grid .sp-add { min-block-size: var(--ims-control-size); }
+
+@media (max-width: 600px) {
+  html[lang="ar"] .hp-home .hp-activity-grid > .hp-activity-card .hp-activity-body h3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    max-block-size: 2.9em;
+    overflow: hidden;
+  }
+  html body :is(a.floating-whatsapp, .back-to-top).ims-float-overlap:not(:focus-visible) {
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
+  }
+}

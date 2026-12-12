@@ -240,3 +240,71 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 
 })();
+/* Give the page controls priority when mobile floating shortcuts overlap them. */
+(function () {
+  const mobile = matchMedia('(max-width: 600px)');
+  const floats = [...document.querySelectorAll('a.floating-whatsapp, .back-to-top')];
+  if (!floats.length) return;
+
+  const actionSelector = [
+    'a[href]', 'button', 'input:not([type="hidden"])', 'select', 'textarea', 'summary',
+    '.hp-activity-bottom > strong', '.vt-quote',
+  ].join(',');
+  const frames = [...document.querySelectorAll('main iframe')];
+  let pending = false;
+
+  function getActionBoxes(root, left = 0, top = 0) {
+    return [...root.querySelectorAll(actionSelector)].flatMap(element => {
+      if (floats.includes(element) || !element.getClientRects().length) return [];
+      const box = element.getBoundingClientRect();
+      return [{
+        left: box.left + left,
+        right: box.right + left,
+        top: box.top + top,
+        bottom: box.bottom + top,
+      }];
+    });
+  }
+
+  function update() {
+    pending = false;
+    if (!mobile.matches) {
+      floats.forEach(element => element.classList.remove('ims-float-overlap'));
+      return;
+    }
+
+    const main = document.querySelector('main');
+    const actions = main ? getActionBoxes(main) : [];
+    frames.forEach(frame => {
+      const frameMain = frame.contentDocument?.querySelector('main');
+      if (!frameMain) return;
+      const bounds = frame.getBoundingClientRect();
+      getActionBoxes(frameMain, bounds.left, bounds.top).forEach(box => actions.push(box));
+    });
+
+    floats.forEach(element => {
+      const box = element.getBoundingClientRect();
+      const overlap = actions.some(action =>
+        action.left < box.right + 3 && action.right > box.left - 3 &&
+        action.top < box.bottom + 3 && action.bottom > box.top - 3
+      );
+      element.classList.toggle('ims-float-overlap', overlap);
+    });
+  }
+
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(update);
+  }
+
+  window.addEventListener('scroll', schedule, {passive: true});
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', schedule, {once: true});
+  mobile.addEventListener('change', schedule);
+  document.addEventListener('toggle', schedule, true);
+  frames.forEach(frame => frame.addEventListener('load', schedule));
+  const content = document.querySelector('main');
+  if (content) new ResizeObserver(schedule).observe(content);
+  schedule();
+})();
