@@ -474,3 +474,16 @@ html body #imsfrane-shop .sp-grid .sp-add { min-block-size: var(--ims-control-si
     opacity: 0;
   }
 }
+
+/* Pair the actions on the accommodation choice cards. */
+html body main.stay-main .stay-grid .stay-card .stay-button {
+  box-sizing: border-box;
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 44px;
+  margin-block-start: auto;
+  text-align: center;
+}
