@@ -534,3 +534,22 @@ html body main.hp-home .hp-program-grid .hp-program .hp-program-foot > a {
   min-block-size: var(--ims-control-size);
   text-align: end;
 }
+
+/* Short, visible context on mobile and full accommodation rates. */
+html body .hp-home .hp-hero-content > .hp-mobile-place { display: none; }
+html body main.stay-main .stay-card-body > .stay-rate {
+  display: block !important;
+  max-block-size: none;
+  overflow: visible;
+}
+@media (max-width: 860px) {
+  html body .hp-home .hp-hero-content > .hp-mobile-place {
+    display: block !important;
+    color: #fff;
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.45;
+    margin: 0 0 .625rem;
+    text-shadow: 0 1px 3px #061910;
+  }
+}
