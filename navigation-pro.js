@@ -240,6 +240,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 
 })();
+
 /* Give the page controls priority when mobile floating shortcuts overlap them. */
 (function () {
   const mobile = matchMedia('(max-width: 600px)');
