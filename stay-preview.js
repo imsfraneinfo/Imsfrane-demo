@@ -43,6 +43,12 @@
   .holder{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}#holder{user-select:all}#copyName{min-height:42px}#copyName,#copy{border:1px solid #a8c3b3;border-radius:9px;background:white;font-size:14px}#copy{margin-top:9px}
   @media(max-width:540px){nav{grid-template-columns:1fr 1.6fr 1.15fr;gap:6px}nav span{font-size:clamp(11px,3.2vw,13px)}header{padding:12px 16px}#close{top:12px}h2{font-size:23px;margin-top:4px}main{padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
   @media(max-height:450px){header{position:relative}}
+  .hold,.check,.draft{padding:12px;background:#eef4ef;border-radius:11px;margin:12px 0;white-space:pre-line;overflow-wrap:anywhere}
+  .hold{background:#fcf0d9;color:#714314;font-size:14px}.hold b{font-variant-numeric:tabular-nums}
+  .secondary{width:100%;border:1px solid #bfd2c5;border-radius:12px;margin:10px 0;min-height:48px}
+  #actions .back{width:100%;font-size:14px}.local{margin:0 0 12px}.tag.green{background:#def1df}
+  nav button{border-top:3px solid #dce3dc;padding:6px 0;color:#647369;font-size:14px}
+  #who{overflow-wrap:anywhere}#actions .cta{margin-top:6px}
   </style>
   <dialog aria-labelledby="heading"><header><button id="close" aria-label="Fermer">×</button><div class="eyebrow">Imsfrane · Haut Atlas</div><h2 id="heading">Réserver au gîte</h2></header>
   <main><nav></nav><div id="content"></div></main></dialog>`;
@@ -95,6 +101,7 @@
     return `<div class="row people"><div class="label">${title}<small>${hint}</small></div><div class="counter"><button aria-label="${title} en moins" id="${key}Less">−</button><b id="${key}"></b><button aria-label="${title} en plus" id="${key}More">+</button></div></div>`;
   }
   function edit(){
+    $('#heading').textContent='Réserver au gîte';
     phase(1);
     panel.innerHTML=`<div class="pair"><label>Arrivée<input id="start" type="date" min="${today}" value="${data.start}"></label><label>Départ<input id="end" type="date" min="${add(data.start,1)}" value="${data.end}"></label></div>
     ${counter('adults','Adultes','13 ans et plus')}${counter('kids','Enfants','Moins de 13 ans · −50 %')}
@@ -142,34 +149,134 @@
       $('#phoneErr').textContent=validPhone?'':'Saisissez un numéro marocain à 10 chiffres ou un numéro avec son indicatif international.';
       $('#guest').setAttribute('aria-invalid',!validName);$('#phone').setAttribute('aria-invalid',!validPhone);
       if(!validName||!validPhone){$(validName?'#phone':'#guest').focus();return}
-      checkout(false);
+      checkout();
     };
     dlg.scrollTop=0;
   }
-  function checkout(pending){
+  const tour=new URLSearchParams(w.location.search).get('test')==='parcours';
+  let order=null,ticker;
+  const clearTimer=()=>w.clearInterval(ticker);
+  function remaining(){
+    return order?Math.max(0,Math.ceil((order.until-Date.now())/1000)):0;
+  }
+  function expired(){
+    if(order&&['hold','review'].includes(order.status)&&!remaining()){
+      order.status='expired';clearTimer();
+      return true;
+    }
+    return order?.status==='expired';
+  }
+  function clock(){
+    clearTimer();
+    const tick=()=>{
+      if(!dlg.open||!$('#clock')){clearTimer();return}
+      if(expired()){show('client');return}
+      const n=remaining();
+      $('#clock').textContent=Math.floor(n/60)+' min '+String(n%60).padStart(2,'0')+' s';
+    };
+    ticker=w.setInterval(tick,1000);tick();
+  }
+  function reset(){
+    clearTimer();order=null;guest=phone=reference='';edit();
+  }
+  function holdLine(){
+    return '<div class="hold">Option temporaire · <b id="clock"></b></div>';
+  }
+  function show(view){
+    clearTimer();expired();
+    const {status,q}=order, approved=status==='confirmed', waiting=status==='review';
+    const refused=status==='refused',closed=refused||status==='expired';
+    if(!approved&&view==='hassan')view='client';
+    const farid=view==='farid',hassan=view==='hassan';
+    const label=approved?'Réservation confirmée':refused?'Demande refusée':closed?'Option expirée':'En attente de vérification';
+    const amount=money(q.total-q.due);
+    const dates=fmt(data.start)+' → '+fmt(data.end);
+    const rooms=(q.rooms.length>1?'Chambres ':'Chambre ')+q.rooms.join(', ');
+    const summary=data.adults+' adulte'+(data.adults>1?'s':'')+(data.kids?' · '+data.kids+' enfant'+(data.kids>1?'s':''):'')+' · '+(data.rate===250?'Demi-pension':'Pension complète');
+    $('nav').innerHTML=['Client','Farid','Hassan'].map((s,i)=>`<button class="${s.toLowerCase()===view?'done':''}" data-view="${s.toLowerCase()}" ${i===2&&!approved?'disabled':''}>${s}</button>`).join('');
+    $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.view));
+    $('#heading').textContent=farid?'Demandes du site':hassan?'Arrivée au gîte':'Suivi du séjour';
+    panel.innerHTML=`<p class="local">Essai local · Aucune réservation réelle</p>
+      <span class="tag ${approved?'green':''}">${label}</span>
+      <h3 id="who" dir="auto"></h3><p id="tel" dir="ltr"></p>
+      <small>${reference}</small><p><b>${dates}</b></p>
+      <p>${summary}</p><p>${view==='client'?q.rooms.length+' chambre'+(q.rooms.length>1?'s':''):rooms}${data.join?' · Joindre 2 lits':''}</p>
+      ${waiting?holdLine():''}
+      ${closed?'<p>Les chambres sont libérées. Si un virement a été effectué, contactez le gîte avant tout autre paiement.</p>':hassan?`<div class="summary"><small>À encaisser sur place</small><h3>${amount}</h3><p>Acompte déjà réglé · ${money(q.due)}</p></div>`:bill(q).replace('<strong>Acompte</strong>',approved?'<strong>Acompte reçu</strong>':'<strong>Acompte à vérifier</strong>')}
+      <div id="actions"></div>`;
+    $('#who').textContent=guest;$('#tel').textContent=phone;
+    const box=$('#actions');
+    function btn(id,title,fn,cls='cta'){
+      const b=page.createElement('button');b.id=id;b.textContent=title;b.className=cls;b.onclick=fn;box.append(b);
+    }
+    function draft(text){
+      const msg=page.createElement('p');msg.className='draft';msg.textContent=text;box.append(msg);
+    }
+    const notice=fn=>{if(expired()||order.status!=='review')return show('client');fn()};
+    if(waiting&&farid){
+      box.innerHTML=`<label class="check"><input type="checkbox" id="received"> J’ai vérifié la réception de ${money(q.due)} sur mon compte.</label>`;
+      btn('approve','Confirmer la réservation',()=>notice(()=>{
+        if(!$('#received').checked)return;
+        stays.push({start:data.start,end:data.end,rooms:q.rooms});order.status='confirmed';show('farid');
+      }));
+      $('#approve').disabled=true;
+      $('#received').onchange=e=>$('#approve').disabled=!e.target.checked;
+      btn('decline','Refuser la demande',()=>notice(()=>{
+        if(w.confirm('Refuser cette demande et libérer les chambres ?')){order.status='refused';show('client')}
+      }),'secondary');
+    }else if(waiting){
+      draft('Le gîte vérifiera la réception du virement avant de confirmer votre séjour. Joignez le reçu dans WhatsApp avant d’envoyer le message.');
+      btn('whatsapp','Préparer le message WhatsApp',()=>{
+        const message=['[TEST – ne pas réserver]',reference,guest,phone,dates,summary,'Acompte déclaré · '+money(q.due), 'Je joins mon reçu de virement.'].join('\n');
+        const chat=page.querySelector('a[href^="https://wa.me/212667772551"]');
+        if(chat)w.open('https://wa.me/212667772551?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
+        else draft(message);
+      },'secondary');
+      btn('review','Voir la demande côté Farid →',()=>show('farid'));
+      btn('expire','Tester la fin de l’heure',()=>{order.until=0;show('client')},'back');
+    }else if(approved){
+      if(farid){
+        draft('Message à copier pour le client');
+        const reply='Bonjour '+guest+', votre séjour au Gîte Atlas est confirmé. '+dates+'. Acompte reçu : '+money(q.due)+'. Solde au gîte : '+amount+'. Réf. '+reference+'.';
+        draft(reply);
+        btn('copyReply','Copier la confirmation',async e=>{
+          const button=e.currentTarget;
+          try{await w.navigator.clipboard.writeText(reply);button.textContent='Copié ✓'}catch{button.textContent='Sélectionnez le texte ci-dessus'}
+        },'secondary');
+        btn('seeHassan','Voir côté Hassan →',()=>show('hassan'));
+      }else if(hassan){
+        draft('Aperçu de la notification · Nouvelle réservation de Farid');
+        draft('Aperçu Google Agenda · 🔵 '+rooms+' · '+(data.adults+data.kids)+' pers. · Farid'+(data.join?' · Joindre 2 lits':'')+'\n'+dates);
+      }else draft('Votre acompte a été déduit du montant à régler sur place.');
+    }
+    if(!waiting)btn('reset','Nouvel essai',reset,'back');
+    dlg.scrollTop=0;
+    if(waiting)clock();
+  }
+  function checkout(){
     const q=quote();if(q.error)return edit();
     phase(3);
-    if(!pending)reference='IMS-'+data.start.replaceAll('-','')+'-'+String(Math.floor(100000+Math.random()*900000));
-    panel.innerHTML=(pending?`<div class="receipt"><span class="tag">En attente de vérification</span><h3>Suivi du séjour</h3><p>Le gîte doit vérifier la réception de l’acompte avant de confirmer le séjour.</p></div>`:'<h3>Acompte par virement</h3>')+
+    order={status:'hold',q,until:Date.now()+3600000};
+    reference='IMS-'+data.start.replaceAll('-','')+'-'+String(Math.floor(100000+Math.random()*900000));
+    panel.innerHTML='<h3>Acompte par virement</h3>'+holdLine()+
     `<p id="person" dir="auto"></p><b>${fmt(data.start)} → ${fmt(data.end)}</b>
      <p>${data.adults} adulte${data.adults>1?'s':''} · ${data.kids} enfant${data.kids>1?'s':''} · ${data.rate===250?'Demi-pension':'Pension complète'}</p>
      <p>${q.rooms.length} chambre${q.rooms.length>1?'s':''}${data.join?' · Lit double demandé':''}</p>${bill(q)}`+
-    (pending?`<p>Aucune demande envoyée et aucune chambre bloquée.</p><button class="cta" id="reset">Revenir au séjour</button>`:
      `<section class="bank">
-      <span class="tag">Version de test · Ne faites aucun virement</span>
+      <span class="tag">Essai local · Aucun virement réel à effectuer</span>
       <small>Titulaire du compte</small><div class="holder"><b id="holder">FARID LAYDI</b><button type="button" id="copyName" aria-label="Copier le nom du titulaire" aria-live="polite">Copier</button></div><small id="nameStatus" role="status"></small>
       <small>RIB</small><b id="rib">022 780 0007 6000 4191 7782 74</b>
       <button id="copy">Copier le RIB</button><span id="copied" role="status"></span>
       <small>Motif du virement</small><b id="ref">${reference}</b>
       </section>
       <p>Le solde se règle au gîte à votre arrivée.</p>
-      <button class="cta" id="pay">Voir le suivi de la demande →</button>
-      <div class="center"><button class="back" id="back">Modifier mes coordonnées</button></div>`);
+      <button class="cta" id="pay">J’ai effectué le virement →</button>
+      <div class="center"><button class="back" id="back">Modifier mes coordonnées</button></div>`;
     $('#person').textContent=guest+' · '+phone;
-    if(pending){$('#reset').onclick=()=>{guest=phone=reference='';edit()}}
-
-    else{
-      $('#back').onclick=details;$('#pay').onclick=()=>checkout(true);
+    {
+      $('#back').onclick=()=>{clearTimer();order=null;details()};
+      $('#pay').onclick=()=>{if(!expired())order.status='review';show('client')};
+      clock();
       function copyField(button, field, feedback, success, fallback){
         const btn=$(button), original=btn.textContent;
         let timer;
@@ -191,12 +298,14 @@
     dlg.scrollTop=0;
   }
   function open(rate){
+    if(order){if(!dlg.open)dlg.showModal();if(order.status==='hold'&&!expired()){clock();return}show('client');return}
     data.rate=rate;
+    if(tour&&!guest){guest='Client Exemple';phone='0600000000';data.adults=1;data.end=add(data.start,1)}
     if(!dlg.open)dlg.showModal();
     edit();
   }
   $('#close').onclick=()=>dlg.close();
-  dlg.onclose=()=>{guest=phone=reference='';panel.replaceChildren()};
+  dlg.onclose=()=>{clearTimer();if(!order){guest=phone=reference='';panel.replaceChildren()}};
   const info=page.querySelector('.ims-booking-overview strong');
   if(info)info.textContent=info.textContent.replace('30 personnes','25 personnes');
   for(const doc of [document,page]){

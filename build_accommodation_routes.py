@@ -166,7 +166,7 @@ if __name__ == "__main__":
     if "data-rental-gallery" not in (root / "gite-content-fr.html").read_text():
         build_auberge_gallery(root)
 
-    # French guest details and copyable bank transfer preview only. No payment provider, calendar or production API.
+    # French local transfer and manual approval trial. No payment provider, calendar or production API.
     frame = root / 'gite-content-fr.html'
     demo = Path(__file__).with_name('stay-preview.js').read_text(encoding='utf-8')
     markup = frame.read_text(encoding='utf-8').replace('30 personnes', '25 personnes')
