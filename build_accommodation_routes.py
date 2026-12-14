@@ -160,8 +160,11 @@ if __name__ == "__main__":
     from build_auberge_gallery import build as build_auberge_gallery
 
     root = Path(sys.argv[1])
-    update_site(root)
-    build_auberge_gallery(root)
+    # Current official snapshots already contain the routes and gallery.
+    if not (root / "auberge/index.html").exists():
+        update_site(root)
+    if "data-rental-gallery" not in (root / "gite-content-fr.html").read_text():
+        build_auberge_gallery(root)
 
     # French preview only. No payment provider, calendar or production API.
     frame = root / 'gite-content-fr.html'
