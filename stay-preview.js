@@ -40,12 +40,12 @@
   main>p.center{margin:13px auto 4px;line-height:1.55;max-width:38ch}
   #identity label{margin-top:16px}#identity input[aria-invalid=true]{border-color:#af3422}
   .bank b,#person{overflow-wrap:anywhere}#rib{display:block;font-size:clamp(13px,3.9vw,17px);font-variant-numeric:tabular-nums;user-select:all}
-  #copy{border:1px solid #a8c3b3;border-radius:9px;margin-top:9px;background:white;font-size:14px}
+  .holder{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}#holder{user-select:all}#copyName{min-height:42px}#copyName,#copy{border:1px solid #a8c3b3;border-radius:9px;background:white;font-size:14px}#copy{margin-top:9px}
   @media(max-width:540px){nav{grid-template-columns:1fr 1.6fr 1.15fr;gap:6px}nav span{font-size:clamp(11px,3.2vw,13px)}header{padding:12px 16px}#close{top:12px}h2{font-size:23px;margin-top:4px}main{padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
   @media(max-height:450px){header{position:relative}}
   </style>
-  <dialog aria-labelledby="heading"><header><button id="close" aria-label="Fermer">×</button><div class="eyebrow">Imsfrane · Démo</div><h2 id="heading">Réserver au gîte</h2></header>
-  <main><nav></nav><div id="content"></div><p class="center">Simulation uniquement · Aucun débit ni réservation réelle.</p></main></dialog>`;
+  <dialog aria-labelledby="heading"><header><button id="close" aria-label="Fermer">×</button><div class="eyebrow">Imsfrane · Haut Atlas</div><h2 id="heading">Réserver au gîte</h2></header>
+  <main><nav></nav><div id="content"></div></main></dialog>`;
   const $ = s => root.querySelector(s), dlg=$('dialog'), panel=$('#content');
   const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca'}).format(new Date());
   const add = (day,n) => new Date(Date.parse(day)+86400000*n).toISOString().slice(0,10);
@@ -119,7 +119,7 @@
     const q=quote();if(q.error)return edit();
     phase(2);
     panel.innerHTML=`<h3>Vos coordonnées</h3>
-      <p>Les deux champs sont obligatoires. Pour cet essai, utilisez des données fictives.</p>
+      <p>Les deux champs sont obligatoires.</p>
       <form id="identity" novalidate autocomplete="off">
         <label>Nom complet<input id="guest" type="text" maxlength="100" dir="auto" required placeholder="Prénom et nom" aria-describedby="nameErr"></label>
         <p class="warn" id="nameErr" role="alert"></p>
@@ -150,31 +150,43 @@
     const q=quote();if(q.error)return edit();
     phase(3);
     if(!pending)reference='IMS-'+data.start.replaceAll('-','')+'-'+String(Math.floor(100000+Math.random()*900000));
-    panel.innerHTML=(pending?`<div class="receipt"><span class="tag">En attente de vérification</span><h3>Virement signalé · Démo</h3><p>Le gîte doit vérifier la réception de l’acompte avant de confirmer le séjour.</p></div>`:'<h3>Acompte par virement</h3>')+
+    panel.innerHTML=(pending?`<div class="receipt"><span class="tag">En attente de vérification</span><h3>Suivi du séjour</h3><p>Le gîte doit vérifier la réception de l’acompte avant de confirmer le séjour.</p></div>`:'<h3>Acompte par virement</h3>')+
     `<p id="person" dir="auto"></p><b>${fmt(data.start)} → ${fmt(data.end)}</b>
      <p>${data.adults} adulte${data.adults>1?'s':''} · ${data.kids} enfant${data.kids>1?'s':''} · ${data.rate===250?'Demi-pension':'Pension complète'}</p>
      <p>${q.rooms.length} chambre${q.rooms.length>1?'s':''}${data.join?' · Lit double demandé':''}</p>${bill(q)}`+
-    (pending?`<p>Cette simulation ne bloque aucune chambre et ne transmet aucun message.</p><button class="cta" id="reset">Revenir au séjour</button>`:
+    (pending?`<p>Aucune demande envoyée et aucune chambre bloquée.</p><button class="cta" id="reset">Revenir au séjour</button>`:
      `<section class="bank">
-      <span class="tag">Démo · Ne faites aucun virement</span>
-      <small>Titulaire du compte</small><b>FARID LAYDI</b>
+      <span class="tag">Version de test · Ne faites aucun virement</span>
+      <small>Titulaire du compte</small><div class="holder"><b id="holder">FARID LAYDI</b><button type="button" id="copyName" aria-label="Copier le nom du titulaire" aria-live="polite">Copier</button></div><small id="nameStatus" role="status"></small>
       <small>RIB</small><b id="rib">022 780 0007 6000 4191 7782 74</b>
       <button id="copy">Copier le RIB</button><span id="copied" role="status"></span>
       <small>Motif du virement</small><b id="ref">${reference}</b>
       </section>
-      <p>Indiquez la référence dans le motif du virement. Le solde se règle au gîte à votre arrivée.</p>
-      <button class="cta" id="pay">Simuler le virement de ${money(q.due)}</button>
+      <p>Le solde se règle au gîte à votre arrivée.</p>
+      <button class="cta" id="pay">Voir le suivi de la demande →</button>
       <div class="center"><button class="back" id="back">Modifier mes coordonnées</button></div>`);
     $('#person').textContent=guest+' · '+phone;
     if(pending){$('#reset').onclick=()=>{guest=phone=reference='';edit()}}
 
     else{
       $('#back').onclick=details;$('#pay').onclick=()=>checkout(true);
-      $('#copy').onclick=async e=>{
-        const btn=e.currentTarget;
-        try{await w.navigator.clipboard.writeText($('#rib').textContent.replaceAll(' ',''));btn.textContent='RIB copié ✓'}
-        catch{$('#copied').textContent=' Appui long sur le RIB pour le copier.'}
-      };
+      function copyField(button, field, feedback, success, fallback){
+        const btn=$(button), original=btn.textContent;
+        let timer;
+        btn.onclick=async()=>{
+          const value=$(field).textContent;
+          const status=$(feedback);
+          clearTimeout(timer);
+          status.textContent='';
+          try{
+            await w.navigator.clipboard.writeText(field==='#rib'?value.replaceAll(' ',''):value);
+            btn.textContent=success;
+            timer=setTimeout(()=>{btn.textContent=original},2200);
+          }catch{btn.textContent=original;status.textContent=fallback}
+        };
+      }
+      copyField('#copyName','#holder','#nameStatus','Copié ✓','Appui long sur le nom pour le copier.');
+      copyField('#copy','#rib','#copied','RIB copié ✓','Appui long sur le RIB pour le copier.');
     }
     dlg.scrollTop=0;
   }
@@ -190,7 +202,7 @@
   for(const doc of [document,page]){
     for(const link of doc.querySelectorAll('a[href*="stay=gite250"],a[href*="stay=gite350"]')){
       const rate=link.href.includes('gite350')?350:250;
-      if(doc===document)link.textContent='Réserver · Démo';
+      if(doc===document)link.textContent='Réserver au gîte';
       link.href=w.location.pathname+'?demo='+rate;
       link.removeAttribute('target');
       link.onclick=e=>{e.preventDefault();open(rate)};
