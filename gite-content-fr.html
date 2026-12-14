@@ -339,22 +339,13 @@ document.querySelectorAll('[data-rental-gallery]').forEach(function(gallery){
   const fmt = d => new Date(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
   const money = x=>x.toLocaleString('fr-FR')+' DH';
   const data={start:add(today,1),end:add(today,3),adults:2,kids:0,rate:250,join:false};
-  const stays=[{start:today,end:add(today,2),rooms:[1,2]},{start:add(today,7),end:add(today,9),rooms:[1,2,3,4,5,6,7,8]}];
+  let checkNo=0,checkTimer;
   function quote(){
     const {start,end,adults,kids,rate}=data;
-    if(!start||!end||start<today||end<=start)return {error:'Choisissez une arrivée et un départ après au moins une nuit.'};
+    if(!start||!end||end<=start||(!record&&start<today))return {error:'Choisissez une arrivée et un départ après au moins une nuit.'};
     const nights=(Date.parse(end)-Date.parse(start))/86400000;
-    const free=[3,3,3,3,3,3,3,4].map((cap,i)=>({cap,id:i+1})).filter(r=>!stays.some(b=>start<b.end&&end>b.start&&b.rooms.includes(r.id)));
-    let left=adults+kids;
-    const rooms=[];
-    while(left>0&&free.length){
-      const index=free.findIndex(r=>r.cap>=left);
-      const [room]=free.splice(index<0?free.length-1:index,1);
-      rooms.push(room.id);left-=room.cap;
-    }
-    if(left>0)return {error:'Pas assez de places pour ces dates. Essayez un autre séjour.'};
     const total=nights*rate*(adults+kids/2);
-    return {rooms,nights,total,due:nights*(adults*25+kids*10)};
+    return {nights,total,due:nights*(adults*25+kids*10)};
   }
   function phase(n){
     $('nav').innerHTML=['Séjour','Coordonnées','Virement'].map((label,i)=>`<span class="${i<n?'done':''}">${i+1}. ${label}</span>`).join('');
@@ -375,14 +366,23 @@ document.querySelectorAll('[data-rental-gallery]').forEach(function(gallery){
     for(const rate of [250,350])$('#rate'+rate).setAttribute('aria-pressed',rate===data.rate);
     $('#double').style.display=data.adults+data.kids>=2?'block':'none';
     if(data.adults+data.kids<2)data.join=$('#join').checked=false;
-    $('#price').innerHTML=q.error?`<p class="warn">${q.error}</p>`:`<p class="ok">✓ ${q.rooms.length} chambre${q.rooms.length>1?'s':''} disponible${q.rooms.length>1?'s':''} · Attribution auto</p><small>${fmt(data.start)} → ${fmt(data.end)}</small>${bill(q)}`;
-    $('#next').disabled=!!q.error;
+    clearTimeout(checkTimer);const seq=++checkNo;
+    $('#next').disabled=true;
+    $('#price').innerHTML=q.error?`<p class="warn">${q.error}</p>`:`<p id="availability">Vérification des chambres…</p><small>${fmt(data.start)} → ${fmt(data.end)}</small>${bill(q)}`;
+    if(!q.error)checkTimer=setTimeout(async()=>{
+      const elem=$('#availability');if(!elem)return;
+      try{const r=await request('check',data);
+        if(seq!==checkNo||!elem.isConnected)return;
+        elem.className='ok';elem.textContent='✓ '+r.count+' chambre'+(r.count>1?'s disponibles':' disponible');
+        $('#next').disabled=false;
+      }catch(e){elem.className='warn';elem.textContent=e.message;const retry=page.createElement('button');retry.textContent='Réessayer';retry.onclick=update;elem.append(retry)}
+    },260);
   }
   function counter(key,title,hint){
     return `<div class="row people"><div class="label">${title}<small>${hint}</small></div><div class="counter"><button aria-label="${title} en moins" id="${key}Less">−</button><b id="${key}"></b><button aria-label="${title} en plus" id="${key}More">+</button></div></div>`;
   }
   function edit(){
-    $('#heading').textContent='Réserver au gîte';
+    record=null;$('#heading').textContent='Réserver au gîte';
     phase(1);
     panel.innerHTML=`<div class="pair"><label>Arrivée<input id="start" type="date" min="${today}" value="${data.start}"></label><label>Départ<input id="end" type="date" min="${add(data.start,1)}" value="${data.end}"></label></div>
     ${counter('adults','Adultes','13 ans et plus')}${counter('kids','Enfants','Moins de 13 ans · −50 %')}
@@ -407,7 +407,7 @@ document.querySelectorAll('[data-rental-gallery]').forEach(function(gallery){
     const q=quote();if(q.error)return edit();
     phase(2);
     panel.innerHTML=`<h3>Vos coordonnées</h3>
-      <p>Les deux champs sont obligatoires.</p>
+      <p>Essai · Utilisez des coordonnées fictives. La demande sera enregistrée avant le paiement.</p>
       <form id="identity" novalidate autocomplete="off">
         <label>Nom complet<input id="guest" type="text" maxlength="100" dir="auto" required placeholder="Prénom et nom" aria-describedby="nameErr"></label>
         <p class="warn" id="nameErr" role="alert"></p>
@@ -415,7 +415,7 @@ document.querySelectorAll('[data-rental-gallery]').forEach(function(gallery){
         <p class="warn" id="phoneErr" role="alert"></p>
         <p>${fmt(data.start)} → ${fmt(data.end)} · ${data.adults+data.kids} voyageur${data.adults+data.kids>1?'s':''}</p>
         ${bill(q)}
-        <button class="cta" type="submit">Voir le virement →</button>
+        <button class="cta" type="submit">Envoyer ma demande →</button>
         <div class="center"><button type="button" class="back" id="edit">Modifier mon séjour</button></div>
       </form>`;
     $('#guest').value=guest;$('#phone').value=phone;
@@ -430,121 +430,69 @@ document.querySelectorAll('[data-rental-gallery]').forEach(function(gallery){
       $('#phoneErr').textContent=validPhone?'':'Saisissez un numéro marocain à 10 chiffres ou un numéro avec son indicatif international.';
       $('#guest').setAttribute('aria-invalid',!validName);$('#phone').setAttribute('aria-invalid',!validPhone);
       if(!validName||!validPhone){$(validName?'#phone':'#guest').focus();return}
-      checkout();
+      sendRequest(digits);
     };
     dlg.scrollTop=0;
   }
-  const tour=new URLSearchParams(w.location.search).get('test')==='parcours';
-  let order=null,ticker;
-  const clearTimer=()=>w.clearInterval(ticker);
-  function remaining(){
-    return order?Math.max(0,Math.ceil((order.until-Date.now())/1000)):0;
+  const api='https://ktrcrfoywokuuwzwnqsu.supabase.co/rest/v1/rpc/ims_trial_stay';
+  const key='sb_publishable_GS2PtVM4vBv7epvV6aZSpA_XQyD9bCj';
+  const slot='ims-trial-stay-v2';
+  let ticket='',timer,record=null;
+  async function request(cmd,p){
+    const r=await fetch(api,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({cmd,p}),signal:AbortSignal.timeout(15000)});
+    if(!r.ok)throw Error('Connexion impossible. Réessayez.');
+    const obj=await r.json();
+    if(obj.error)throw Error(({full:'Plus assez de chambres à ces dates.',limit:'Trop de demandes. Réessayez plus tard.',contact:'Vérifiez le nom et le téléphone.',dates:'Vérifiez vos dates.'})[obj.error]||'Demande indisponible.');
+    return obj;
   }
-  function expired(){
-    if(order&&['hold','review'].includes(order.status)&&!remaining()){
-      order.status='expired';clearTimer();
-      return true;
-    }
-    return order?.status==='expired';
+  function forget(){
+    clearInterval(timer);ticket=guest=phone=reference='';record=null;
+    try{w.localStorage.removeItem(slot)}catch{}
+    edit();
   }
-  function clock(){
-    clearTimer();
-    const tick=()=>{
-      if(!dlg.open||!$('#clock')){clearTimer();return}
-      if(expired()){show('client');return}
-      const n=remaining();
-      $('#clock').textContent=Math.floor(n/60)+' min '+String(n%60).padStart(2,'0')+' s';
-    };
-    ticker=w.setInterval(tick,1000);tick();
+  async function sendRequest(digits){
+    const form=$('#identity'),button=form.querySelector('[type=submit]');
+    if(button.disabled)return;
+    button.disabled=true;$('#edit').disabled=true;
+    const fields={...data,guest,phone:digits};
+    const attempt=JSON.stringify(fields);
+    if(form.dataset.attempt!==attempt){form.dataset.attempt=attempt;ticket=crypto.randomUUID()}
+    try{
+      const res=await request('create',{...fields,ticket});
+      try{w.localStorage.setItem(slot,ticket)}catch{}
+      render(res);
+    }catch(e){button.disabled=false;$('#edit').disabled=false;$('#phoneErr').textContent=e.message}
   }
-  function reset(){
-    clearTimer();order=null;guest=phone=reference='';edit();
-  }
-  function holdLine(){
-    return '<div class="hold">Option temporaire · <b id="clock"></b></div>';
-  }
-  function show(view){
-    clearTimer();expired();
-    const {status,q}=order, approved=status==='confirmed', waiting=status==='review';
-    const refused=status==='refused',closed=refused||status==='expired';
-    if(!approved&&view==='hassan')view='client';
-    const farid=view==='farid',hassan=view==='hassan';
-    const label=approved?'Réservation confirmée':refused?'Demande refusée':closed?'Option expirée':'En attente de vérification';
-    const amount=money(q.total-q.due);
-    const dates=fmt(data.start)+' → '+fmt(data.end);
-    const rooms=(q.rooms.length>1?'Chambres ':'Chambre ')+q.rooms.join(', ');
-    const summary=data.adults+' adulte'+(data.adults>1?'s':'')+(data.kids?' · '+data.kids+' enfant'+(data.kids>1?'s':''):'')+' · '+(data.rate===250?'Demi-pension':'Pension complète');
-    $('nav').innerHTML=['Client','Farid','Hassan'].map((s,i)=>`<button class="${s.toLowerCase()===view?'done':''}" data-view="${s.toLowerCase()}" ${i===2&&!approved?'disabled':''}>${s}</button>`).join('');
-    $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.view));
-    $('#heading').textContent=farid?'Demandes du site':hassan?'Arrivée au gîte':'Suivi du séjour';
-    panel.innerHTML=`<p class="local">Essai local · Aucune réservation réelle</p>
-      <span class="tag ${approved?'green':''}">${label}</span>
-      <h3 id="who" dir="auto"></h3><p id="tel" dir="ltr"></p>
-      <small>${reference}</small><p><b>${dates}</b></p>
-      <p>${summary}</p><p>${view==='client'?q.rooms.length+' chambre'+(q.rooms.length>1?'s':''):rooms}${data.join?' · Joindre 2 lits':''}</p>
-      ${waiting?holdLine():''}
-      ${closed?'<p>Les chambres sont libérées. Si un virement a été effectué, contactez le gîte avant tout autre paiement.</p>':hassan?`<div class="summary"><small>À encaisser sur place</small><h3>${amount}</h3><p>Acompte déjà réglé · ${money(q.due)}</p></div>`:bill(q).replace('<strong>Acompte</strong>',approved?'<strong>Acompte reçu</strong>':'<strong>Acompte à vérifier</strong>')}
-      <div id="actions"></div>`;
-    $('#who').textContent=guest;$('#tel').textContent=phone;
+  function render(res){
+    clearInterval(timer);record=res;
+    Object.assign(data,{start:res.arrival,end:res.departure,adults:res.adults,kids:res.kids,rate:res.rate,join:res.paired});
+    reference='IMS-'+res.id.slice(0,8).toUpperCase();
+    const q=quote(), paid=res.state==='paid',waived=res.state==='waived',waiting=res.state==='waiting';
+    const expired=waiting&&Date.parse(res.expires)<=Date.now();
+    const label=paid?'Confirmée · Acompte reçu':waived?'Confirmée sans acompte':res.state==='refused'?'Demande refusée':expired?'Option expirée':res.reported?'Virement à vérifier':'En attente d’acompte';
+    phase(3);$('#heading').textContent='Suivi du séjour';
+    panel.innerHTML=`<p class="local">Version de test · Pas de réservation réelle. Ne faites aucun virement.</p>
+      <span class="tag ${paid||waived?'green':''}">${label}</span>
+      <h3>${reference}</h3><b>${fmt(data.start)} → ${fmt(data.end)}</b>
+      <p>${data.adults} adulte(s) · ${data.kids} enfant(s) · ${data.rate===250?'Demi-pension':'Pension complète'}</p>
+      ${waiting&&!expired?'<div class="hold">Option temporaire · <b id="clock"></b></div>':''}
+      ${expired?'<p>Votre demande reste enregistrée. Contactez le gîte pour vérifier les disponibilités avant tout règlement.</p>':''}
+      ${res.state==='refused'?'<p>Aucune chambre réservée. Contactez le gîte si vous avez déjà effectué un virement.</p>':bill({...q,due:waived?0:q.due}).replace('<strong>Acompte</strong>',paid?'<strong>Acompte reçu</strong>':waived?'<strong>Sans acompte</strong>':'<strong>Acompte prévu</strong>')}
+      <div id="actions"></div><p id="notice" role="status" class="warn"></p>
+      <button id="refresh" class="secondary">Actualiser le statut</button>
+      <button id="reset" class="back">Nouvelle demande</button>`;
     const box=$('#actions');
-    function btn(id,title,fn,cls='cta'){
-      const b=page.createElement('button');b.id=id;b.textContent=title;b.className=cls;b.onclick=fn;box.append(b);
+    if(waiting&&!expired){
+      timer=w.setInterval(()=>{
+        const left=Math.max(0,Math.ceil((Date.parse(res.expires)-Date.now())/1000));
+        if(!left)return render(res);
+        if($('#clock'))$('#clock').textContent=Math.floor(left/60)+' min '+String(left%60).padStart(2,'0')+' s';
+      },1000);
+      $('#clock').textContent='1 h maximum';
     }
-    function draft(text){
-      const msg=page.createElement('p');msg.className='draft';msg.textContent=text;box.append(msg);
-    }
-    const notice=fn=>{if(expired()||order.status!=='review')return show('client');fn()};
-    if(waiting&&farid){
-      box.innerHTML=`<label class="check"><input type="checkbox" id="received"> J’ai vérifié la réception de ${money(q.due)} sur mon compte.</label>`;
-      btn('approve','Confirmer la réservation',()=>notice(()=>{
-        if(!$('#received').checked)return;
-        stays.push({start:data.start,end:data.end,rooms:q.rooms});order.status='confirmed';show('farid');
-      }));
-      $('#approve').disabled=true;
-      $('#received').onchange=e=>$('#approve').disabled=!e.target.checked;
-      btn('decline','Refuser la demande',()=>notice(()=>{
-        if(w.confirm('Refuser cette demande et libérer les chambres ?')){order.status='refused';show('client')}
-      }),'secondary');
-    }else if(waiting){
-      draft('Le gîte vérifiera la réception du virement avant de confirmer votre séjour. Joignez le reçu dans WhatsApp avant d’envoyer le message.');
-      btn('whatsapp','Préparer le message WhatsApp',()=>{
-        const message=['[TEST – ne pas réserver]',reference,guest,phone,dates,summary,'Acompte déclaré · '+money(q.due), 'Je joins mon reçu de virement.'].join('\n');
-        const chat=page.querySelector('a[href^="https://wa.me/212667772551"]');
-        if(chat)w.open('https://wa.me/212667772551?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
-        else draft(message);
-      },'secondary');
-      btn('review','Voir la demande côté Farid →',()=>show('farid'));
-      btn('expire','Tester la fin de l’heure',()=>{order.until=0;show('client')},'back');
-    }else if(approved){
-      if(farid){
-        draft('Message à copier pour le client');
-        const reply='Bonjour '+guest+', votre séjour au Gîte Atlas est confirmé. '+dates+'. Acompte reçu : '+money(q.due)+'. Solde au gîte : '+amount+'. Réf. '+reference+'.';
-        draft(reply);
-        btn('copyReply','Copier la confirmation',async e=>{
-          const button=e.currentTarget;
-          try{await w.navigator.clipboard.writeText(reply);button.textContent='Copié ✓'}catch{button.textContent='Sélectionnez le texte ci-dessus'}
-        },'secondary');
-        btn('seeHassan','Voir côté Hassan →',()=>show('hassan'));
-      }else if(hassan){
-        draft('Aperçu de la notification · Nouvelle réservation de Farid');
-        draft('Aperçu Google Agenda · 🔵 '+rooms+' · '+(data.adults+data.kids)+' pers. · Farid'+(data.join?' · Joindre 2 lits':'')+'\n'+dates);
-      }else draft('Votre acompte a été déduit du montant à régler sur place.');
-    }
-    if(!waiting)btn('reset','Nouvel essai',reset,'back');
-    dlg.scrollTop=0;
-    if(waiting)clock();
-  }
-  function checkout(){
-    const q=quote();if(q.error)return edit();
-    phase(3);
-    order={status:'hold',q,until:Date.now()+3600000};
-    reference='IMS-'+data.start.replaceAll('-','')+'-'+String(Math.floor(100000+Math.random()*900000));
-    panel.innerHTML='<h3>Acompte par virement</h3>'+holdLine()+
-    `<p id="person" dir="auto"></p><b>${fmt(data.start)} → ${fmt(data.end)}</b>
-     <p>${data.adults} adulte${data.adults>1?'s':''} · ${data.kids} enfant${data.kids>1?'s':''} · ${data.rate===250?'Demi-pension':'Pension complète'}</p>
-     <p>${q.rooms.length} chambre${q.rooms.length>1?'s':''}${data.join?' · Lit double demandé':''}</p>${bill(q)}`+
-     `<section class="bank">
-      <span class="tag">Essai local · Aucun virement réel à effectuer</span>
+    if(waiting&&!res.reported&&!expired){
+      box.innerHTML=`<section class="bank">
+      <strong>Virement bancaire</strong>
       <small>Titulaire du compte</small><div class="holder"><b id="holder">FARID LAYDI</b><button type="button" id="copyName" aria-label="Copier le nom du titulaire" aria-live="polite">Copier</button></div><small id="nameStatus" role="status"></small>
       <small>RIB</small><b id="rib">022 780 0007 6000 4191 7782 74</b>
       <button id="copy">Copier le RIB</button><span id="copied" role="status"></span>
@@ -552,12 +500,7 @@ document.querySelectorAll('[data-rental-gallery]').forEach(function(gallery){
       </section>
       <p>Le solde se règle au gîte à votre arrivée.</p>
       <button class="cta" id="pay">J’ai effectué le virement →</button>
-      <div class="center"><button class="back" id="back">Modifier mes coordonnées</button></div>`;
-    $('#person').textContent=guest+' · '+phone;
-    {
-      $('#back').onclick=()=>{clearTimer();order=null;details()};
-      $('#pay').onclick=()=>{if(!expired())order.status='review';show('client')};
-      clock();
+`;
       function copyField(button, field, feedback, success, fallback){
         const btn=$(button), original=btn.textContent;
         let timer;
@@ -575,18 +518,42 @@ document.querySelectorAll('[data-rental-gallery]').forEach(function(gallery){
       }
       copyField('#copyName','#holder','#nameStatus','Copié ✓','Appui long sur le nom pour le copier.');
       copyField('#copy','#rib','#copied','RIB copié ✓','Appui long sur le RIB pour le copier.');
+
+      $('#pay').onclick=()=>refresh('report');
     }
+    if(waiting){
+      const contact=page.createElement('button');contact.className='secondary';contact.id='contact';
+      contact.textContent=res.reported?'Joindre le reçu sur WhatsApp':'Contacter le gîte sur WhatsApp';
+      contact.onclick=()=>{
+        const message=['[TEST]',reference,fmt(data.start)+' → '+fmt(data.end),res.reported?'Virement déclaré · '+money(q.due):'Bonjour, je souhaite discuter de ma demande de réservation.'].join('\n');
+        w.open('https://wa.me/212667772551?text='+encodeURIComponent(message),'_blank','noopener,noreferrer')
+      };
+      box.append(contact);
+      if(res.reported)box.insertAdjacentHTML('beforeend','<small>Ajoutez le reçu dans WhatsApp avant d’envoyer. La déclaration seule ne confirme pas la réservation.</small>');
+    }
+    $('#refresh').onclick=()=>refresh('status');
+    $('#reset').onclick=()=>{if(w.confirm('La demande restera enregistrée. Créer un autre séjour ?'))forget()};
     dlg.scrollTop=0;
   }
+  async function refresh(cmd){
+    const current=ticket;
+    if(!current)return;
+    try{
+      const r=await request(cmd,{ticket:current});
+      if(current===ticket)render(r);
+    }catch(e){
+      if($('#notice'))$('#notice').textContent=e.message;
+      else{panel.innerHTML='<p>Suivi indisponible.</p><button id="retry" class="cta">Réessayer</button><button class="back" id="restart">Nouvelle demande</button>';$('#retry').onclick=()=>refresh('status');$('#restart').onclick=forget}
+    }
+  }
   function open(rate){
-    if(order){if(!dlg.open)dlg.showModal();if(order.status==='hold'&&!expired()){clock();return}show('client');return}
-    data.rate=rate;
-    if(tour&&!guest){guest='Client Exemple';phone='0600000000';data.adults=1;data.end=add(data.start,1)}
     if(!dlg.open)dlg.showModal();
-    edit();
+    try{ticket=w.localStorage.getItem(slot)||''}catch{}
+    if(ticket){panel.innerHTML='<p>Chargement du suivi…</p>';refresh('status');return}
+    data.rate=rate;edit();
   }
   $('#close').onclick=()=>dlg.close();
-  dlg.onclose=()=>{clearTimer();if(!order){guest=phone=reference='';panel.replaceChildren()}};
+  dlg.onclose=()=>{clearInterval(timer);guest=phone='';panel.replaceChildren()};
   const info=page.querySelector('.ims-booking-overview strong');
   if(info)info.textContent=info.textContent.replace('30 personnes','25 personnes');
   for(const doc of [document,page]){
