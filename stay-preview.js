@@ -34,6 +34,7 @@
   .receipt{padding:12px 0;text-align:center}.tick{border-radius:50%;background:#e0efe3;color:#18563a;display:inline-grid;place-items:center;width:54px;height:54px;font-size:29px}
   h3{font:600 25px Georgia,serif;margin:8px 0}.tag{display:inline-block;background:#f7ebd0;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:650}
   @media(max-width:540px){header{padding:20px 16px}h2{font-size:26px}main{padding:15px}nav{font-size:12px;margin-bottom:12px}.pair,.plans{gap:8px}.plans button{padding:9px;font-size:13px}.plans small{font-size:11px}dialog{border-radius:17px}.people{padding:6px 0}.plans{margin:8px 0}.summary{margin:8px 0}.counter button{width:36px;height:36px}input[type=date]{font-size:14px;padding:9px 5px}.summary{padding:11px}}
+  .bank{background:#edf4ee;border:1px solid #cfdfd2;padding:14px;border-radius:14px;margin:12px 0}.bank small{margin:9px 0 0}.bank b{font-size:15px;font-variant-numeric:tabular-nums}#pay,#reset{margin-top:10px}
   </style>
   <dialog aria-labelledby="heading"><header><button id="close" aria-label="Fermer">×</button><div class="eyebrow">Imsfrane · Démo</div><h2 id="heading">Réserver au gîte</h2></header>
   <main><nav></nav><div id="content"></div><p class="center">Simulation uniquement · Aucun débit ni réservation réelle.</p></main></dialog>`;
@@ -58,15 +59,15 @@
     }
     if(left>0)return {error:'Pas assez de places pour ces dates. Essayez un autre séjour.'};
     const total=nights*rate*(adults+kids/2);
-    return {rooms,nights,total,due:total/5};
+    return {rooms,nights,total,due:nights*(adults*25+kids*10)};
   }
   function phase(n){
-    $('nav').innerHTML=['Séjour','Acompte','Confirmation'].map((label,i)=>`<span class="${i<n?'done':''}">${i+1}. ${label}</span>`).join('');
+    $('nav').innerHTML=['Séjour','Virement','Suivi'].map((label,i)=>`<span class="${i<n?'done':''}">${i+1}. ${label}</span>`).join('');
     dlg.scrollTop=0;
   }
   function bill(q){
     return `<div class="summary"><div class="row"><span>Total · ${q.nights} nuit${q.nights>1?'s':''}</span><b>${money(q.total)}</b></div>
-      <div class="row due"><strong>Acompte · 20 %</strong><b>${money(q.due)}</b></div>
+      <div class="row due"><strong>Acompte</strong><b>${money(q.due)}</b></div>
       <div class="row">Solde à l’arrivée<b>${money(q.total-q.due)}</b></div></div>`;
   }
   function update(){
@@ -92,7 +93,7 @@
     <div class="plans"><button id="rate250">Demi-pension<strong>250 DH</strong><small>Dîner et petit-déjeuner</small></button><button id="rate350">Pension complète<strong>350 DH</strong><small>Déjeuner inclus en plus</small></button></div>
     <p>Tarifs par adulte et par nuit</p>
     <label id="double"><input type="checkbox" id="join" ${data.join?'checked':''}> Préparer un lit double</label>
-    <div id="price" aria-live="polite"></div><button id="next" class="cta">Continuer vers l’acompte →</button>`;
+    <div id="price" aria-live="polite"></div><button id="next" class="cta">Voir le virement →</button>`;
     for(const k of ['adults','kids'])for(const dir of ['Less','More'])$('#'+k+dir).onclick=()=>{data[k]+=dir==='Less'?-1:1;update()};
     for(const rate of [250,350])$('#rate'+rate).onclick=()=>{data.rate=rate;update()};
     $('#join').onchange=e=>data.join=e.target.checked;
@@ -105,18 +106,25 @@
     $('#next').onclick=()=>{if(!quote().error)checkout(false)};
     update();
   }
-  function checkout(paid){
+  function checkout(pending){
     const q=quote();if(q.error)return edit();
-    phase(paid?3:2);
-    panel.innerHTML=(paid?`<div class="receipt"><span class="tick">✓</span><h3>Réservation simulée</h3><span class="tag">Démo · Aucun paiement effectué</span></div>`:'<h3>Votre séjour</h3>')+
+    phase(pending?3:2);
+    const ref='IMS-'+data.start.replaceAll('-','')+'-'+String(Math.floor(100000+Math.random()*900000));
+    panel.innerHTML=(pending?`<div class="receipt"><span class="tag">En attente de vérification</span><h3>Virement signalé · Démo</h3><p>Le gîte doit vérifier la réception de l’acompte avant de confirmer le séjour.</p></div>`:'<h3>Acompte par virement</h3>')+
     `<b>${fmt(data.start)} → ${fmt(data.end)}</b>
      <p>${data.adults} adulte${data.adults>1?'s':''} · ${data.kids} enfant${data.kids>1?'s':''} · ${data.rate===250?'Demi-pension':'Pension complète'}</p>
      <p>${q.rooms.length} chambre${q.rooms.length>1?'s':''}${data.join?' · Lit double demandé':''}</p>${bill(q)}`+
-    (paid?`<p>Cette démo ne bloque aucune chambre. Aucun message n’a été envoyé.</p><button class="cta" id="reset">Faire une autre simulation</button>`:
-     `<p>Vous allez simuler un paiement par carte. Aucune donnée bancaire n’est demandée.</p>
-      <button class="cta" id="pay">Simuler le paiement de ${money(q.due)}</button>
+    (pending?`<p>Cette simulation ne bloque aucune chambre et ne transmet aucun message.</p><button class="cta" id="reset">Revenir au séjour</button>`:
+     `<section class="bank">
+      <span class="tag">Démo · Ne faites aucun virement</span>
+      <small>Titulaire du compte</small><b>FARID LAYDI</b>
+      <small>RIB masqué pour la démo</small><b>••• ••• •••• •••• •••• •••• ••</b>
+      <small>Motif du virement</small><b id="ref">${ref}</b>
+      </section>
+      <p>Indiquez la référence dans le motif du virement. Le solde se règle au gîte à votre arrivée.</p>
+      <button class="cta" id="pay">Simuler le virement de ${money(q.due)}</button>
       <div class="center"><button class="back" id="back">Modifier mon séjour</button></div>`);
-    if(paid)$('#reset').onclick=edit;
+    if(pending)$('#reset').onclick=edit;
     else{$('#back').onclick=edit;$('#pay').onclick=()=>checkout(true)}
     dlg.scrollTop=0;
   }
