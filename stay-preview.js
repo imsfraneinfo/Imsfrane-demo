@@ -1,0 +1,142 @@
+;(() => {
+  if (!window.frameElement || window.frameElement.id !== 'giteExperienceFrame') return;
+  const w = window.parent, page = w.document;
+  const host = page.createElement('div');
+  page.body.append(host);
+  const root = host.attachShadow({mode:'open'});
+  const image = document.querySelector('.hero img')?.src || document.querySelector('img').src;
+  root.innerHTML = `
+  <style>
+  *{box-sizing:border-box}dialog{border:0;padding:0;border-radius:22px;background:#fffdf8;color:#17382c;width:min(720px,96vw);max-height:94dvh;font:15px/1.46 system-ui,sans-serif;box-shadow:0 22px 90px #001b1955;overscroll-behavior:contain}
+  dialog::backdrop{background:#071d19b8;backdrop-filter:blur(4px)}
+  header{background:linear-gradient(90deg,#082c23f5,#102e2377),url("${image}") center 53%/cover;padding:25px 28px;color:white}
+  .eyebrow{font-size:11px;font-weight:750;letter-spacing:2px;color:#ffe2a2;text-transform:uppercase}
+  h2{font:600 32px/1.12 Georgia,serif;margin:8px 32px 0 0;letter-spacing:-.6px}
+  main{padding:20px 28px 26px}button,input,select{font:inherit;color:inherit;min-width:0}
+  button{cursor:pointer;border:0;background:transparent;font-weight:650;padding:9px}
+  #close{position:absolute;right:14px;top:15px;color:white;background:#0c281eaa;border:1px solid #ffffff77;width:38px;height:38px;border-radius:50%;font:24px/1 system-ui;padding:0}
+  nav,.pair,.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  nav{grid-template-columns:repeat(3,1fr);font-size:13px;color:#67746e;margin-bottom:18px}
+  nav span{border-top:3px solid #dde5df;padding-top:7px}nav .done{border-color:#b7893e;color:#163c2e;font-weight:700}
+  label,.label{display:block;font-size:14px;font-weight:650}
+  input:not([type=checkbox]),select{background:white;border:1px solid #cdd8d1;width:100%;padding:11px 9px;border-radius:10px;font-size:16px;min-height:47px;margin:5px 0 0}
+  input[type=date]{appearance:none;display:block}input[type=checkbox]{width:19px;height:19px;accent-color:#174733;vertical-align:middle}
+  .pair>*{min-width:0}small,p{font-size:13px;font-weight:400;color:#52655d;display:block;margin:4px 0}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .people{border-bottom:1px solid #e0e5df;padding:12px 0}
+  .counter{display:flex;align-items:center;gap:8px}.counter button{width:38px;height:38px;background:#edf3ee;border-radius:50%;font-size:21px;padding:0}
+  .counter b{min-width:23px;text-align:center}.plans{margin:14px 0}.plans button{border-radius:12px;border:1px solid #ccd8ce;background:white;text-align:left;padding:12px;font-size:14px}.plans button[aria-pressed=true]{border-color:#22634b;box-shadow:inset 0 0 0 1px #22634b;background:#eef6ed}
+  .plans strong{display:block;font-size:19px}.plans small{font-size:12px}
+  .summary{background:#f4f1e7;border-radius:14px;padding:15px;margin:14px 0}.summary .row{padding:3px 0;font-size:14px}.summary b{white-space:nowrap}
+  .summary .due{border-top:1px solid #d6d6c7;padding-top:9px;margin-top:6px;font-size:17px}
+  #next{position:sticky;bottom:10px;box-shadow:0 10px 0 5px #fffdf8}.cta{background:#123f30;color:white;border-radius:12px;width:100%;min-height:52px;padding:12px;font-size:16px}button:disabled{opacity:.42;cursor:default}
+  .center{text-align:center}.warn{color:#a53419}.ok{color:#186549;font-weight:650}.back{text-decoration:underline;font-size:14px}
+  .receipt{padding:12px 0;text-align:center}.tick{border-radius:50%;background:#e0efe3;color:#18563a;display:inline-grid;place-items:center;width:54px;height:54px;font-size:29px}
+  h3{font:600 25px Georgia,serif;margin:8px 0}.tag{display:inline-block;background:#f7ebd0;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:650}
+  @media(max-width:540px){header{padding:20px 16px}h2{font-size:26px}main{padding:15px}nav{font-size:12px;margin-bottom:12px}.pair,.plans{gap:8px}.plans button{padding:9px;font-size:13px}.plans small{font-size:11px}dialog{border-radius:17px}.people{padding:6px 0}.plans{margin:8px 0}.summary{margin:8px 0}.counter button{width:36px;height:36px}input[type=date]{font-size:14px;padding:9px 5px}.summary{padding:11px}}
+  </style>
+  <dialog aria-labelledby="heading"><header><button id="close" aria-label="Fermer">×</button><div class="eyebrow">Imsfrane · Démo</div><h2 id="heading">Réserver au gîte</h2></header>
+  <main><nav></nav><div id="content"></div><p class="center">Simulation uniquement · Aucun débit ni réservation réelle.</p></main></dialog>`;
+  const $ = s => root.querySelector(s), dlg=$('dialog'), panel=$('#content');
+  const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca'}).format(new Date());
+  const add = (day,n) => new Date(Date.parse(day)+86400000*n).toISOString().slice(0,10);
+  const fmt = d => new Date(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+  const money = x=>x.toLocaleString('fr-FR')+' DH';
+  const data={start:add(today,1),end:add(today,3),adults:2,kids:0,rate:250,join:false};
+  const stays=[{start:today,end:add(today,2),rooms:[1,2]},{start:add(today,7),end:add(today,9),rooms:[1,2,3,4,5,6,7,8]}];
+  function quote(){
+    const {start,end,adults,kids,rate}=data;
+    if(!start||!end||start<today||end<=start)return {error:'Choisissez une arrivée et un départ après au moins une nuit.'};
+    const nights=(Date.parse(end)-Date.parse(start))/86400000;
+    const free=[3,3,3,3,3,3,3,4].map((cap,i)=>({cap,id:i+1})).filter(r=>!stays.some(b=>start<b.end&&end>b.start&&b.rooms.includes(r.id)));
+    let left=adults+kids;
+    const rooms=[];
+    while(left>0&&free.length){
+      const index=free.findIndex(r=>r.cap>=left);
+      const [room]=free.splice(index<0?free.length-1:index,1);
+      rooms.push(room.id);left-=room.cap;
+    }
+    if(left>0)return {error:'Pas assez de places pour ces dates. Essayez un autre séjour.'};
+    const total=nights*rate*(adults+kids/2);
+    return {rooms,nights,total,due:total/5};
+  }
+  function phase(n){
+    $('nav').innerHTML=['Séjour','Acompte','Confirmation'].map((label,i)=>`<span class="${i<n?'done':''}">${i+1}. ${label}</span>`).join('');
+    dlg.scrollTop=0;
+  }
+  function bill(q){
+    return `<div class="summary"><div class="row"><span>Total · ${q.nights} nuit${q.nights>1?'s':''}</span><b>${money(q.total)}</b></div>
+      <div class="row due"><strong>Acompte · 20 %</strong><b>${money(q.due)}</b></div>
+      <div class="row">Solde à l’arrivée<b>${money(q.total-q.due)}</b></div></div>`;
+  }
+  function update(){
+    const q=quote();
+    for(const key of ['adults','kids']){
+      $('#'+key).textContent=data[key];
+      $('#'+key+'Less').disabled=data[key]===(key==='adults'?1:0);
+      $('#'+key+'More').disabled=data.adults+data.kids>=25;
+    }
+    for(const rate of [250,350])$('#rate'+rate).setAttribute('aria-pressed',rate===data.rate);
+    $('#double').style.display=data.adults+data.kids>=2?'block':'none';
+    if(data.adults+data.kids<2)data.join=$('#join').checked=false;
+    $('#price').innerHTML=q.error?`<p class="warn">${q.error}</p>`:`<p class="ok">✓ ${q.rooms.length} chambre${q.rooms.length>1?'s':''} disponible${q.rooms.length>1?'s':''} · Attribution auto</p><small>${fmt(data.start)} → ${fmt(data.end)}</small>${bill(q)}`;
+    $('#next').disabled=!!q.error;
+  }
+  function counter(key,title,hint){
+    return `<div class="row people"><div class="label">${title}<small>${hint}</small></div><div class="counter"><button aria-label="${title} en moins" id="${key}Less">−</button><b id="${key}"></b><button aria-label="${title} en plus" id="${key}More">+</button></div></div>`;
+  }
+  function edit(){
+    phase(1);
+    panel.innerHTML=`<div class="pair"><label>Arrivée<input id="start" type="date" min="${today}" value="${data.start}"></label><label>Départ<input id="end" type="date" min="${add(data.start,1)}" value="${data.end}"></label></div>
+    ${counter('adults','Adultes','13 ans et plus')}${counter('kids','Enfants','Moins de 13 ans · −50 %')}
+    <div class="plans"><button id="rate250">Demi-pension<strong>250 DH</strong><small>Dîner et petit-déjeuner</small></button><button id="rate350">Pension complète<strong>350 DH</strong><small>Déjeuner inclus en plus</small></button></div>
+    <p>Tarifs par adulte et par nuit</p>
+    <label id="double"><input type="checkbox" id="join" ${data.join?'checked':''}> Préparer un lit double</label>
+    <div id="price" aria-live="polite"></div><button id="next" class="cta">Continuer vers l’acompte →</button>`;
+    for(const k of ['adults','kids'])for(const dir of ['Less','More'])$('#'+k+dir).onclick=()=>{data[k]+=dir==='Less'?-1:1;update()};
+    for(const rate of [250,350])$('#rate'+rate).onclick=()=>{data.rate=rate;update()};
+    $('#join').onchange=e=>data.join=e.target.checked;
+    $('#start').onchange=e=>{
+      data.start=e.target.value;
+      if(data.start){$('#end').min=add(data.start,1);if(data.end<=data.start)data.end=$('#end').value=add(data.start,1)}
+      update();
+    };
+    $('#end').onchange=e=>{data.end=e.target.value;update()};
+    $('#next').onclick=()=>{if(!quote().error)checkout(false)};
+    update();
+  }
+  function checkout(paid){
+    const q=quote();if(q.error)return edit();
+    phase(paid?3:2);
+    panel.innerHTML=(paid?`<div class="receipt"><span class="tick">✓</span><h3>Réservation simulée</h3><span class="tag">Démo · Aucun paiement effectué</span></div>`:'<h3>Votre séjour</h3>')+
+    `<b>${fmt(data.start)} → ${fmt(data.end)}</b>
+     <p>${data.adults} adulte${data.adults>1?'s':''} · ${data.kids} enfant${data.kids>1?'s':''} · ${data.rate===250?'Demi-pension':'Pension complète'}</p>
+     <p>${q.rooms.length} chambre${q.rooms.length>1?'s':''}${data.join?' · Lit double demandé':''}</p>${bill(q)}`+
+    (paid?`<p>Cette démo ne bloque aucune chambre. Aucun message n’a été envoyé.</p><button class="cta" id="reset">Faire une autre simulation</button>`:
+     `<p>Vous allez simuler un paiement par carte. Aucune donnée bancaire n’est demandée.</p>
+      <button class="cta" id="pay">Simuler le paiement de ${money(q.due)}</button>
+      <div class="center"><button class="back" id="back">Modifier mon séjour</button></div>`);
+    if(paid)$('#reset').onclick=edit;
+    else{$('#back').onclick=edit;$('#pay').onclick=()=>checkout(true)}
+    dlg.scrollTop=0;
+  }
+  function open(rate){
+    data.rate=rate;
+    if(!dlg.open)dlg.showModal();
+    edit();
+  }
+  $('#close').onclick=()=>dlg.close();
+  const info=page.querySelector('.ims-booking-overview strong');
+  if(info)info.textContent=info.textContent.replace('30 personnes','25 personnes');
+  for(const doc of [document,page]){
+    for(const link of doc.querySelectorAll('a[href*="stay=gite250"],a[href*="stay=gite350"]')){
+      const rate=link.href.includes('gite350')?350:250;
+      if(doc===document)link.textContent='Réserver · Démo';
+      link.href=w.location.pathname+'?demo='+rate;
+      link.removeAttribute('target');
+      link.onclick=e=>{e.preventDefault();open(rate)};
+    }
+  }
+  const mode=new URLSearchParams(w.location.search).get('demo');
+  if(mode==='250'||mode==='350')open(+mode);
+})();

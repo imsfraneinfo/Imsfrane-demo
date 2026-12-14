@@ -162,3 +162,10 @@ if __name__ == "__main__":
     root = Path(sys.argv[1])
     update_site(root)
     build_auberge_gallery(root)
+
+    # French preview only. No payment provider, calendar or production API.
+    frame = root / 'gite-content-fr.html'
+    demo = Path(__file__).with_name('stay-preview.js').read_text(encoding='utf-8')
+    markup = frame.read_text(encoding='utf-8').replace('30 personnes', '25 personnes')
+    assert '</body>' in markup and '</script' not in demo
+    frame.write_text(markup.replace('</body>', '<script>' + demo + '</script></body>'), encoding='utf-8')
