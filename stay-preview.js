@@ -29,12 +29,20 @@
   .plans strong{display:block;font-size:19px}.plans small{font-size:12px}
   .summary{background:#f4f1e7;border-radius:14px;padding:15px;margin:14px 0}.summary .row{padding:3px 0;font-size:14px}.summary b{white-space:nowrap}
   .summary .due{border-top:1px solid #d6d6c7;padding-top:9px;margin-top:6px;font-size:17px}
-  #next{position:sticky;bottom:10px;box-shadow:0 10px 0 5px #fffdf8}.cta{background:#123f30;color:white;border-radius:12px;width:100%;min-height:52px;padding:12px;font-size:16px}button:disabled{opacity:.42;cursor:default}
+  .cta{background:#123f30;color:white;border-radius:12px;width:100%;min-height:52px;padding:12px;font-size:16px}button:disabled{opacity:.42;cursor:default}
   .center{text-align:center}.warn{color:#a53419}.ok{color:#186549;font-weight:650}.back{text-decoration:underline;font-size:14px}
   .receipt{padding:12px 0;text-align:center}.tick{border-radius:50%;background:#e0efe3;color:#18563a;display:inline-grid;place-items:center;width:54px;height:54px;font-size:29px}
   h3{font:600 25px Georgia,serif;margin:8px 0}.tag{display:inline-block;background:#f7ebd0;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:650}
   @media(max-width:540px){header{padding:20px 16px}h2{font-size:26px}main{padding:15px}nav{font-size:12px;margin-bottom:12px}.pair,.plans{gap:8px}.plans button{padding:9px;font-size:13px}.plans small{font-size:11px}dialog{border-radius:17px}.people{padding:6px 0}.plans{margin:8px 0}.summary{margin:8px 0}.counter button{width:36px;height:36px}input[type=date]{font-size:14px;padding:9px 5px}.summary{padding:11px}}
   .bank{background:#edf4ee;border:1px solid #cfdfd2;padding:14px;border-radius:14px;margin:12px 0}.bank small{margin:9px 0 0}.bank b{font-size:15px;font-variant-numeric:tabular-nums}#pay,#reset{margin-top:10px}
+  dialog{overflow:auto;max-height:calc(100dvh - 32px - env(safe-area-inset-bottom));scroll-padding:80px 0 24px}
+  header{position:sticky;top:0;z-index:2;background-color:#17382c}
+  main>p.center{margin:13px auto 4px;line-height:1.55;max-width:38ch}
+  #identity label{margin-top:16px}#identity input[aria-invalid=true]{border-color:#af3422}
+  .bank b,#person{overflow-wrap:anywhere}#rib{display:block;font-size:clamp(13px,3.9vw,17px);font-variant-numeric:tabular-nums;user-select:all}
+  #copy{border:1px solid #a8c3b3;border-radius:9px;margin-top:9px;background:white;font-size:14px}
+  @media(max-width:540px){nav{grid-template-columns:1fr 1.6fr 1.15fr;gap:6px}nav span{font-size:clamp(11px,3.2vw,13px)}header{padding:12px 16px}#close{top:12px}h2{font-size:23px;margin-top:4px}main{padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
+  @media(max-height:450px){header{position:relative}}
   </style>
   <dialog aria-labelledby="heading"><header><button id="close" aria-label="Fermer">×</button><div class="eyebrow">Imsfrane · Démo</div><h2 id="heading">Réserver au gîte</h2></header>
   <main><nav></nav><div id="content"></div><p class="center">Simulation uniquement · Aucun débit ni réservation réelle.</p></main></dialog>`;
@@ -62,7 +70,7 @@
     return {rooms,nights,total,due:nights*(adults*25+kids*10)};
   }
   function phase(n){
-    $('nav').innerHTML=['Séjour','Virement','Suivi'].map((label,i)=>`<span class="${i<n?'done':''}">${i+1}. ${label}</span>`).join('');
+    $('nav').innerHTML=['Séjour','Coordonnées','Virement'].map((label,i)=>`<span class="${i<n?'done':''}">${i+1}. ${label}</span>`).join('');
     dlg.scrollTop=0;
   }
   function bill(q){
@@ -93,7 +101,7 @@
     <div class="plans"><button id="rate250">Demi-pension<strong>250 DH</strong><small>Dîner et petit-déjeuner</small></button><button id="rate350">Pension complète<strong>350 DH</strong><small>Déjeuner inclus en plus</small></button></div>
     <p>Tarifs par adulte et par nuit</p>
     <label id="double"><input type="checkbox" id="join" ${data.join?'checked':''}> Préparer un lit double</label>
-    <div id="price" aria-live="polite"></div><button id="next" class="cta">Voir le virement →</button>`;
+    <div id="price" aria-live="polite"></div><button id="next" class="cta">Mes coordonnées →</button>`;
     for(const k of ['adults','kids'])for(const dir of ['Less','More'])$('#'+k+dir).onclick=()=>{data[k]+=dir==='Less'?-1:1;update()};
     for(const rate of [250,350])$('#rate'+rate).onclick=()=>{data.rate=rate;update()};
     $('#join').onchange=e=>data.join=e.target.checked;
@@ -103,29 +111,71 @@
       update();
     };
     $('#end').onchange=e=>{data.end=e.target.value;update()};
-    $('#next').onclick=()=>{if(!quote().error)checkout(false)};
+    $('#next').onclick=()=>{if(!quote().error)details()};
     update();
+  }
+  let guest='',phone='',reference='';
+  function details(){
+    const q=quote();if(q.error)return edit();
+    phase(2);
+    panel.innerHTML=`<h3>Vos coordonnées</h3>
+      <p>Les deux champs sont obligatoires. Pour cet essai, utilisez des données fictives.</p>
+      <form id="identity" novalidate autocomplete="off">
+        <label>Nom complet<input id="guest" type="text" maxlength="100" dir="auto" required placeholder="Prénom et nom" aria-describedby="nameErr"></label>
+        <p class="warn" id="nameErr" role="alert"></p>
+        <label>Numéro de téléphone<input id="phone" type="tel" inputmode="tel" maxlength="28" required placeholder="06 … ou +212 …" aria-describedby="phoneErr"></label>
+        <p class="warn" id="phoneErr" role="alert"></p>
+        <p>${fmt(data.start)} → ${fmt(data.end)} · ${data.adults+data.kids} voyageur${data.adults+data.kids>1?'s':''}</p>
+        ${bill(q)}
+        <button class="cta" type="submit">Voir le virement →</button>
+        <div class="center"><button type="button" class="back" id="edit">Modifier mon séjour</button></div>
+      </form>`;
+    $('#guest').value=guest;$('#phone').value=phone;
+    const remember=()=>{guest=$('#guest').value.trim().replace(/\s+/g,' ');phone=$('#phone').value.trim()};
+    $('#edit').onclick=()=>{remember();edit()};
+    $('#identity').onsubmit=e=>{
+      e.preventDefault();remember();
+      const validName=guest.split(' ').filter(t=>/\p{L}/u.test(t)).length>=2&&/^[\p{L}\p{M} .’'\u200C-]+$/u.test(guest);
+      const digits=phone.replace(/[٠-٩۰-۹]/g,x=>String(x.charCodeAt(0)%16)).replace(/[ ().-]/g,'').replace(/^00/,'+');
+      const validPhone=/^(?:0[5-7]\d{8}|\+212[5-7]\d{8}|\+(?!212)[1-9]\d{7,14})$/.test(digits);
+      $('#nameErr').textContent=validName?'':'Indiquez votre prénom et votre nom.';
+      $('#phoneErr').textContent=validPhone?'':'Saisissez un numéro marocain à 10 chiffres ou un numéro avec son indicatif international.';
+      $('#guest').setAttribute('aria-invalid',!validName);$('#phone').setAttribute('aria-invalid',!validPhone);
+      if(!validName||!validPhone){$(validName?'#phone':'#guest').focus();return}
+      checkout(false);
+    };
+    dlg.scrollTop=0;
   }
   function checkout(pending){
     const q=quote();if(q.error)return edit();
-    phase(pending?3:2);
-    const ref='IMS-'+data.start.replaceAll('-','')+'-'+String(Math.floor(100000+Math.random()*900000));
+    phase(3);
+    if(!pending)reference='IMS-'+data.start.replaceAll('-','')+'-'+String(Math.floor(100000+Math.random()*900000));
     panel.innerHTML=(pending?`<div class="receipt"><span class="tag">En attente de vérification</span><h3>Virement signalé · Démo</h3><p>Le gîte doit vérifier la réception de l’acompte avant de confirmer le séjour.</p></div>`:'<h3>Acompte par virement</h3>')+
-    `<b>${fmt(data.start)} → ${fmt(data.end)}</b>
+    `<p id="person" dir="auto"></p><b>${fmt(data.start)} → ${fmt(data.end)}</b>
      <p>${data.adults} adulte${data.adults>1?'s':''} · ${data.kids} enfant${data.kids>1?'s':''} · ${data.rate===250?'Demi-pension':'Pension complète'}</p>
      <p>${q.rooms.length} chambre${q.rooms.length>1?'s':''}${data.join?' · Lit double demandé':''}</p>${bill(q)}`+
     (pending?`<p>Cette simulation ne bloque aucune chambre et ne transmet aucun message.</p><button class="cta" id="reset">Revenir au séjour</button>`:
      `<section class="bank">
       <span class="tag">Démo · Ne faites aucun virement</span>
       <small>Titulaire du compte</small><b>FARID LAYDI</b>
-      <small>RIB masqué pour la démo</small><b>••• ••• •••• •••• •••• •••• ••</b>
-      <small>Motif du virement</small><b id="ref">${ref}</b>
+      <small>RIB</small><b id="rib">022 780 0007 6000 4191 7782 74</b>
+      <button id="copy">Copier le RIB</button><span id="copied" role="status"></span>
+      <small>Motif du virement</small><b id="ref">${reference}</b>
       </section>
       <p>Indiquez la référence dans le motif du virement. Le solde se règle au gîte à votre arrivée.</p>
       <button class="cta" id="pay">Simuler le virement de ${money(q.due)}</button>
-      <div class="center"><button class="back" id="back">Modifier mon séjour</button></div>`);
-    if(pending)$('#reset').onclick=edit;
-    else{$('#back').onclick=edit;$('#pay').onclick=()=>checkout(true)}
+      <div class="center"><button class="back" id="back">Modifier mes coordonnées</button></div>`);
+    $('#person').textContent=guest+' · '+phone;
+    if(pending){$('#reset').onclick=()=>{guest=phone=reference='';edit()}}
+
+    else{
+      $('#back').onclick=details;$('#pay').onclick=()=>checkout(true);
+      $('#copy').onclick=async e=>{
+        const btn=e.currentTarget;
+        try{await w.navigator.clipboard.writeText($('#rib').textContent.replaceAll(' ',''));btn.textContent='RIB copié ✓'}
+        catch{$('#copied').textContent=' Appui long sur le RIB pour le copier.'}
+      };
+    }
     dlg.scrollTop=0;
   }
   function open(rate){
@@ -134,6 +184,7 @@
     edit();
   }
   $('#close').onclick=()=>dlg.close();
+  dlg.onclose=()=>{guest=phone=reference='';panel.replaceChildren()};
   const info=page.querySelector('.ims-booking-overview strong');
   if(info)info.textContent=info.textContent.replace('30 personnes','25 personnes');
   for(const doc of [document,page]){
