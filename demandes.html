@@ -1,0 +1,87 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Demandes du site · Gîte Atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#17392b;font:15px/1.5 system-ui,sans-serif}header{background:#123c30;color:white;padding:28px max(16px,calc(50% - 365px))}header small{letter-spacing:2px;color:#f6d694}h1,h2{font:600 32px Georgia;margin:6px 0}h2{font-size:24px}main{max-width:760px;padding:16px;margin:auto}section,article{padding:18px;border:1px solid #dae2d9;border-radius:17px;background:white;margin-bottom:14px;overflow-wrap:anywhere}p{margin:6px 0}small{color:#54675f}button,input,select,a{font:inherit;border-radius:11px;padding:12px;color:inherit;border:1px solid #c4d6ca;background:white;cursor:pointer;max-width:100%}button,a{font-weight:600;text-decoration:none;display:inline-block}button:disabled{opacity:.45}.green{background:#13583f;color:white}.red{color:#9b331e}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.actions{display:grid;gap:8px;margin-top:15px}.money{background:#edf4ee;padding:12px;border-radius:10px;margin:12px 0}.badge{font-size:13px;padding:6px 10px;color:#805212;background:#fff1cd;border-radius:10px}input{width:100%;margin:10px 0}nav{margin-bottom:16px}#msg{font-weight:600}#who{font-size:13px;color:#dae8de}dialog{width:min(92vw,400px);border:none;border-radius:16px;color:inherit;padding:20px}dialog::backdrop{background:#08221dd1}[hidden]{display:none!important}
+</style>
+<header><small>GÎTE ATLAS · ESPACE PRIVÉ</small><h1>Demandes du site</h1><div id="who">Réservations d’essai</div></header>
+<main><section id="auth"><p id="loginText">Vérification de votre compte…</p><button class="green" id="login" hidden>Se connecter avec Google</button></section>
+<nav hidden id="controls"><div class="row"><button id="refresh">Actualiser</button><button id="exit">Déconnexion</button></div>
+<input id="find" placeholder="Nom, téléphone ou référence" type="search" aria-label="Rechercher">
+<div class="row"><select id="filter" aria-label="Afficher"><option value="all">Toutes les demandes</option><option value="waiting">En attente</option><option value="review">Virement à vérifier</option><option value="expired">Option expirée</option><option value="paid">Acompte reçu</option><option value="waived">Sans acompte</option><option value="refused">Refusées</option></select><b id="count"></b></div>
+<p>Essais uniquement · Les chambres du vrai planning et Google Agenda restent inchangés.</p></nav>
+<p id="msg" role="status"></p><div id="rows"></div>
+<dialog id="confirm"><form method="dialog"><h2 id="promptTitle"></h2><p id="question"></p><div class="actions"><button value="no">Retour</button><button class="green" value="yes">Valider</button></div></form></dialog></main>
+<script type="module">
+const $=id=>document.getElementById(id), money=n=>n.toLocaleString('fr-FR')+' DH';
+let db,rows=[],running=false,seq=0;
+const state={paid:'Acompte reçu',waived:'Confirmée sans acompte',refused:'Refusée'};
+function block(text){
+ seq++;rows=[];$('rows').replaceChildren();$('who').textContent='Réservations d’essai';$('controls').hidden=true;$('auth').hidden=false;$('loginText').textContent=text;$('login').hidden=false;
+}
+function draw(){
+ const q=$('find').value.trim().toLowerCase(),f=$('filter').value;
+ $('rows').replaceChildren();let n=0;
+ for(const r of rows){
+  const waiting=r.state==='waiting',expired=waiting&&Date.parse(r.expires)<=Date.now(),ref='IMS-'+r.id.slice(0,8).toUpperCase();
+  if(f!=='all'&&f!==r.state&&!(f==='review'&&waiting&&r.reported)&&!(f==='expired'&&expired))continue;
+  if(![ref,r.guest,r.phone].join(' ').toLowerCase().includes(q))continue;
+  n++;
+  const nights=(Date.parse(r.departure)-Date.parse(r.arrival))/86400000,total=(r.adults+r.kids/2)*r.rate*nights,due=(r.adults*25+r.kids*10)*nights;
+  const card=document.createElement('article'),status=state[r.state]||(r.reported?'Virement à vérifier':'En attente d’acompte');
+  const dates=[r.arrival,r.departure].map(d=>new Date(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})).join(' → ');
+  card.innerHTML=`<div class="row"><small>${ref}</small><b class="badge">${status}</b></div>
+  <h2 dir="auto"></h2><div class="row"><a href="tel:${r.phone}">${r.phone}</a><a target="_blank" rel="noopener noreferrer" href="https://wa.me/${r.phone.replace(/^0/,'212').replace(/^\+/,'')}">WhatsApp ↗</a></div>
+  <p><b>${dates}</b></p><p>${r.adults} adulte(s) · ${r.kids} enfant(s) · ${r.rate===250?'Demi-pension':'Pension complète'}</p>
+  <p>${expired?'Option expirée · disponibilité à revérifier':r.state==='refused'?'Chambre libérée':'Chambre(s) '+r.rooms.join(', ')}${r.paired?' · Joindre 2 lits':''}</p>
+  <small>Demande du ${new Date(r.created).toLocaleString('fr-FR',{timeZone:'Africa/Casablanca'})}</small>
+  <div class="money">Total · ${money(total)}<br>${waiting?'Acompte attendu · '+money(due):r.state==='refused'?'Demande clôturée':'Acompte reçu · '+money(r.state==='paid'?due:0)+'<br><b>À régler au gîte · '+money(total-(r.state==='paid'?due:0))+'</b>'}</div>
+  <div class="actions"></div>`;
+  card.querySelector('h2').textContent=r.guest;
+  if(waiting){
+   for(const [cmd,title,detail,style] of [
+    ['paid','Confirmer avec acompte','Je confirme avoir reçu '+money(due)+' sur le compte. Solde au gîte · '+money(total-due),'green'],
+    ['waived','Confirmer sans acompte','Aucun acompte déduit. Montant à régler au gîte · '+money(total),''],
+    ['refused','Refuser','La chambre sera libérée. Aucun remboursement automatique.','red']]){
+     const b=document.createElement('button');b.className=style;b.textContent=title;
+     b.onclick=()=>{const modal=$('confirm');modal.returnValue='no';$('promptTitle').textContent=title;$('question').textContent=r.guest+' · '+ref+' — '+detail;modal.onclose=()=>{if(modal.returnValue==='yes')act(cmd,r)};modal.showModal()};
+     card.querySelector('.actions').append(b);
+   }
+  }
+  $('rows').append(card);
+ }
+ $('count').textContent=n+' résultat(s)';
+ if(!n)$('rows').textContent='Aucune demande à afficher.';
+}
+async function act(cmd,r){
+ if(running)return;running=true;$('rows').inert=true;$('msg').textContent='Mise à jour…';
+ const id=seq;
+ try{
+  let message='';
+  if(r){
+   const a=await db.rpc('ims_trial_stay',{cmd,p:{id:r.id,reported:r.reported}});
+   if(a.error)throw a.error;
+   message=({full:'Plus de chambre disponible. Demande conservée.',changed:'Cette demande a changé. Vérifiez son statut.',dates:'Séjour terminé.'})[a.data.error]||'Décision enregistrée.';
+  }
+  const x=await db.rpc('ims_trial_stay',{cmd:'list',p:{}});
+  if(id!==seq)return;
+  if(x.error)throw x.error;
+  rows=x.data;$('auth').hidden=true;$('controls').hidden=false;$('who').textContent='Farid · Réservations d’essai';draw();$('msg').textContent=message;
+  if(r)window.scrollTo(0,0);
+ }catch(e){if(e.code==='42501')block('Accès réservé au compte de gestion.');$('msg').textContent='Mise à jour impossible. Vérifiez le compte et actualisez.'}
+ finally{running=false;$('rows').inert=false}
+}
+$('refresh').onclick=()=>act();$('filter').onchange=draw;$('find').oninput=draw;
+$('login').onclick=async()=>{
+ if(!db)return location.reload();
+ sessionStorage.setItem('ims-demo-return',location.origin+location.pathname);
+ const {error}=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:new URL('../members.html',location.href).href,queryParams:{prompt:'select_account'}}});
+ if(error)block('Connexion interrompue. Réessayez.');
+};
+$('exit').onclick=async()=>{block('Session fermée.');await db.auth.signOut({scope:'local'})};
+try{
+ const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+ db=createClient('https://ktrcrfoywokuuwzwnqsu.supabase.co','sb_publishable_GS2PtVM4vBv7epvV6aZSpA_XQyD9bCj');
+ db.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')block('Session fermée.')});
+ const {data}=await db.auth.getSession();
+ if(data.session)await act();else block('Connectez-vous avec le compte Google de gestion.');
+}catch{block('Connexion indisponible. Réessayez.')}
+</script></html>
