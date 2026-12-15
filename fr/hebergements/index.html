@@ -145,7 +145,45 @@ main.demo-rebuilt-page form button{background:#787b7a;color:#042617;border:0;pad
 <!-- =====================================================
          NAVIGATION
          ===================================================== -->
-<main class="stay-main" dir="ltr" id="mainContent"><div class="stay-wrap"><div class="stay-intro"><span class="stay-eyebrow">Hébergement · IMSFRANE</span><h1>Choisissez votre séjour</h1></div><div class="stay-grid"><article class="stay-card"><img alt="Maison à louer" src="/Imsfrane-demo/images/apartment/balcony.webp"/><div class="stay-card-body"><h2>Maison à louer</h2><p class="stay-rate"><strong>250 ou 300 DH / nuit</strong></p><a class="stay-button" href="/Imsfrane-demo/maison/">Voir la maison</a></div></article><article class="stay-card"><img alt="Notre gîte" loading="lazy" src="/Imsfrane-demo/images/gite-atlas/exterior.webp"/><div class="stay-card-body"><h2>Notre gîte</h2><p><strong>250 DH / personne / nuit</strong></p><p>dîner et petit-déjeuner inclus</p><a class="stay-button" href="/Imsfrane-demo/auberge/">Découvrir</a></div></article></div></div><section aria-labelledby="enquiryTitle" class="embedded-enquiry"><form aria-labelledby="enquiryTitle" class="contact-form" id="contactForm"><div class="enquiry-intro"><h2 id="enquiryTitle">Envoyer une demande</h2><p>Choisissez un sujet et indiquez-nous ce que vous aimeriez faire à Imsfrane.</p></div>
+<main class="stay-main" dir="ltr" id="mainContent"><div class="stay-wrap"><div class="stay-intro"><span class="stay-eyebrow">Hébergement · IMSFRANE</span><h1>Choisissez votre séjour</h1></div>
+<style>
+#atlas-find{box-sizing:border-box;max-width:1080px;margin:20px auto 26px;padding:22px 24px;background:#103c33;color:#fff;border-radius:20px;box-shadow:0 8px 24px #103c331c;text-align:left;font:500 15px/1.45 system-ui,sans-serif}
+#atlas-find *{box-sizing:border-box}
+#atlas-find h2{font:600 clamp(22px,3vw,30px)/1.2 Georgia,serif;color:#fff;margin:0 0 14px;text-align:left}
+#atlas-find .af-fields{display:grid;grid-template-columns:1.35fr 1.35fr .8fr .8fr 1.3fr;gap:10px;align-items:end}
+#atlas-find label{display:block;font:600 13px/1.4 system-ui;color:white;min-width:0}
+#atlas-find input,#atlas-find select,#atlas-find button{display:block;background:white;border:0;color:#163f35;border-radius:10px;font:500 16px system-ui;width:100%;min-width:0;height:48px;padding:0 10px;margin:6px 0 0}
+#atlas-find input{appearance:none}
+#atlas-find button{background:#f6cf81;font-weight:750;cursor:pointer}
+#atlas-find small{display:block;color:#ebf2ec;font:400 13px/1.5 system-ui;margin:12px 0 0}
+#atlas-find a{color:#ffe2a5;text-decoration:underline;font-weight:600}
+@media(max-width:840px){#atlas-find{padding:17px 14px;margin:16px auto;width:96%}#atlas-find .af-fields{grid-template-columns:1fr 1fr}#atlas-find button{grid-column:1/-1}#atlas-find input{font-size:14px;padding:0 6px}}
+</style>
+<form id="atlas-find" method="get" action="/Imsfrane-demo/auberge/">
+<h2>Trouver une chambre au gîte</h2>
+<input type="hidden" name="find" value="gite" style="display:none">
+<div class="af-fields">
+<label>Arrivée<input required type="date" name="start"></label>
+<label>Départ<input required type="date" name="end"></label>
+<label>Adultes<select name="adults"></select></label>
+<label>Enfants (moins de 13 ans)<select name="kids"></select></label>
+<button type="submit">Rechercher →</button>
+</div>
+<small>Chambre privée · Demi-pension à partir de 500 DH par nuit pour 1 ou 2 adultes. <a href="/Imsfrane-demo/auberge/?demo=250">Suivre ma demande</a></small>
+</form>
+<script>
+(()=>{
+ const f=document.getElementById('atlas-find'),{start:a,end:d,adults:n,kids:k}=f.elements;
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca'}).format(new Date()),next=v=>new Date(Date.parse(v)+86400000).toISOString().slice(0,10);
+ a.min=day;a.value=next(day);d.min=d.value=next(a.value);
+ for(let i=0;i<=28;i++){if(i)n.add(new Option(i,i));if(i<28)k.add(new Option(i,i))}
+ n.value='2';
+ a.onchange=()=>{if(a.value){d.min=next(a.value);if(d.value<=a.value)d.value=d.min}};
+ n.onchange=()=>{if(+k.value+ +n.value>28)k.value=28-n.value;for(const o of k.options)o.disabled=+o.value+ +n.value>28};
+ n.onchange();
+})();
+</script>
+<div class="stay-grid"><article class="stay-card"><img alt="Maison à louer" src="/Imsfrane-demo/images/apartment/balcony.webp"/><div class="stay-card-body"><h2>Maison à louer</h2><p class="stay-rate"><strong>250 ou 300 DH / nuit</strong></p><a class="stay-button" href="/Imsfrane-demo/maison/">Voir la maison</a></div></article><article class="stay-card"><img alt="Notre gîte" loading="lazy" src="/Imsfrane-demo/images/gite-atlas/exterior.webp"/><div class="stay-card-body"><h2>Notre gîte</h2><p><strong>250 DH / adulte / nuit · Minimum solo 500 DH</strong></p><p>dîner et petit-déjeuner inclus</p><a class="stay-button" href="/Imsfrane-demo/auberge/">Découvrir</a></div></article></div></div><section aria-labelledby="enquiryTitle" class="embedded-enquiry"><form aria-labelledby="enquiryTitle" class="contact-form" id="contactForm"><div class="enquiry-intro"><h2 id="enquiryTitle">Envoyer une demande</h2><p>Choisissez un sujet et indiquez-nous ce que vous aimeriez faire à Imsfrane.</p></div>
 <div class="contact-field">
 <label for="contactName">
 <i class="fa-solid fa-user"></i>
