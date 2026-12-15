@@ -25,7 +25,7 @@ function draw(){
   if(f!=='all'&&f!==r.state&&!(f==='review'&&waiting&&r.reported)&&!(f==='expired'&&expired))continue;
   if(![ref,r.guest,r.phone].join(' ').toLowerCase().includes(q))continue;
   n++;
-  const nights=(Date.parse(r.departure)-Date.parse(r.arrival))/86400000,total=(r.adults+r.kids/2)*r.rate*nights,due=(r.adults*25+r.kids*10)*nights;
+  const nights=(Date.parse(r.departure)-Date.parse(r.arrival))/86400000,total=(r.min_two?2:r.adults+r.kids/2)*r.rate*nights,due=(r.adults*25+r.kids*10)*nights;
   const card=document.createElement('article'),status=state[r.state]||(r.reported?'Virement à vérifier':'En attente d’acompte');
   const dates=[r.arrival,r.departure].map(d=>new Date(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})).join(' → ');
   card.innerHTML=`<div class="row"><small>${ref}</small><b class="badge">${status}</b></div>
@@ -33,7 +33,7 @@ function draw(){
   <p><b>${dates}</b></p><p>${r.adults} adulte(s) · ${r.kids} enfant(s) · ${r.rate===250?'Demi-pension':'Pension complète'}</p>
   <p>${expired?'Option expirée · disponibilité à revérifier':r.state==='refused'?'Chambre libérée':'Chambre(s) '+r.rooms.join(', ')}${r.paired?' · Joindre 2 lits':''}</p>
   <small>Demande du ${new Date(r.created).toLocaleString('fr-FR',{timeZone:'Africa/Casablanca'})}</small>
-  <div class="money">Total · ${money(total)}<br>${waiting?'Acompte attendu · '+money(due):r.state==='refused'?'Demande clôturée':'Acompte reçu · '+money(r.state==='paid'?due:0)+'<br><b>À régler au gîte · '+money(total-(r.state==='paid'?due:0))+'</b>'}</div>
+  <div class="money">${r.min_two?"1 voyageur · Minimum facturé pour 2 adultes<br>":""}Total · ${money(total)}<br>${waiting?'Acompte attendu · '+money(due):r.state==='refused'?'Demande clôturée':'Acompte reçu · '+money(r.state==='paid'?due:0)+'<br><b>À régler au gîte · '+money(total-(r.state==='paid'?due:0))+'</b>'}</div>
   <div class="actions"></div>`;
   card.querySelector('h2').textContent=r.guest;
   const accepted=['paid','waived'].includes(r.state);
@@ -62,7 +62,7 @@ async function act(cmd,r){
   if(r){
    const a=await db.rpc('ims_trial_stay',{cmd,p:{id:r.id,reported:r.reported}});
    if(a.error)throw a.error;
-   message=({full:'Plus de chambre disponible. Demande conservée.',changed:'Cette demande a changé. Vérifiez son statut.',dates:'Séjour terminé.'})[a.data.error]||'Décision enregistrée.';
+   message=({stale:'Planning à actualiser. Réessayez dans quelques minutes.',full:'Plus de chambre disponible. Demande conservée.',changed:'Cette demande a changé. Vérifiez son statut.',dates:'Séjour terminé.'})[a.data.error]||'Décision enregistrée.';
   }
   const x=await db.rpc('ims_trial_stay',{cmd:'list',p:{}});
   if(id!==seq)return;
@@ -88,3 +88,4 @@ try{
  if(data.session)await act();else block('Connectez-vous avec le compte Google de gestion.');
 }catch{block('Connexion indisponible. Réessayez.')}
 </script></html>
+
