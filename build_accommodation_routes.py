@@ -221,3 +221,50 @@ if __name__ == "__main__":
  session(window.IMSFRANE_MEMBER_DATA?.user);
 })();
 """)
+
+
+    finder = r"""
+<style>
+#atlas-find{box-sizing:border-box;max-width:1080px;margin:20px auto 26px;padding:22px 24px;background:#103c33;color:#fff;border-radius:20px;box-shadow:0 8px 24px #103c331c;text-align:left;font:500 15px/1.45 system-ui,sans-serif}
+#atlas-find *{box-sizing:border-box}
+#atlas-find h2{font:600 clamp(22px,3vw,30px)/1.2 Georgia,serif;color:#fff;margin:0 0 14px;text-align:left}
+#atlas-find .af-fields{display:grid;grid-template-columns:1.35fr 1.35fr .8fr .8fr 1.3fr;gap:10px;align-items:end}
+#atlas-find label{display:block;font:600 13px/1.4 system-ui;color:white;min-width:0}
+#atlas-find input,#atlas-find select,#atlas-find button{display:block;background:white;border:0;color:#163f35;border-radius:10px;font:500 16px system-ui;width:100%;min-width:0;height:48px;padding:0 10px;margin:6px 0 0}
+#atlas-find input{appearance:none}
+#atlas-find button{background:#f6cf81;font-weight:750;cursor:pointer}
+#atlas-find small{display:block;color:#ebf2ec;font:400 13px/1.5 system-ui;margin:12px 0 0}
+#atlas-find a{color:#ffe2a5;text-decoration:underline;font-weight:600}
+@media(max-width:840px){#atlas-find{padding:17px 14px;margin:16px auto;width:96%}#atlas-find .af-fields{grid-template-columns:1fr 1fr}#atlas-find button{grid-column:1/-1}#atlas-find input{font-size:14px;padding:0 6px}}
+</style>
+<form id="atlas-find" method="get" action="/auberge/">
+<h2>Trouver une chambre au gîte</h2>
+<input type="hidden" name="find" value="gite" style="display:none">
+<div class="af-fields">
+<label>Arrivée<input required type="date" name="start"></label>
+<label>Départ<input required type="date" name="end"></label>
+<label>Adultes<select name="adults"></select></label>
+<label>Enfants (moins de 13 ans)<select name="kids"></select></label>
+<button type="submit">Rechercher →</button>
+</div>
+<small>Chambre privée · Demi-pension à partir de 500 DH par nuit pour 1 ou 2 adultes. <a href="/auberge/?demo=250">Suivre ma demande</a></small>
+</form>
+<script>
+(()=>{
+ const f=document.getElementById('atlas-find'),{start:a,end:d,adults:n,kids:k}=f.elements;
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca'}).format(new Date()),next=v=>new Date(Date.parse(v)+86400000).toISOString().slice(0,10);
+ a.min=day;a.value=next(day);d.min=d.value=next(a.value);
+ for(let i=0;i<=28;i++){if(i)n.add(new Option(i,i));if(i<28)k.add(new Option(i,i))}
+ n.value='2';
+ a.onchange=()=>{if(a.value){d.min=next(a.value);if(d.value<=a.value)d.value=d.min}};
+ n.onchange=()=>{if(+k.value+ +n.value>28)k.value=28-n.value;for(const o of k.options)o.disabled=+o.value+ +n.value>28};
+ n.onchange();
+})();
+</script>
+"""
+    for route, anchor in [('fr/hebergements','<div class="stay-grid">'),('auberge','<iframe id="giteExperienceFrame"')]:
+        target=root / route / 'index.html'
+        html=target.read_text(encoding='utf-8')
+        assert anchor in html
+        html=html.replace(anchor, finder+anchor,1).replace('30 personnes','28 personnes').replace('Chambres doubles, triples et quadruples.', '8 chambres triples et 1 quadruple.').replace('250 DH / personne / nuit','250 DH / adulte / nuit · Minimum solo 500 DH').replace('350 DH par personne et par nuit','350 DH / adulte / nuit · Minimum solo 700 DH').replace('auberge-viewer4','auberge-rooms5')
+        target.write_text(html,encoding='utf-8')
