@@ -262,7 +262,12 @@ if __name__ == "__main__":
 })();
 </script>
 """
-    for route, anchor in [('fr/hebergements','<div class="stay-grid">'),('auberge','<iframe id="giteExperienceFrame"')]:
+    import json
+    form, init = finder.split('<script>')
+    inject = "(() => {const doc=window.parent.document,frame=window.frameElement;if(!frame||frame.id!=='giteExperienceFrame')return;frame.insertAdjacentHTML('beforebegin',"+json.dumps(form.replace('/auberge/', './'),ensure_ascii=False)+");" + init.split('</script>')[0].replace("document.getElementById", "doc.getElementById") + "})();"
+    html=frame.read_text(encoding='utf-8').replace('</body>','<script>'+inject+'</script></body>')
+    frame.write_text(html,encoding='utf-8')
+    for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
         target=root / route / 'index.html'
         html=target.read_text(encoding='utf-8')
         assert anchor in html
