@@ -169,7 +169,7 @@ if __name__ == "__main__":
     # Isolated stay requests and private approval page for the French preview.
     frame = root / 'gite-content-fr.html'
     demo = Path(__file__).with_name('stay-preview.js').read_text(encoding='utf-8')
-    markup = frame.read_text(encoding='utf-8').replace('30 personnes', '25 personnes')
+    markup = frame.read_text(encoding='utf-8').replace('30 personnes', '28 personnes')
     assert '</body>' in markup and '</script' not in demo
     frame.write_text(markup.replace('</body>', '<script>' + demo + '</script></body>'), encoding='utf-8')
     admin = root / 'demandes'
