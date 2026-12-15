@@ -80,7 +80,7 @@
     for(const key of ['adults','kids']){
       $('#'+key).textContent=data[key];
       $('#'+key+'Less').disabled=data[key]===(key==='adults'?1:0);
-      $('#'+key+'More').disabled=data.adults+data.kids>=25;
+      $('#'+key+'More').disabled=data.adults+data.kids>=28;
     }
     for(const rate of [250,350])$('#rate'+rate).setAttribute('aria-pressed',rate===data.rate);
     $('#double').style.display=data.adults+data.kids>=2?'block':'none';
@@ -165,7 +165,7 @@
     return obj;
   }
   function forget(){
-    clearInterval(timer);ticket=guest=phone=reference='';record=null;
+    clearInterval(poll);clearInterval(timer);ticket=guest=phone=reference='';record=null;
     try{w.localStorage.removeItem(slot)}catch{}
     edit();
   }
@@ -182,8 +182,9 @@
       render(res);
     }catch(e){button.disabled=false;$('#edit').disabled=false;$('#phoneErr').textContent=e.message}
   }
+  let poll;
   function render(res){
-    clearInterval(timer);record=res;
+    clearInterval(poll);clearInterval(timer);record=res;
     Object.assign(data,{start:res.arrival,end:res.departure,adults:res.adults,kids:res.kids,rate:res.rate,join:res.paired});
     reference='IMS-'+res.id.slice(0,8).toUpperCase();
     const q=quote(), paid=res.state==='paid',waived=res.state==='waived',waiting=res.state==='waiting';
@@ -200,6 +201,12 @@
       <div id="actions"></div><p id="notice" role="status" class="warn"></p>
       <button id="refresh" class="secondary">Actualiser le statut</button>
       <button id="reset" class="back">Nouvelle demande</button>`;
+    if(waiting)poll=w.setInterval(async()=>{
+      if(document.hidden||!dlg.open||record!==res)return;
+      try{const next=await request('status',{ticket});
+        if(dlg.open&&record===res&&(next.state!==res.state||next.reported!==res.reported))render(next);
+      }catch{}
+    },20000);
     const box=$('#actions');
     if(waiting&&!expired){
       timer=w.setInterval(()=>{
@@ -272,9 +279,9 @@
     data.rate=rate;edit();
   }
   $('#close').onclick=()=>dlg.close();
-  dlg.onclose=()=>{clearInterval(timer);guest=phone='';panel.replaceChildren()};
+  dlg.onclose=()=>{clearInterval(poll);clearInterval(timer);guest=phone='';panel.replaceChildren()};
   const info=page.querySelector('.ims-booking-overview strong');
-  if(info)info.textContent=info.textContent.replace('30 personnes','25 personnes');
+  if(info)info.textContent=info.textContent.replace('30 personnes','28 personnes');
   for(const doc of [document,page]){
     for(const link of doc.querySelectorAll('a[href*="stay=gite250"],a[href*="stay=gite350"]')){
       const rate=link.href.includes('gite350')?350:250;
