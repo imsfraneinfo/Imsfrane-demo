@@ -49,6 +49,13 @@
   #actions .back{width:100%;font-size:14px}.local{margin:0 0 12px}.tag.green{background:#def1df}
   nav button{border-top:3px solid #dce3dc;padding:6px 0;color:#647369;font-size:14px}
   #who{overflow-wrap:anywhere}#actions .cta{margin-top:6px}
+  #options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+  #options button{border:1px solid #cdd8d1;background:white;border-radius:12px;padding:11px 3px;font-size:14px}
+  #options button[aria-pressed=true]{background:#113e33;color:white;border-color:#113e33}
+  #options button[aria-pressed=true] small{color:#ecdfb8}
+  #options button[aria-pressed=true] b:before{content:'✓ '}
+  #options small{font-size:12px}#options strong{display:block;font-size:15px}
+  @media(max-width:390px){#options{grid-template-columns:1fr 1fr}}
   </style>
   <dialog aria-labelledby="heading"><header><button id="close" aria-label="Fermer">×</button><div class="eyebrow">Imsfrane · Haut Atlas</div><h2 id="heading">Réserver au gîte</h2></header>
   <main><nav></nav><div id="content"></div></main></dialog>`;
@@ -63,7 +70,7 @@
     const {start,end,adults,kids,rate}=data;
     if(!start||!end||end<=start||(!record&&start<today))return {error:'Choisissez une arrivée et un départ après au moins une nuit.'};
     const nights=(Date.parse(end)-Date.parse(start))/86400000;
-    const total=nights*rate*(adults+kids/2);
+    const total=nights*rate*(adults+kids===1&&(!record||record.min_two)?2:adults+kids/2);
     return {nights,total,due:nights*(adults*25+kids*10)};
   }
   function phase(n){
@@ -71,7 +78,7 @@
     dlg.scrollTop=0;
   }
   function bill(q){
-    return `<div class="summary"><div class="row"><span>Total · ${q.nights} nuit${q.nights>1?'s':''}</span><b>${money(q.total)}</b></div>
+    return `<div class="summary">${data.adults+data.kids===1&&(!record||record.min_two)?'<small>1 voyageur · Tarif minimum de 2 adultes</small>':''}<div class="row"><span>Total · ${q.nights} nuit${q.nights>1?'s':''}</span><b>${money(q.total)}</b></div>
       <div class="row due"><strong>Acompte</strong><b>${money(q.due)}</b></div>
       <div class="row">Solde à l’arrivée<b>${money(q.total-q.due)}</b></div></div>`;
   }
@@ -82,17 +89,41 @@
       $('#'+key+'Less').disabled=data[key]===(key==='adults'?1:0);
       $('#'+key+'More').disabled=data.adults+data.kids>=28;
     }
-    for(const rate of [250,350])$('#rate'+rate).setAttribute('aria-pressed',rate===data.rate);
+    const solo=data.adults+data.kids===1;
+    for(const rate of [250,350]){
+      const b=$('#rate'+rate);b.setAttribute('aria-pressed',rate===data.rate);
+      b.querySelector('strong').textContent=money(rate*(solo?2:1));
+    }
+    $('#basis').textContent=solo?'Voyageur seul · Le tarif minimum de la chambre correspond à deux adultes par nuit.':'Tarifs par adulte et par nuit · Enfants à moitié prix.';
+    delete data.room;
     $('#double').style.display=data.adults+data.kids>=2?'block':'none';
     if(data.adults+data.kids<2)data.join=$('#join').checked=false;
     clearTimeout(checkTimer);const seq=++checkNo;
     $('#next').disabled=true;
-    $('#price').innerHTML=q.error?`<p class="warn">${q.error}</p>`:`<p id="availability">Vérification des chambres…</p><small>${fmt(data.start)} → ${fmt(data.end)}</small>${bill(q)}`;
+    $('#price').innerHTML=q.error?`<p class="warn">${q.error}</p>`:`<p id="availability">Vérification des chambres…</p><div id="choices"></div>`;
     if(!q.error)checkTimer=setTimeout(async()=>{
       const elem=$('#availability');if(!elem)return;
       try{const r=await request('check',data);
         if(seq!==checkNo||!elem.isConnected)return;
-        elem.className='ok';elem.textContent='✓ '+r.count+' chambre'+(r.count>1?'s disponibles':' disponible');
+        if(r.total!==q.total||!Array.isArray(r.available))throw Error('Actualisez la page pour vérifier le tarif.');
+        const n=r.available.length,people=data.adults+data.kids;
+        elem.className='ok';elem.textContent=n+' chambre'+(n>1?'s libres':' libre')+' sur 9 · '+fmt(data.start)+' → '+fmt(data.end);
+        const list=$('#choices'),units=r.count===1?r.available.filter(x=>people<=(x===8?4:3)):[];
+        list.innerHTML='<small>Planning du gîte mis à jour à '+new Date(r.updated).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Casablanca'})+' · Heure du Maroc</small>'+
+          (units.length?'<h3>Votre chambre privée</h3><small>Prix pour tout le séjour · '+q.nights+' nuit(s)</small><div id="options"></div>':'<div class="check">'+r.count+' chambres pour votre groupe · N° '+r.suggested.join(', ')+'</div>')+bill(q);
+        if(units.length){
+          const pick=x=>{
+            data.room=x;
+            for(const b of $('#options').children)b.setAttribute('aria-pressed',Number(b.value)===x);
+            $('#next').textContent='Chambre '+x+' · Mes coordonnées →';
+          };
+          for(const x of units){
+            const button=page.createElement('button');button.value=x;
+            button.innerHTML='<b>Ch. '+x+'</b><small>'+(x===8?4:3)+' lits</small><strong>'+money(q.total)+'</strong>';
+            button.onclick=()=>pick(x);$('#options').append(button);
+          }
+          pick(units[0]);
+        }else $('#next').textContent='Mes coordonnées →';
         $('#next').disabled=false;
       }catch(e){elem.className='warn';elem.textContent=e.message;const retry=page.createElement('button');retry.textContent='Réessayer';retry.onclick=update;elem.append(retry)}
     },260);
@@ -106,7 +137,7 @@
     panel.innerHTML=`<div class="pair"><label>Arrivée<input id="start" type="date" min="${today}" value="${data.start}"></label><label>Départ<input id="end" type="date" min="${add(data.start,1)}" value="${data.end}"></label></div>
     ${counter('adults','Adultes','13 ans et plus')}${counter('kids','Enfants','Moins de 13 ans · −50 %')}
     <div class="plans"><button id="rate250">Demi-pension<strong>250 DH</strong><small>Dîner et petit-déjeuner</small></button><button id="rate350">Pension complète<strong>350 DH</strong><small>Déjeuner inclus en plus</small></button></div>
-    <p>Tarifs par adulte et par nuit</p>
+    <p id="basis"></p>
     <label id="double"><input type="checkbox" id="join" ${data.join?'checked':''}> Préparer un lit double</label>
     <div id="price" aria-live="polite"></div><button id="next" class="cta">Mes coordonnées →</button>`;
     for(const k of ['adults','kids'])for(const dir of ['Less','More'])$('#'+k+dir).onclick=()=>{data[k]+=dir==='Less'?-1:1;update()};
@@ -125,7 +156,7 @@
   function details(){
     const q=quote();if(q.error)return edit();
     phase(2);
-    panel.innerHTML=`<h3>Vos coordonnées</h3>
+    panel.innerHTML=`<h3>Vos coordonnées</h3>${data.room?'<b>Chambre '+data.room+'</b>':''}
       <p>Essai · Utilisez des coordonnées fictives. La demande sera enregistrée avant le paiement.</p>
       <form id="identity" novalidate autocomplete="off">
         <label>Nom complet<input id="guest" type="text" maxlength="100" dir="auto" required placeholder="Prénom et nom" aria-describedby="nameErr"></label>
@@ -161,7 +192,7 @@
     const r=await fetch(api,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({cmd,p}),signal:AbortSignal.timeout(15000)});
     if(!r.ok)throw Error('Connexion impossible. Réessayez.');
     const obj=await r.json();
-    if(obj.error)throw Error(({full:'Plus assez de chambres à ces dates.',limit:'Trop de demandes. Réessayez plus tard.',contact:'Vérifiez le nom et le téléphone.',dates:'Vérifiez vos dates.'})[obj.error]||'Demande indisponible.');
+    if(obj.error)throw Error(({stale:'Planning en cours de mise à jour. Réessayez dans quelques minutes.',horizon:'Dates trop éloignées. Contactez le gîte.',full:'Disponibilité insuffisante pour ce choix. Modifiez les dates ou la chambre.',limit:'Trop de demandes. Réessayez plus tard.',contact:'Vérifiez le nom et le téléphone.',dates:'Vérifiez vos dates.'})[obj.error]||'Demande indisponible.');
     return obj;
   }
   function forget(){
@@ -193,7 +224,7 @@
     phase(3);$('#heading').textContent='Suivi du séjour';
     panel.innerHTML=`<p class="local">Version de test · Pas de réservation réelle. Ne faites aucun virement.</p>
       <span class="tag ${paid||waived?'green':''}">${label}</span>
-      <h3>${reference}</h3><b>${fmt(data.start)} → ${fmt(data.end)}</b>
+      <h3>${reference}</h3><p>Chambre(s) · ${res.rooms.join(', ')}</p><b>${fmt(data.start)} → ${fmt(data.end)}</b>
       <p>${data.adults} adulte(s) · ${data.kids} enfant(s) · ${data.rate===250?'Demi-pension':'Pension complète'}</p>
       ${waiting&&!expired?'<div class="hold">Option temporaire · <b id="clock"></b></div>':''}
       ${expired?'<p>Votre demande reste enregistrée. Contactez le gîte pour vérifier les disponibilités avant tout règlement.</p>':''}
@@ -272,10 +303,11 @@
       else{panel.innerHTML='<p>Suivi indisponible.</p><button id="retry" class="cta">Réessayer</button><button class="back" id="restart">Nouvelle demande</button>';$('#retry').onclick=()=>refresh('status');$('#restart').onclick=forget}
     }
   }
-  function open(rate){
+  function open(rate,search=false){
     if(!dlg.open)dlg.showModal();
     try{ticket=w.localStorage.getItem(slot)||''}catch{}
-    if(ticket){panel.innerHTML='<p>Chargement du suivi…</p>';refresh('status');return}
+    if(ticket&&!search){panel.innerHTML='<p>Chargement du suivi…</p>';refresh('status');return}
+    if(search){ticket='';guest=phone='';}
     data.rate=rate;edit();
   }
   $('#close').onclick=()=>dlg.close();
@@ -291,6 +323,15 @@
       link.onclick=e=>{e.preventDefault();open(rate)};
     }
   }
-  const mode=new URLSearchParams(w.location.search).get('demo');
+  const params=new URLSearchParams(w.location.search),mode=params.get('demo');
+  const find=params.get('find')==='gite';
+  if(find){
+    const a=params.get('start'),d=params.get('end'),n=Number(params.get('adults')),k=Number(params.get('kids'));
+    if([a,d].every(x=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&add(x,0)===x)&&a>=today&&d>a&&Number.isInteger(n)&&Number.isInteger(k)&&n>0&&k>=0&&n+k<=28){
+      Object.assign(data,{start:a,end:d,adults:n,kids:k});open(250,true);
+      w.history.replaceState(null,'',w.location.pathname);return;
+    }
+  }
   if(mode==='250'||mode==='350')open(+mode);
 })();
+
