@@ -312,6 +312,7 @@
   }
   $('#close').onclick=()=>dlg.close();
   dlg.onclose=()=>{clearInterval(poll);clearInterval(timer);guest=phone='';panel.replaceChildren()};
+  for(const el of page.querySelectorAll('.gite-plan p'))if(!el.textContent.includes('Minimum solo'))el.append(' Minimum solo · '+(el.textContent.includes('350')?'700':'500')+' DH.');
   const info=page.querySelector('.ims-booking-overview strong');
   if(info)info.textContent=info.textContent.replace('30 personnes','28 personnes');
   for(const doc of [document,page]){
