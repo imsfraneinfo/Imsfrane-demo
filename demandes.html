@@ -7,7 +7,7 @@
 <nav hidden id="controls"><div class="row"><button id="refresh">Actualiser</button><button id="exit">Déconnexion</button></div>
 <input id="find" placeholder="Nom, téléphone ou référence" type="search" aria-label="Rechercher">
 <div class="row"><select id="filter" aria-label="Afficher"><option value="all">Toutes les demandes</option><option value="waiting">En attente</option><option value="review">Virement à vérifier</option><option value="expired">Option expirée</option><option value="paid">Acompte reçu</option><option value="waived">Sans acompte</option><option value="refused">Refusées</option></select><b id="count"></b></div>
-<p>Essais uniquement · Les chambres du vrai planning et Google Agenda restent inchangés.</p></nav>
+<p>Essai · Planning réel inchangé. Ouvrez les demandes dans Gîte Atlas pour actualiser l’agenda privé de test.</p></nav>
 <p id="msg" role="status"></p><div id="rows"></div>
 <dialog id="confirm"><form method="dialog"><h2 id="promptTitle"></h2><p id="question"></p><div class="actions"><button value="no">Retour</button><button class="green" value="yes">Valider</button></div></form></dialog></main>
 <script type="module">
@@ -19,7 +19,7 @@ function block(text){
 }
 function draw(){
  const q=$('find').value.trim().toLowerCase(),f=$('filter').value;
- $('rows').replaceChildren();let n=0;
+ $('rows').replaceChildren();let n=0,commission=0;
  for(const r of rows){
   const waiting=r.state==='waiting',expired=waiting&&Date.parse(r.expires)<=Date.now(),ref='IMS-'+r.id.slice(0,8).toUpperCase();
   if(f!=='all'&&f!==r.state&&!(f==='review'&&waiting&&r.reported)&&!(f==='expired'&&expired))continue;
@@ -36,6 +36,9 @@ function draw(){
   <div class="money">Total · ${money(total)}<br>${waiting?'Acompte attendu · '+money(due):r.state==='refused'?'Demande clôturée':'Acompte reçu · '+money(r.state==='paid'?due:0)+'<br><b>À régler au gîte · '+money(total-(r.state==='paid'?due:0))+'</b>'}</div>
   <div class="actions"></div>`;
   card.querySelector('h2').textContent=r.guest;
+  const accepted=['paid','waived'].includes(r.state);
+  if(accepted)commission+=due;
+  card.querySelector('a[target]').href+='?text='+encodeURIComponent('[ESSAI · aucune réservation réelle] '+ref+' · '+dates+' · '+(expired?'Option expirée':status)+(accepted?' · Solde simulé : '+(total-(r.state==='paid'?due:0))+' DH':'')+'. Aucun paiement à effectuer.');
   if(waiting){
    for(const [cmd,title,detail,style] of [
     ['paid','Confirmer avec acompte','Je confirme avoir reçu '+money(due)+' sur le compte. Solde au gîte · '+money(total-due),'green'],
@@ -48,7 +51,7 @@ function draw(){
   }
   $('rows').append(card);
  }
- $('count').textContent=n+' résultat(s)';
+ $('count').textContent=n+' résultat(s) · Commission prévue sur les séjours confirmés affichés : '+commission+' DH';
  if(!n)$('rows').textContent='Aucune demande à afficher.';
 }
 async function act(cmd,r){
