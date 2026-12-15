@@ -175,3 +175,49 @@ if __name__ == "__main__":
     admin = root / 'demandes'
     admin.mkdir(exist_ok=True)
     (admin / 'index.html').write_text(Path(__file__).with_name('demandes.html').read_text(encoding='utf-8'), encoding='utf-8')
+
+    # Private booking manager in the demo member area. RPC authorization remains server-side.
+    dashboard = root / 'dashboard-pro.js'
+    with dashboard.open('a', encoding='utf-8') as script:
+        script.write(r"""
+;(()=>{
+ const dash=document.getElementById('imsDashUi');
+ if(!dash||document.getElementById('atlasManage'))return;
+ const button=document.createElement('button');
+ button.id='atlasManage';button.type='button';button.hidden=true;
+ button.style.cssText='width:100%;margin:12px 0;padding:15px 18px;align-items:center;justify-content:space-between;gap:10px;background:#103e35;color:white;border:0;border-radius:16px;text-align:left;cursor:pointer;font:600 17px/1.35 system-ui';
+ button.innerHTML='<span><small style="display:block;color:#f3d592;font-size:11px;letter-spacing:1.4px;margin-bottom:3px">GÎTE ATLAS · GESTION</small>Demandes du site</span><span aria-hidden="true" style="font-size:24px">→</span>';
+ dash.querySelector('.ims-dash-tabs').after(button);
+ const modal=document.createElement('dialog');
+ modal.setAttribute('aria-label','Gestion des demandes du site');
+ modal.style.cssText='box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(100%,820px);height:95vh;height:95dvh;max-width:100%;max-height:100%;padding:0;border:none;border-radius:18px;background:#f5f4ee;overflow:hidden;box-shadow:0 0 0 100vmax #091f1bcc';
+ modal.innerHTML='<button type="button" style="display:block;width:100%;height:54px;text-align:left;padding:0 18px;color:#123c30;background:white;font:600 16px system-ui;border:none;cursor:pointer">← Retour à mon compte</button>';
+ document.body.append(modal);
+ let allowed=false;
+ function close(){
+  if(modal.open)modal.close();
+  modal.querySelector('iframe')?.remove();
+  if(location.hash==='#demandes')history.replaceState(history.state,'',location.pathname+location.search);
+ }
+ function open(){
+  if(!allowed||modal.open)return;
+  const frame=document.createElement('iframe');
+  frame.title='Demandes du site · Gîte Atlas';
+  frame.style.cssText='display:block;width:100%;height:calc(100% - 54px);border:0';
+  frame.src='./demandes/';
+  modal.append(frame);modal.showModal();
+ }
+ modal.querySelector('button').onclick=close;
+ modal.oncancel=close;
+ button.onclick=open;
+ function session(user){
+  allowed=!!user?.email_confirmed_at&&user.email?.toLowerCase()==='imsfraneinfo@gmail.com';
+  button.hidden=!allowed;button.style.display=allowed?'flex':'none';
+  if(!allowed){if(modal.open)close();return}
+  if(location.hash==='#demandes')open();
+ }
+ document.addEventListener('ims:member-session',e=>session(e.detail?.user));
+ window.addEventListener('hashchange',()=>location.hash==='#demandes'?open():close());
+ session(window.IMSFRANE_MEMBER_DATA?.user);
+})();
+""")
