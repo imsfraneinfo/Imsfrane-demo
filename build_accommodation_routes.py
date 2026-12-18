@@ -317,7 +317,10 @@ if __name__ == "__main__":
 #atlas-find.atlas-find-embedded button:hover { background: #6e3324; }
 .auberge-compact :focus-visible { outline: 2px solid var(--auberge-clay); outline-offset: 3px; }
 #atlas-find.atlas-find-embedded a { color: var(--auberge-forest); }
-.auberge-compact .gite-gallery { padding: clamp(28px, 5vw, 62px) 0; background: var(--auberge-paper); }
+.auberge-compact .gite-gallery {
+  padding-block-end: 12px !important;
+  background: var(--auberge-paper);
+}
 .auberge-compact .gite-gallery > .container {
   width: min(100% - 32px, 980px);
   max-width: none;
@@ -362,11 +365,8 @@ if __name__ == "__main__":
   font: 400 15px/1.6 system-ui, sans-serif;
 }
 .auberge-info .arrival-policy {
-  margin: 16px 0 2px;
-  padding: 11px 14px;
-  background: #f4eee4;
-  border-inline-start: 3px solid var(--auberge-clay);
-  border-radius: 6px;
+  margin: 12px 0 2px;
+  color: #9b2525;
 }
 .auberge-info a {
   display: inline-flex;
@@ -477,7 +477,35 @@ if __name__ == "__main__":
         r'<div class="embedded-enquiry">\1</div>', html, count=1, flags=re.S,
     )
     assert exposed, "Missing Auberge enquiry form"
-    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-contact7"', html, count=1)
+    enquiry_style = """
+<style>
+#mainContent { background: #fffdfa; }
+#mainContent .embedded-enquiry {
+  width: min(100% - 32px, 980px);
+  margin: 0 auto;
+  padding: 4px 0 clamp(28px, 5vw, 56px);
+}
+#mainContent .embedded-enquiry #contactForm.contact-form {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  gap: 14px 18px;
+}
+#mainContent #contactForm .enquiry-intro {
+  border: 0;
+  padding: 0;
+}
+#mainContent #contactForm .enquiry-intro h2 {
+  padding: 0;
+  font-size: clamp(25px, 3vw, 34px);
+  line-height: 1.2;
+}
+</style>
+"""
+    html = html.replace('</head>', enquiry_style + '</head>', 1)
+    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-spacing8"', html, count=1)
     auberge.write_text(html, encoding='utf-8')
 
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
