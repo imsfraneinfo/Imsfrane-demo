@@ -267,21 +267,20 @@ if __name__ == "__main__":
 })();
 </script>
 """
-    # Keep the finder immediately after the hero inside the same document.
+    # Put the finder directly below the Auberge hero's opening line.
     embedded_finder_style = """
 <style>
-#atlas-find.atlas-find-embedded{width:min(calc(100% - 36px),1112px);max-width:none;margin:24px auto 28px;padding:18px 20px;color:#19392b;background:#fffdf7;border:1px solid #e6dfd2;border-radius:18px;box-shadow:0 12px 32px #162b201f;scroll-margin-top:22px}
+#atlas-find.atlas-find-embedded{width:100%;max-width:540px;margin:0 0 24px;padding:18px 20px;color:#19392b;background:#fffdf7;border:1px solid #e6dfd2;border-radius:18px;box-shadow:0 12px 32px #162b201f;scroll-margin-top:22px}
 #atlas-find.atlas-find-embedded h2{font:650 22px/1.25 system-ui,sans-serif;color:#19392b;margin-bottom:12px}
-#atlas-find.atlas-find-embedded .af-fields{grid-template-columns:minmax(90px,.75fr) minmax(120px,.95fr) repeat(2,minmax(145px,1fr)) minmax(170px,1.2fr);gap:12px}
+#atlas-find.atlas-find-embedded .af-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #atlas-find.atlas-find-embedded label,#atlas-find.atlas-find-embedded small{color:#2c493b}
 #atlas-find.atlas-find-embedded input,#atlas-find.atlas-find-embedded select{appearance:auto;border:1px solid #bfc8bd;background:#fff;color:#19392b;font-size:16px}
-#atlas-find.atlas-find-embedded button{background:#234c39;color:white;font-size:15px;padding:0 8px}
+#atlas-find.atlas-find-embedded button{grid-column:1/-1;background:#234c39;color:white;font-size:15px;padding:0 8px}
 #atlas-find.atlas-find-embedded button:hover{background:#173b2b}
 #atlas-find.atlas-find-embedded :focus-visible{outline:2px solid #367657;outline-offset:2px}
 #atlas-find.atlas-find-embedded a{color:#234c39}
 @media(max-width:840px){
- #atlas-find.atlas-find-embedded{width:calc(100% - 24px);padding:14px;margin-bottom:20px}
- #atlas-find.atlas-find-embedded .af-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #atlas-find.atlas-find-embedded{padding:14px;margin-bottom:20px}
 }
 </style>
 """
@@ -290,9 +289,9 @@ if __name__ == "__main__":
     )
     finder_style, embedded_finder = embedded_finder.split('</style>', 1)
     html = frame.read_text(encoding='utf-8')
-    hero = re.search(r'<section class="hero">.*?</section>', html, flags=re.S)
-    assert hero, "Missing Auberge hero"
-    html = html[:hero.end()] + embedded_finder + html[hero.end():]
+    tagline = re.search(r'<div class="hero-copy">\s*<div class="topline">[^<]+</div>', html)
+    assert tagline, "Missing Auberge hero tagline"
+    html = html[:tagline.end()] + embedded_finder + html[tagline.end():]
     frame.write_text(html.replace('</head>', finder_style + '</style>' + embedded_finder_style + '</head>', 1), encoding='utf-8')
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
         target=root / route / 'index.html'
