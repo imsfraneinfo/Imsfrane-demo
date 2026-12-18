@@ -299,12 +299,22 @@ if __name__ == "__main__":
 #atlas-find input,#atlas-find select,#atlas-find button{display:block;background:white;border:0;color:#163f35;border-radius:10px;font:500 16px system-ui;width:100%;min-width:0;height:48px;padding:0 10px;margin:6px 0 0}
 #atlas-find input{appearance:none}
 #atlas-find button{background:#f6cf81;font-weight:750;cursor:pointer}
-#atlas-find .af-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin-top:12px}
-#atlas-find .af-rate{display:grid;gap:4px;margin:0;font-size:13px;font-weight:400;line-height:1.4}
-#atlas-find .af-rate strong{font:750 clamp(20px,2.5vw,24px)/1.1 system-ui,sans-serif}
-#atlas-find .af-track{display:inline-flex;align-items:center;min-height:44px;font-size:14px;text-underline-offset:3px}
-#atlas-find a{color:#ffe2a5;text-decoration:underline;font-weight:600}
-@media(max-width:840px){#atlas-find{padding:17px 14px;margin:16px auto;width:96%}#atlas-find .af-fields{grid-template-columns:1fr 1fr}#atlas-find button{grid-column:1/-1}#atlas-find input{font-size:14px;padding:0 6px}}
+#atlas-find .af-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  grid-column: -2 / -1;
+  min-height: 48px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: #eaf1e9;
+  color: #17392c;
+  font: 750 16px system-ui,sans-serif;
+  text-align: center;
+  text-decoration: none;
+}
+#atlas-find .af-track:hover { background: #dbe8dc; }
+@media(max-width:840px){#atlas-find{padding:17px 14px;margin:16px auto;width:96%}#atlas-find .af-fields{grid-template-columns:1fr 1fr}#atlas-find button,#atlas-find .af-track{grid-column:1/-1}#atlas-find input{font-size:14px;padding:0 6px}}
 </style>
 <form id="atlas-find" method="get" action="/auberge/">
 <h2>Trouver une chambre au gîte</h2>
@@ -315,12 +325,6 @@ if __name__ == "__main__":
 <label>Arrivée<input required type="date" name="start"></label>
 <label>Départ<input required type="date" name="end"></label>
 <button type="submit">Voir les disponibilités</button>
-</div>
-<div class="af-summary">
-<p class="af-rate">
-<span>Chambre privée · Demi-pension</span>
-<span>Dès <strong>250 DH</strong> par adulte et par nuit</span>
-</p>
 <a class="af-track" href="/auberge/?demo=250">Suivre ma demande</a>
 </div>
 </form>
@@ -391,7 +395,13 @@ if __name__ == "__main__":
 }
 #atlas-find.atlas-find-embedded button:hover { background: #6e3324; }
 .auberge-compact :focus-visible { outline: 2px solid var(--auberge-clay); outline-offset: 3px; }
-#atlas-find.atlas-find-embedded a { color: var(--auberge-forest); }
+#atlas-find.atlas-find-embedded .af-track {
+  grid-column: 1/-1;
+  background: var(--auberge-forest);
+  color: #fff;
+  font-size: 15px;
+}
+#atlas-find.atlas-find-embedded .af-track:hover { background: #172d23; }
 .auberge-compact .gite-gallery {
   padding-block-end: 12px !important;
   background: var(--auberge-paper);
@@ -581,7 +591,7 @@ if __name__ == "__main__":
 </style>
 """
     html = html.replace('</head>', enquiry_style + '</head>', 1)
-    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-wood12"', html, count=1)
+    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-suivi13"', html, count=1)
     auberge.write_text(html, encoding='utf-8')
 
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
