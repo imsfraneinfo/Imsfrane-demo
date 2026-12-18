@@ -277,56 +277,10 @@ if __name__ == "__main__":
   --auberge-line: #ddd3c7;
   --auberge-clay: #873f2c;
 }
-.auberge-compact .hero {
-  background: #f4eee4;
-  border-bottom: 1px solid var(--auberge-line);
-}
-.auberge-compact .hero::before { content: none; }
-.auberge-compact .hero-main {
-  display: grid;
-  width: min(100%, 1280px);
-  margin-inline: auto;
-  padding: clamp(24px, 4vw, 48px) clamp(22px, 4vw, 48px);
-  min-height: 0;
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-  grid-template-areas: "photos booking";
-  gap: clamp(22px, 4vw, 54px);
-  align-items: center;
-}
-.auberge-compact .hero-copy {
-  grid-area: booking;
-  width: 100%;
-  max-width: none;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-}
-.auberge-compact .hero-copy h1 {
-  margin: 0 0 10px;
-  color: var(--auberge-forest);
-  font-size: clamp(44px, 5.7vw, 86px);
-  line-height: 1;
-}
-.auberge-compact .hero-copy .topline { margin: 0 0 20px; color: var(--auberge-clay); }
-.auberge-compact .hero .hero-media {
-  grid-area: photos;
-  display: grid !important;
-  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) !important;
-  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
-  gap: 6px !important;
-  height: 100% !important;
-  min-height: 480px !important;
-  background: #f4eee4 !important;
-  border-radius: 20px 20px 20px 4px;
-  overflow: hidden;
-}
-.auberge-compact .hero-media::after { content: none; }
-.auberge-compact .hero-media .shot.main { grid-column: 1; grid-row: 1 / 3; }
-.auberge-compact .hero .hero-media .shot.main img { object-position: 51% 58% !important; }
 #atlas-find.atlas-find-embedded {
   width: 100%;
   max-width: 560px;
-  margin: 0;
+  margin: 0 0 20px;
   padding: clamp(14px, 2vw, 24px);
   background: var(--auberge-paper);
   border: 1px solid var(--auberge-line);
@@ -395,19 +349,25 @@ if __name__ == "__main__":
   inset-inline-end: 11px;
 }
 .auberge-info {
+  max-width: 70ch;
   margin-top: clamp(28px, 5vw, 48px);
   color: var(--auberge-ink);
 }
-.auberge-info h3 { font: 600 28px/1.2 var(--serif, Georgia, serif); margin: 0 0 10px; }
-.auberge-info dl {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px 20px;
-  margin: 0 0 8px;
-  font: 400 15px/1.5 system-ui,sans-serif;
+.auberge-info h3 {
+  font: 600 clamp(25px, 3vw, 34px)/1.2 var(--serif, Georgia, serif);
+  margin: 0 0 12px;
 }
-.auberge-info dt { color: var(--auberge-clay); font-weight: 650; }
-.auberge-info dd { margin: 2px 0 0; }
+.auberge-info p {
+  margin: 0 0 12px;
+  font: 400 15px/1.6 system-ui, sans-serif;
+}
+.auberge-info .arrival-policy {
+  margin: 16px 0 2px;
+  padding: 11px 14px;
+  background: #f4eee4;
+  border-inline-start: 3px solid var(--auberge-clay);
+  border-radius: 6px;
+}
 .auberge-info a {
   display: inline-flex;
   align-items: center;
@@ -416,24 +376,8 @@ if __name__ == "__main__":
   font-weight: 700;
   text-underline-offset: 3px;
 }
-@media(max-width: 800px) {
-  .auberge-compact .hero-main {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "photos" "booking";
-    padding: 12px 16px 22px;
-    gap: 16px;
-  }
-  .auberge-compact .hero .hero-media {
-    height: clamp(182px, 52vw, 315px) !important;
-    min-height: 0 !important;
-    border-radius: 14px 14px 14px 4px;
-  }
-  .auberge-compact .hero-copy .topline { margin-bottom: 14px; }
-  #atlas-find.atlas-find-embedded { max-width: none; }
-}
 @media(max-width: 720px) {
   .auberge-compact .rental-stage .rental-track figure { aspect-ratio: 1; }
-  .auberge-info dl { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 """
@@ -444,15 +388,7 @@ if __name__ == "__main__":
     html = frame.read_text(encoding='utf-8')
     tagline = re.search(r'<div class="hero-copy">\s*<div class="topline">[^<]+</div>', html)
     assert tagline, "Missing Auberge hero tagline"
-    title = re.match(r'<h1>[^<]+</h1>', html[tagline.end():])
-    assert title, "Missing Auberge title"
-    title_end = tagline.end() + title.end()
-    hero_copy = html[tagline.start():tagline.end()].replace('<div class="hero-copy">', '<div class="hero-copy">' + title[0], 1)
-    html = html[:tagline.start()] + hero_copy + embedded_finder + html[title_end:]
-    html = re.sub(
-        r'<p class="hero-summary">.*?(?=</div><div class="hero-media">)',
-        '', html, count=1, flags=re.S,
-    )
+    html = html[:tagline.end()] + embedded_finder + html[tagline.end():]
     gallery = re.search(r'<section class="gite-gallery"[^>]*>.*?</section>', html, flags=re.S)
     assert gallery and gallery[0].endswith('</div></section>'), "Missing Auberge photo slider"
     main_end = html.index('</main>', gallery.end())
@@ -488,15 +424,13 @@ if __name__ == "__main__":
     assert removed_thumbnails, "Missing Auberge gallery thumbnails"
     gallery_markup = gallery_markup.replace('<b class="rental-count">', '<b class="rental-count" role="status">', 1)
     info = """
-<div class="auberge-info">
-<h3>Le séjour</h3>
-<dl>
-<div><dt>Chambres</dt><dd>Privées, de 1 à 4 personnes, avec douche et WC.</dd></div>
-<div><dt>Sur place</dt><dd>Terrasse face à la Cathédrale, Wi-Fi et parking gratuits.</dd></div>
-<div><dt>Repas</dt><dd>Dîner et petit-déjeuner en demi-pension.</dd></div>
-</dl>
+<article class="auberge-info" aria-labelledby="auberge-about">
+<h3 id="auberge-about">Le Gîte Atlas Cathédrale à Tilouguite</h3>
+<p>Dans la commune de Tilouguite, province d’Azilal, le gîte fait face à la Cathédrale d’Imsfrane, au cœur du Haut Atlas. De la terrasse, on profite de la vue sur le massif après une randonnée ou une journée au bord de l’oued Ahansal.</p>
+<p id="programme">Le gîte propose des chambres privées pour 1 à 4 personnes, avec douche et WC. Le dîner et le petit-déjeuner sont inclus en demi-pension. La pension complète comprend aussi le déjeuner. Wi-Fi et parking gratuits.</p>
+<p class="arrival-policy"><strong>Pour les couples, un acte de mariage est obligatoire à l’arrivée.</strong></p>
 <a href="/fr/guide/#transport" target="_parent">Itinéraire vers Tilouguite</a>
-</div>
+</article>
 """
     gallery_markup = gallery_markup.removesuffix('</div></section>') + info + '</div></section>\n'
     html = html[:gallery.start()] + gallery_markup + html[main_end:]
@@ -523,7 +457,7 @@ if __name__ == "__main__":
     html = auberge.read_text(encoding='utf-8')
     html, removed = re.subn(r'<section class="ims-booking-overview">.*?</section>', '', html, count=1, flags=re.S)
     assert removed, "Missing Auberge booking overview"
-    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-photos4"', html, count=1)
+    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-sejour5"', html, count=1)
     auberge.write_text(html, encoding='utf-8')
 
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
