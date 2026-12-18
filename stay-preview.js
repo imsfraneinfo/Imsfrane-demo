@@ -64,13 +64,13 @@
   const add = (day,n) => new Date(Date.parse(day)+86400000*n).toISOString().slice(0,10);
   const fmt = d => new Date(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
   const money = x=>x.toLocaleString('fr-FR')+' DH';
-  const data={start:add(today,1),end:add(today,3),adults:2,kids:0,rate:250,join:false};
+  const data={start:add(today,1),end:add(today,3),adults:2,kids:0,rate:250,join:false,pricing:'per-adult'};
   let checkNo=0,checkTimer;
   function quote(){
     const {start,end,adults,kids,rate}=data;
     if(!start||!end||end<=start||(!record&&start<today))return {error:'Choisissez une arrivée et un départ après au moins une nuit.'};
     const nights=(Date.parse(end)-Date.parse(start))/86400000;
-    const total=nights*rate*(adults+kids===1&&(!record||record.min_two)?2:adults+kids/2);
+    const total=nights*rate*(record?.min_two?2:adults+kids/2);
     return {nights,total,due:nights*(adults*25+kids*10)};
   }
   function phase(n){
@@ -78,7 +78,7 @@
     dlg.scrollTop=0;
   }
   function bill(q){
-    return `<div class="summary">${data.adults+data.kids===1&&(!record||record.min_two)?'<small>1 voyageur · Tarif minimum de 2 adultes</small>':''}<div class="row"><span>Total · ${q.nights} nuit${q.nights>1?'s':''}</span><b>${money(q.total)}</b></div>
+    return `<div class="summary">${record?.min_two?'<small>1 voyageur · Tarif minimum de 2 adultes</small>':''}<div class="row"><span>Total · ${q.nights} nuit${q.nights>1?'s':''}</span><b>${money(q.total)}</b></div>
       <div class="row due"><strong>Acompte</strong><b>${money(q.due)}</b></div>
       <div class="row">Solde à l’arrivée<b>${money(q.total-q.due)}</b></div></div>`;
   }
@@ -89,12 +89,7 @@
       $('#'+key+'Less').disabled=data[key]===(key==='adults'?1:0);
       $('#'+key+'More').disabled=data.adults+data.kids>=28;
     }
-    const solo=data.adults+data.kids===1;
-    for(const rate of [250,350]){
-      const b=$('#rate'+rate);b.setAttribute('aria-pressed',rate===data.rate);
-      b.querySelector('strong').textContent=money(rate*(solo?2:1));
-    }
-    $('#basis').textContent=solo?'Voyageur seul · Le tarif minimum de la chambre correspond à deux adultes par nuit.':'Tarifs par adulte et par nuit · Enfants à moitié prix.';
+    for(const rate of [250,350])$('#rate'+rate).setAttribute('aria-pressed',rate===data.rate);
     delete data.room;
     $('#double').style.display=data.adults+data.kids>=2?'block':'none';
     if(data.adults+data.kids<2)data.join=$('#join').checked=false;
@@ -137,7 +132,7 @@
     panel.innerHTML=`<div class="pair"><label>Arrivée<input id="start" type="date" min="${today}" value="${data.start}"></label><label>Départ<input id="end" type="date" min="${add(data.start,1)}" value="${data.end}"></label></div>
     ${counter('adults','Adultes','13 ans et plus')}${counter('kids','Enfants','Moins de 13 ans · −50 %')}
     <div class="plans"><button id="rate250">Demi-pension<strong>250 DH</strong><small>Dîner et petit-déjeuner</small></button><button id="rate350">Pension complète<strong>350 DH</strong><small>Déjeuner inclus en plus</small></button></div>
-    <p id="basis"></p>
+    <p id="basis">Tarifs par adulte et par nuit · Enfants à moitié prix.</p>
     <label id="double"><input type="checkbox" id="join" ${data.join?'checked':''}> Préparer un lit double</label>
     <div id="price" aria-live="polite"></div><button id="next" class="cta">Mes coordonnées →</button>`;
     for(const k of ['adults','kids'])for(const dir of ['Less','More'])$('#'+k+dir).onclick=()=>{data[k]+=dir==='Less'?-1:1;update()};
@@ -312,7 +307,6 @@
   }
   $('#close').onclick=()=>dlg.close();
   dlg.onclose=()=>{clearInterval(poll);clearInterval(timer);guest=phone='';panel.replaceChildren()};
-  for(const el of page.querySelectorAll('.gite-plan p'))if(!el.textContent.includes('Minimum solo'))el.append(' Minimum solo · '+(el.textContent.includes('350')?'700':'500')+' DH.');
   const info=page.querySelector('.ims-booking-overview strong');
   if(info)info.textContent=info.textContent.replace('30 personnes','28 personnes');
   for(const doc of [document,page]){
