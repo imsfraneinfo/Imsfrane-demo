@@ -449,7 +449,7 @@ if __name__ == "__main__":
     gallery_markup = gallery_markup.replace('<b class="rental-count">', '<b class="rental-count" role="status">', 1)
     info = """
 <article class="auberge-info" aria-labelledby="auberge-about">
-<h3 id="auberge-about">Séjourner à Tilouguite</h3>
+<h3 id="auberge-about">Séjourner à Imsfrane</h3>
 <p>Dans la commune de Tilouguite, province d’Azilal, le gîte fait face à la Cathédrale d’Imsfrane, au cœur du Haut Atlas. De la terrasse, on profite de la vue sur le massif après une randonnée ou une journée au bord de l’oued Ahansal.</p>
 <p id="programme">Le gîte propose des chambres privées pour 1 à 4 personnes, avec douche et WC. Le dîner et le petit-déjeuner sont inclus en demi-pension. La pension complète comprend aussi le déjeuner. Wi-Fi et parking gratuits.</p>
 <p class="arrival-policy"><strong>Pour les couples, un acte de mariage est obligatoire à l’arrivée.</strong></p>
@@ -514,7 +514,7 @@ if __name__ == "__main__":
 </style>
 """
     html = html.replace('</head>', enquiry_style + '</head>', 1)
-    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-adulte10"', html, count=1)
+    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-imsfrane11"', html, count=1)
     auberge.write_text(html, encoding='utf-8')
 
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
