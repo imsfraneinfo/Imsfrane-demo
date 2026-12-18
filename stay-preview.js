@@ -228,7 +228,7 @@
       <p>${data.adults} adulte(s) · ${data.kids} enfant(s) · ${data.rate===250?'Demi-pension':'Pension complète'}</p>
       ${waiting&&!expired?'<div class="hold">Option temporaire · <b id="clock"></b></div>':''}
       ${expired?'<p>Votre demande reste enregistrée. Contactez le gîte pour vérifier les disponibilités avant tout règlement.</p>':''}
-      ${res.state==='refused'?'<p>Aucune chambre réservée. Contactez le gîte si vous avez déjà effectué un virement.</p>':bill({...q,due:waived?0:q.due}).replace('<strong>Acompte</strong>',paid?'<strong>Acompte reçu</strong>':waived?'<strong>Sans acompte</strong>':'<strong>Acompte prévu</strong>')}
+      ${res.state==='refused'?'<p>Aucune chambre réservée. Contactez le gîte si vous avez déjà effectué un virement.</p>':bill({...q,due:waived?0:paid?(res.received??q.due):q.due}).replace('<strong>Acompte</strong>',paid?'<strong>Acompte reçu</strong>':waived?'<strong>Sans acompte</strong>':'<strong>Acompte prévu</strong>')}
       <div id="actions"></div><p id="notice" role="status" class="warn"></p>
       <button id="refresh" class="secondary">Actualiser le statut</button>
       <button id="reset" class="back">Nouvelle demande</button>`;
