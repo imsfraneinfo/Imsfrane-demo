@@ -400,6 +400,10 @@ if __name__ == "__main__":
     tagline = re.search(r'<div class="hero-copy">\s*<div class="topline">[^<]+</div>', html)
     assert tagline, "Missing Auberge hero tagline"
     html = html[:tagline.end()] + embedded_finder + html[tagline.end():]
+    html = re.sub(
+        r'(<div class="hero-acts">\s*)<a\b[^>]*href="[^"]*\?stay=gite250"[^>]*>[^<]*</a>',
+        r'\1', html, count=1,
+    )
     gallery = re.search(r'<section class="gite-gallery"[^>]*>.*?</section>', html, flags=re.S)
     assert gallery and gallery[0].endswith('</div></section>'), "Missing Auberge photo slider"
     main_end = html.index('</main>', gallery.end())
@@ -436,7 +440,7 @@ if __name__ == "__main__":
     gallery_markup = gallery_markup.replace('<b class="rental-count">', '<b class="rental-count" role="status">', 1)
     info = """
 <article class="auberge-info" aria-labelledby="auberge-about">
-<h3 id="auberge-about">Le Gîte Atlas Cathédrale à Tilouguite</h3>
+<h3 id="auberge-about">Séjourner à Tilouguite</h3>
 <p>Dans la commune de Tilouguite, province d’Azilal, le gîte fait face à la Cathédrale d’Imsfrane, au cœur du Haut Atlas. De la terrasse, on profite de la vue sur le massif après une randonnée ou une journée au bord de l’oued Ahansal.</p>
 <p id="programme">Le gîte propose des chambres privées pour 1 à 4 personnes, avec douche et WC. Le dîner et le petit-déjeuner sont inclus en demi-pension. La pension complète comprend aussi le déjeuner. Wi-Fi et parking gratuits.</p>
 <p class="arrival-policy"><strong>Pour les couples, un acte de mariage est obligatoire à l’arrivée.</strong></p>
@@ -468,7 +472,12 @@ if __name__ == "__main__":
     html = auberge.read_text(encoding='utf-8')
     html, removed = re.subn(r'<section class="ims-booking-overview">.*?</section>', '', html, count=1, flags=re.S)
     assert removed, "Missing Auberge booking overview"
-    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-mobile6"', html, count=1)
+    html, exposed = re.subn(
+        r'<details class="embedded-enquiry">\s*<summary>[^<]*</summary>(.*?)</details>',
+        r'<div class="embedded-enquiry">\1</div>', html, count=1, flags=re.S,
+    )
+    assert exposed, "Missing Auberge enquiry form"
+    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-contact7"', html, count=1)
     auberge.write_text(html, encoding='utf-8')
 
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
