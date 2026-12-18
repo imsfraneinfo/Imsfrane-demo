@@ -279,8 +279,23 @@ if __name__ == "__main__":
 #atlas-find.atlas-find-embedded button:hover{background:#173b2b}
 #atlas-find.atlas-find-embedded :focus-visible{outline:2px solid #367657;outline-offset:2px}
 #atlas-find.atlas-find-embedded a{color:#234c39}
+.auberge-compact .hero-copy{padding-block:36px}
+.auberge-compact .hero-copy h1{margin:0;font-size:clamp(38px,5.5vw,76px)}
+.auberge-compact .gite-gallery{padding:32px 0}
+.auberge-compact .gite-gallery > .container{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px 36px;max-width:940px}
+.auberge-compact .gite-gallery-top{grid-column:1/-1;margin:0}
+.auberge-compact .gite-gallery h2{font-size:clamp(22px,4vw,32px)}
+.auberge-info{padding:20px 0;color:#19392b}
+.auberge-info h3{font:650 20px/1.25 system-ui,sans-serif;margin:0 0 10px}
+.auberge-info p{font:400 15px/1.55 system-ui,sans-serif;margin:0 0 10px}
+.auberge-info a{color:#234c39;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:840px){
  #atlas-find.atlas-find-embedded{padding:14px;margin-bottom:20px}
+}
+@media(max-width:640px){
+ .auberge-compact .hero-copy{padding-block:20px 24px}
+ .auberge-compact .gite-gallery > .container{grid-template-columns:minmax(0,1fr)}
+ .auberge-info{padding:8px 0 0}
 }
 </style>
 """
@@ -292,7 +307,34 @@ if __name__ == "__main__":
     tagline = re.search(r'<div class="hero-copy">\s*<div class="topline">[^<]+</div>', html)
     assert tagline, "Missing Auberge hero tagline"
     html = html[:tagline.end()] + embedded_finder + html[tagline.end():]
+    html = re.sub(
+        r'(</h1>)<p class="hero-summary">.*?(?=</div><div class="hero-media">)',
+        r'\1', html, count=1, flags=re.S,
+    )
+    gallery = re.search(r'<section class="gite-gallery"[^>]*>.*?</section>', html, flags=re.S)
+    assert gallery and gallery[0].endswith('</div></section>'), "Missing Auberge photo slider"
+    main_end = html.index('</main>', gallery.end())
+    info = """
+<div class="auberge-info">
+<h3>Le séjour</h3>
+<p>Tilouguite · Chambres privées pour 1 à 4 personnes, douche et WC dans chaque chambre.</p>
+<p>Wi-Fi et parking gratuits.</p>
+<p>Demi-pension dès 500 DH par nuit pour 1 ou 2 adultes, dîner et petit-déjeuner inclus.</p>
+<p><a href="/fr/guide/#transport" target="_parent">Comment venir au gîte</a></p>
+</div>
+"""
+    gallery_end = gallery.end() - len('</div></section>')
+    html = html[:gallery_end] + info + '</div></section>\n' + html[main_end:]
+    html = html.replace('<main>', '<main class="auberge-compact">', 1)
     frame.write_text(html.replace('</head>', finder_style + '</style>' + embedded_finder_style + '</head>', 1), encoding='utf-8')
+
+    auberge = root / 'auberge/index.html'
+    html = auberge.read_text(encoding='utf-8')
+    html, removed = re.subn(r'<section class="ims-booking-overview">.*?</section>', '', html, count=1, flags=re.S)
+    assert removed, "Missing Auberge booking overview"
+    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=compact1"', html, count=1)
+    auberge.write_text(html, encoding='utf-8')
+
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
         target=root / route / 'index.html'
         html=target.read_text(encoding='utf-8')
