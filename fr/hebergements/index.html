@@ -161,13 +161,13 @@ main.demo-rebuilt-page form button{background:#787b7a;color:#042617;border:0;pad
 </style>
 <form id="atlas-find" method="get" action="/Imsfrane-demo/auberge/">
 <h2>Trouver une chambre au gîte</h2>
-<input type="hidden" name="find" value="gite" style="display:none">
+<input type="hidden" name="find" value="gite">
 <div class="af-fields">
-<label>Arrivée<input required type="date" name="start"></label>
-<label>Départ<input required type="date" name="end"></label>
 <label>Adultes<select name="adults"></select></label>
 <label>Enfants (moins de 13 ans)<select name="kids"></select></label>
-<button type="submit">Rechercher →</button>
+<label>Arrivée<input required type="date" name="start"></label>
+<label>Départ<input required type="date" name="end"></label>
+<button type="submit">Voir les disponibilités</button>
 </div>
 <small>Chambre privée · Demi-pension à partir de 500 DH par nuit pour 1 ou 2 adultes. <a href="/Imsfrane-demo/auberge/?demo=250">Suivre ma demande</a></small>
 </form>
@@ -175,9 +175,14 @@ main.demo-rebuilt-page form button{background:#787b7a;color:#042617;border:0;pad
 (()=>{
  const f=document.getElementById('atlas-find'),{start:a,end:d,adults:n,kids:k}=f.elements;
  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca'}).format(new Date()),next=v=>new Date(Date.parse(v)+86400000).toISOString().slice(0,10);
- a.min=day;a.value=next(day);d.min=d.value=next(a.value);
  for(let i=0;i<=28;i++){if(i)n.add(new Option(i,i));if(i<28)k.add(new Option(i,i))}
- n.value='2';
+ const params=new URLSearchParams((f.target==='_parent'?window.parent:window).location.search);
+ a.min=day;a.value=params.get('start')||day;
+ if(!a.value||a.value<a.min)a.value=day;
+ d.min=next(a.value);d.value=params.get('end')||d.min;
+ if(!d.value||d.value<d.min)d.value=d.min;
+ n.value=params.get('adults')||'2';if(!n.value)n.value='2';
+ k.value=params.get('kids')||'0';if(!k.value)k.value='0';
  a.onchange=()=>{if(a.value){d.min=next(a.value);if(d.value<=a.value)d.value=d.min}};
  n.onchange=()=>{if(+k.value+ +n.value>28)k.value=28-n.value;for(const o of k.options)o.disabled=+o.value+ +n.value>28};
  n.onchange();
