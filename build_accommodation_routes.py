@@ -268,55 +268,32 @@ if __name__ == "__main__":
 </script>
 """
     # Keep the finder immediately after the hero inside the same document.
-    hero_style = """
+    embedded_finder_style = """
 <style>
-.hero.gite-stay-hero{position:relative;background:#142b21;isolation:isolate}
-.gite-stay-hero .hero-main{display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(360px,43vw,530px)}
-.gite-stay-hero .hero-media{position:absolute!important;inset:0;display:block!important;height:100%!important;min-height:0!important;z-index:-1}
-.gite-stay-hero .hero-media .shot.main{position:absolute!important;inset:0;width:100%;height:100%;margin:0}
-.gite-stay-hero .hero-media .shot.main img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 52%}
-.gite-stay-hero .hero-media .shot:not(.main),.gite-stay-hero .hero-badge{display:none!important}
-.gite-stay-hero .hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(12deg,#10241bf5 4%,#10241bb8 31%,#132b2410 72%);pointer-events:none}
-.gite-stay-hero .hero-copy{width:min(100%,1160px);max-width:none;margin:0 auto;padding:48px 24px 52px;text-align:start}
-.gite-stay-hero .hero-copy h1{font-size:clamp(42px,7.2vw,82px);line-height:1.04;margin:0 0 12px;color:#fff}
-.gite-stay-hero .hero-summary{color:#fff;font-size:16px;line-height:1.55;margin:0;max-width:38ch}
-.gite-stay-hero + #atlas-find{position:relative;z-index:1;width:min(calc(100% - 36px),1112px);max-width:none;margin:-28px auto 28px;padding:18px 20px;color:#19392b;background:#fffdf7;border:1px solid #e6dfd2;border-radius:18px;box-shadow:0 12px 32px #162b201f;scroll-margin-top:22px}
-.gite-stay-hero + #atlas-find h2{font:650 22px/1.25 system-ui,sans-serif;color:#19392b;margin-bottom:12px}
-.gite-stay-hero + #atlas-find .af-fields{grid-template-columns:minmax(90px,.75fr) minmax(120px,.95fr) repeat(2,minmax(145px,1fr)) minmax(170px,1.2fr);gap:12px}
-.gite-stay-hero + #atlas-find label,.gite-stay-hero + #atlas-find small{color:#2c493b}
-.gite-stay-hero + #atlas-find input,.gite-stay-hero + #atlas-find select{appearance:auto;border:1px solid #bfc8bd;background:#fff;color:#19392b;font-size:16px}
-.gite-stay-hero + #atlas-find button{background:#234c39;color:white;font-size:15px;padding:0 8px}
-.gite-stay-hero + #atlas-find button:hover{background:#173b2b}
-.gite-stay-hero + #atlas-find :focus-visible{outline:2px solid #367657;outline-offset:2px}
-.gite-stay-hero + #atlas-find a{color:#234c39}
+#atlas-find.atlas-find-embedded{width:min(calc(100% - 36px),1112px);max-width:none;margin:24px auto 28px;padding:18px 20px;color:#19392b;background:#fffdf7;border:1px solid #e6dfd2;border-radius:18px;box-shadow:0 12px 32px #162b201f;scroll-margin-top:22px}
+#atlas-find.atlas-find-embedded h2{font:650 22px/1.25 system-ui,sans-serif;color:#19392b;margin-bottom:12px}
+#atlas-find.atlas-find-embedded .af-fields{grid-template-columns:minmax(90px,.75fr) minmax(120px,.95fr) repeat(2,minmax(145px,1fr)) minmax(170px,1.2fr);gap:12px}
+#atlas-find.atlas-find-embedded label,#atlas-find.atlas-find-embedded small{color:#2c493b}
+#atlas-find.atlas-find-embedded input,#atlas-find.atlas-find-embedded select{appearance:auto;border:1px solid #bfc8bd;background:#fff;color:#19392b;font-size:16px}
+#atlas-find.atlas-find-embedded button{background:#234c39;color:white;font-size:15px;padding:0 8px}
+#atlas-find.atlas-find-embedded button:hover{background:#173b2b}
+#atlas-find.atlas-find-embedded :focus-visible{outline:2px solid #367657;outline-offset:2px}
+#atlas-find.atlas-find-embedded a{color:#234c39}
 @media(max-width:840px){
- .gite-stay-hero .hero-copy{padding:36px 20px 46px}
- .gite-stay-hero + #atlas-find{width:calc(100% - 24px);padding:14px;margin-bottom:20px}
- .gite-stay-hero + #atlas-find .af-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-}
-@media(max-width:520px){
- .gite-stay-hero .hero-main{min-height:305px}
- .gite-stay-hero .hero-copy h1{font-size:43px}
- .gite-stay-hero .hero-summary{font-size:14px}
+ #atlas-find.atlas-find-embedded{width:calc(100% - 24px);padding:14px;margin-bottom:20px}
+ #atlas-find.atlas-find-embedded .af-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 }
 </style>
 """
-    embedded_finder = finder.replace('method="get"', 'method="get" target="_parent"').replace(
+    embedded_finder = finder.replace('method="get"', 'method="get" target="_parent" class="atlas-find-embedded"').replace(
         '<a href="/auberge/?demo=250">', '<a href="/auberge/?demo=250" target="_parent">'
     )
     finder_style, embedded_finder = embedded_finder.split('</style>', 1)
     html = frame.read_text(encoding='utf-8')
     hero = re.search(r'<section class="hero">.*?</section>', html, flags=re.S)
     assert hero, "Missing Auberge hero"
-    clean_hero = hero[0].replace('class="hero"', 'class="hero gite-stay-hero"', 1)
-    clean_hero = re.sub(r'<div class="topline">.*?</div>', '<div class="topline">Tilouguite · Haut Atlas</div>', clean_hero, count=1, flags=re.S)
-    clean_hero = re.sub(
-        r'(<p class="hero-summary">).*?</p>.*?(?=</div><div class="hero-media">)',
-        r'\1Chambres et terrasse face à la Cathédrale d’Imsfrane.</p>',
-        clean_hero, count=1, flags=re.S,
-    )
-    html = html[:hero.start()] + clean_hero + embedded_finder + html[hero.end():]
-    frame.write_text(html.replace('</head>', finder_style + '</style>' + hero_style + '</head>', 1), encoding='utf-8')
+    html = html[:hero.end()] + embedded_finder + html[hero.end():]
+    frame.write_text(html.replace('</head>', finder_style + '</style>' + embedded_finder_style + '</head>', 1), encoding='utf-8')
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
         target=root / route / 'index.html'
         html=target.read_text(encoding='utf-8')
