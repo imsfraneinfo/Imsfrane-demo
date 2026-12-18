@@ -365,7 +365,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  const button=document.createElement('button');
  button.id='atlasManage';button.type='button';button.hidden=true;
  button.style.cssText='width:100%;margin:12px 0;padding:15px 18px;align-items:center;justify-content:space-between;gap:10px;background:#103e35;color:white;border:0;border-radius:16px;text-align:left;cursor:pointer;font:600 17px/1.35 system-ui';
- button.innerHTML='<span><small style="display:block;color:#f3d592;font-size:11px;letter-spacing:1.4px;margin-bottom:3px">GÎTE ATLAS · GESTION</small>Demandes du site</span><span aria-hidden="true" style="font-size:24px">→</span>';
+ button.innerHTML='<span><small style="display:block;color:#f3d592;font-size:11px;letter-spacing:1.4px;margin-bottom:3px">GÎTE ATLAS · GESTION PRIVÉE</small>Demandes du site</span><span aria-hidden="true" style="font-size:24px">→</span>';
  dash.querySelector('.ims-dash-tabs').after(button);
  const modal=document.createElement('dialog');
  modal.setAttribute('aria-label','Gestion des demandes du site');

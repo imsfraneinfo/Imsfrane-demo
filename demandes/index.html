@@ -33,19 +33,25 @@ function draw(){
   <p><b>${dates}</b></p><p>${r.adults} adulte(s) · ${r.kids} enfant(s) · ${r.rate===250?'Demi-pension':'Pension complète'}</p>
   <p>${expired?'Option expirée · disponibilité à revérifier':r.state==='refused'?'Chambre libérée':'Chambre(s) '+r.rooms.join(', ')}${r.paired?' · Joindre 2 lits':''}</p>
   <small>Demande du ${new Date(r.created).toLocaleString('fr-FR',{timeZone:'Africa/Casablanca'})}</small>
-  <div class="money">${r.min_two?"1 voyageur · Minimum facturé pour 2 adultes<br>":""}Total · ${money(total)}<br>${waiting?'Acompte attendu · '+money(due):r.state==='refused'?'Demande clôturée':'Acompte reçu · '+money(r.state==='paid'?due:0)+'<br><b>À régler au gîte · '+money(total-(r.state==='paid'?due:0))+'</b>'}</div>
+  <div class="money">${r.min_two?"1 voyageur · Minimum facturé pour 2 adultes<br>":""}Total · ${money(total)}<br>${waiting?'Acompte attendu · '+money(due):r.state==='refused'?'Demande clôturée':'Acompte reçu · '+money(r.state==='paid'?(r.received??due):0)+'<br><b>À régler au gîte · '+money(total-(r.state==='paid'?(r.received??due):0))+'</b>'}</div>
   <div class="actions"></div>`;
   card.querySelector('h2').textContent=r.guest;
   const accepted=['paid','waived'].includes(r.state);
   if(accepted)commission+=due;
-  card.querySelector('a[target]').href+='?text='+encodeURIComponent('[ESSAI · aucune réservation réelle] '+ref+' · '+dates+' · '+(expired?'Option expirée':status)+(accepted?' · Solde simulé : '+(total-(r.state==='paid'?due:0))+' DH':'')+'. Aucun paiement à effectuer.');
+  card.querySelector('a[target]').href+='?text='+encodeURIComponent('[ESSAI · aucune réservation réelle] '+ref+' · '+dates+' · '+(expired?'Option expirée':status)+(accepted?' · Solde simulé : '+(total-(r.state==='paid'?(r.received??due):0))+' DH':'')+'. Aucun paiement à effectuer.');
   if(waiting){
+   const label=document.createElement('label'),amount=document.createElement('input');
+   label.textContent='Acompte reçu (DH)';
+   Object.assign(amount,{type:'number',min:'0.01',max:String(total),step:'0.01',inputMode:'decimal',value:String(due),required:true});
+   label.append(amount);card.querySelector('.actions').before(label);
    for(const [cmd,title,detail,style] of [
     ['paid','Confirmer avec acompte','Je confirme avoir reçu '+money(due)+' sur le compte. Solde au gîte · '+money(total-due),'green'],
     ['waived','Confirmer sans acompte','Aucun acompte déduit. Montant à régler au gîte · '+money(total),''],
     ['refused','Refuser','La chambre sera libérée. Aucun remboursement automatique.','red']]){
      const b=document.createElement('button');b.className=style;b.textContent=title;
-     b.onclick=()=>{const modal=$('confirm');modal.returnValue='no';$('promptTitle').textContent=title;$('question').textContent=r.guest+' · '+ref+' — '+detail;modal.onclose=()=>{if(modal.returnValue==='yes')act(cmd,r)};modal.showModal()};
+     b.onclick=()=>{if(cmd==='paid'&&!amount.reportValidity())return;
+     const received=cmd==='paid'?+amount.value:0;
+     const modal=$('confirm');modal.returnValue='no';$('promptTitle').textContent=title;$('question').textContent=r.guest+' · '+ref+' — '+(cmd==='paid'?'Réception vérifiée de '+money(received)+' ? Solde au gîte · '+money(total-received):detail);modal.onclose=()=>{if(modal.returnValue==='yes')act(cmd,{...r,received})};modal.showModal()};
      card.querySelector('.actions').append(b);
    }
   }
@@ -60,7 +66,7 @@ async function act(cmd,r){
  try{
   let message='';
   if(r){
-   const a=await db.rpc('ims_trial_stay',{cmd,p:{id:r.id,reported:r.reported}});
+   const a=await db.rpc('ims_trial_stay',{cmd,p:{id:r.id,reported:r.reported,received:r.received}});
    if(a.error)throw a.error;
    message=({stale:'Planning à actualiser. Réessayez dans quelques minutes.',full:'Plus de chambre disponible. Demande conservée.',changed:'Cette demande a changé. Vérifiez son statut.',dates:'Séjour terminé.'})[a.data.error]||'Décision enregistrée.';
   }
