@@ -271,40 +271,58 @@ if __name__ == "__main__":
     embedded_finder_style = """
 <style>
 .auberge-compact {
-  --auberge-forest: #18372c;
-  --auberge-ink: #20362c;
-  --auberge-paper: #fcfaf4;
-  --auberge-line: #deded1;
+  --auberge-forest: #233c30;
+  --auberge-ink: #29352e;
+  --auberge-paper: #fffdfa;
+  --auberge-line: #ddd3c7;
+  --auberge-clay: #873f2c;
 }
-.auberge-compact .hero { background: #11271f; }
+.auberge-compact .hero {
+  background: #f4eee4;
+  border-bottom: 1px solid var(--auberge-line);
+}
 .auberge-compact .hero::before { content: none; }
 .auberge-compact .hero-main {
-  width: min(100%, 1320px);
+  display: grid;
+  width: min(100%, 1280px);
   margin-inline: auto;
-  padding: 28px clamp(24px, 4vw, 58px);
+  padding: clamp(24px, 4vw, 48px) clamp(22px, 4vw, 48px);
   min-height: 0;
-  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
-  gap: clamp(22px, 4vw, 60px);
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  grid-template-areas: "photos booking";
+  gap: clamp(22px, 4vw, 54px);
+  align-items: center;
 }
 .auberge-compact .hero-copy {
+  grid-area: booking;
   width: 100%;
   max-width: none;
   min-width: 0;
   margin: 0;
-  padding: 12px 0;
+  padding: 0;
 }
 .auberge-compact .hero-copy h1 {
-  margin: 0 0 8px;
-  font-size: clamp(39px, 5vw, 74px);
-  line-height: 1.05;
+  margin: 0 0 10px;
+  color: var(--auberge-forest);
+  font-size: clamp(44px, 5.7vw, 86px);
+  line-height: 1;
 }
-.auberge-compact .hero-copy .topline { margin: 0 0 18px; color: #e2cca3; }
+.auberge-compact .hero-copy .topline { margin: 0 0 20px; color: var(--auberge-clay); }
 .auberge-compact .hero .hero-media {
-  min-height: 100% !important;
-  border-radius: 14px;
+  grid-area: photos;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) !important;
+  grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  height: 100% !important;
+  min-height: 480px !important;
+  background: #f4eee4 !important;
+  border-radius: 20px 20px 20px 4px;
   overflow: hidden;
 }
+.auberge-compact .hero-media::after { content: none; }
+.auberge-compact .hero-media .shot.main { grid-column: 1; grid-row: 1 / 3; }
+.auberge-compact .hero .hero-media .shot.main img { object-position: 51% 58% !important; }
 #atlas-find.atlas-find-embedded {
   width: 100%;
   max-width: 560px;
@@ -312,9 +330,9 @@ if __name__ == "__main__":
   padding: clamp(14px, 2vw, 24px);
   background: var(--auberge-paper);
   border: 1px solid var(--auberge-line);
-  border-radius: 14px;
+  border-radius: 16px;
   color: var(--auberge-ink);
-  box-shadow: 0 12px 32px #061a1455;
+  box-shadow: 0 10px 26px #462d1710;
 }
 #atlas-find.atlas-find-embedded h2 {
   font: 600 clamp(19px, 2.2vw, 26px)/1.2 var(--serif, Georgia, serif);
@@ -330,66 +348,71 @@ if __name__ == "__main__":
 #atlas-find.atlas-find-embedded input,
 #atlas-find.atlas-find-embedded select {
   appearance: auto;
-  border: 1px solid #bfc8bd;
-  background: #fff;
+  border: 1px solid #d3cabe;
+  background: #f9f6ef;
   color: var(--auberge-ink);
   font-size: 16px;
 }
 #atlas-find.atlas-find-embedded button {
   grid-column: 1/-1;
-  background: var(--auberge-forest);
+  background: var(--auberge-clay);
   color: #fff;
   font-size: 15px;
   padding-inline: 8px;
 }
-#atlas-find.atlas-find-embedded button:hover { background: #244c3d; }
-.auberge-compact :focus-visible { outline: 2px solid #a86d31; outline-offset: 3px; }
+#atlas-find.atlas-find-embedded button:hover { background: #6e3324; }
+.auberge-compact :focus-visible { outline: 2px solid var(--auberge-clay); outline-offset: 3px; }
 #atlas-find.atlas-find-embedded a { color: var(--auberge-forest); }
-.auberge-compact .gite-gallery { padding: clamp(26px, 5vw, 58px) 0; background: #f4f1e7; }
+.auberge-compact .gite-gallery { padding: clamp(28px, 5vw, 62px) 0; background: var(--auberge-paper); }
 .auberge-compact .gite-gallery > .container {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   align-items: start;
   gap: 18px clamp(22px, 4vw, 52px);
-  width: min(100% - 36px, 1060px);
+  width: min(100% - 36px, 1184px);
   max-width: none;
 }
 .auberge-compact .gite-gallery-top { grid-column: 1/-1; margin: 0; }
 .auberge-compact .gite-gallery h2 { font-size: clamp(26px, 4vw, 40px); margin: 0; }
 .auberge-compact [data-rental-gallery] { width: 100%; align-self: start; }
-.auberge-compact .rental-stage .rental-track figure { aspect-ratio: 5/4; }
+.auberge-compact .rental-stage .rental-track figure { aspect-ratio: 3/2; }
 .auberge-info {
-  padding: clamp(18px, 3vw, 30px);
-  background: var(--auberge-paper);
-  color: var(--auberge-ink);
-  border: 1px solid var(--auberge-line);
+  padding: clamp(18px, 3vw, 34px);
+  background: var(--auberge-forest);
+  color: var(--auberge-paper);
   border-radius: 14px;
 }
-.auberge-info h3 { font: 600 26px/1.2 var(--serif, Georgia, serif); margin: 0 0 12px; }
+.auberge-info h3 { font: 600 28px/1.2 var(--serif, Georgia, serif); margin: 0 0 10px; }
 .auberge-info dl { margin: 0 0 14px; font: 400 15px/1.5 system-ui,sans-serif; }
-.auberge-info dl > div { padding-block: 11px; border-block-end: 1px solid var(--auberge-line); }
-.auberge-info dt { font-weight: 650; }
+.auberge-info dl > div { padding-block: 11px; border-block-end: 1px solid #ffffff40; }
+.auberge-info dt { color: #edcaa3; font-weight: 650; }
 .auberge-info dd { margin: 2px 0 0; }
 .auberge-info a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--auberge-forest);
+  color: var(--auberge-paper);
   font-weight: 700;
   text-underline-offset: 3px;
 }
 @media(max-width: 800px) {
-  .auberge-compact .hero-main { display: flex; flex-direction: column; padding: 12px 16px 20px; gap: 14px; }
-  .auberge-compact .hero-copy { padding: 0; }
-  .auberge-compact .hero .hero-media {
-    height: clamp(210px, 58vw, 340px) !important;
-    min-height: 0 !important;
+  .auberge-compact .hero-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "photos" "booking";
+    padding: 12px 16px 22px;
+    gap: 16px;
   }
+  .auberge-compact .hero .hero-media {
+    height: clamp(182px, 52vw, 315px) !important;
+    min-height: 0 !important;
+    border-radius: 14px 14px 14px 4px;
+  }
+  .auberge-compact .hero-copy .topline { margin-bottom: 14px; }
   #atlas-find.atlas-find-embedded { max-width: none; }
 }
 @media(max-width: 640px) {
   .auberge-compact .gite-gallery > .container { grid-template-columns: minmax(0, 1fr); }
-  .auberge-compact .rental-stage .rental-track figure { aspect-ratio: 4/5; }
+  .auberge-compact .rental-stage .rental-track figure { aspect-ratio: 5/4; }
 }
 </style>
 """
@@ -432,7 +455,7 @@ if __name__ == "__main__":
     html = auberge.read_text(encoding='utf-8')
     html, removed = re.subn(r'<section class="ims-booking-overview">.*?</section>', '', html, count=1, flags=re.S)
     assert removed, "Missing Auberge booking overview"
-    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge2"', html, count=1)
+    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge3"', html, count=1)
     auberge.write_text(html, encoding='utf-8')
 
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
