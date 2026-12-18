@@ -370,86 +370,29 @@ if __name__ == "__main__":
 }
 .auberge-compact .gite-gallery-top { margin: 0 0 16px; }
 .auberge-compact .gite-gallery h2 { font-size: clamp(26px, 4vw, 40px); margin: 0; }
-.auberge-compact [data-rental-gallery] {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  grid-template-areas: "photo thumbs" "controls controls";
-  align-items: start;
-  gap: 22px 16px;
-  width: 100%;
-  padding: clamp(10px, 2vw, 18px);
-  background: #f4eee4;
-  border: 1px solid var(--auberge-line);
-  border-radius: 16px;
+.auberge-compact [data-rental-gallery] { width: 100%; }
+.auberge-compact .rental-stage { border-radius: 16px; }
+.auberge-compact .rental-stage .rental-track figure {
+  aspect-ratio: 5/3;
+  max-height: 510px;
 }
-.auberge-compact .rental-stage { grid-area: photo; border-radius: 10px; }
-.auberge-compact .rental-stage .rental-track figure { aspect-ratio: 6/5; }
+.auberge-compact .rental-stage .rental-track img { object-position: center 58%; }
 .auberge-compact .rental-stage figcaption { display: none; }
-.auberge-compact .rental-toolbar {
-  grid-area: controls;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px 8px;
-  min-width: 0;
-  padding: 0 2px;
+.auberge-compact .rental-stage button {
+  background: var(--auberge-paper);
+  border-color: var(--auberge-line);
+  color: var(--auberge-forest);
+  box-shadow: 0 2px 12px #17251e40;
 }
-.auberge-compact .rental-description {
-  color: var(--auberge-ink);
-  font: 650 clamp(13px, 1.6vw, 16px)/1.3 system-ui, sans-serif;
-  margin: 0;
-}
-.auberge-compact .rental-toolbar .rental-count {
-  position: static;
-  display: block;
-  padding: 0;
-  color: #58564e;
-  background: transparent;
-  font: 500 12px/1.35 system-ui, sans-serif;
+.auberge-compact .rental-stage button:hover { background: #f4eee4; }
+.auberge-compact .rental-stage .rental-count {
+  inset-block-start: 15px;
+  inset-inline-start: 15px;
   font-variant-numeric: tabular-nums;
 }
-.auberge-compact .rental-actions { display: flex; gap: 4px; }
-.auberge-compact .rental-actions button {
-  position: static;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--auberge-line);
-  border-radius: 8px;
-  background: #fffdfa;
-  color: var(--auberge-forest);
-  font: 500 23px/1 system-ui, sans-serif;
-  cursor: pointer;
-}
-.auberge-compact .rental-actions button:hover { background: #f4eee4; }
-.auberge-compact .rental-thumbs {
-  grid-area: thumbs;
-  display: grid;
-  align-self: stretch;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
-  gap: 6px;
-  padding: 0;
-  overflow: visible;
-}
-.auberge-compact .rental-thumbs button {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  border: 2px solid transparent;
-  border-radius: 8px;
-}
-.auberge-compact .rental-thumbs button[aria-current=true] {
-  border-color: var(--auberge-clay);
-  background: var(--auberge-paper);
-}
-.auberge-compact .rental-thumbs img {
-  position: absolute;
-  inset: 2px;
-  width: calc(100% - 4px);
-  height: calc(100% - 4px);
-  border-radius: 4px;
+.auberge-compact .rental-stage .expand {
+  inset-block-start: 11px;
+  inset-inline-end: 11px;
 }
 .auberge-info {
   margin-top: clamp(28px, 5vw, 48px);
@@ -489,20 +432,7 @@ if __name__ == "__main__":
   #atlas-find.atlas-find-embedded { max-width: none; }
 }
 @media(max-width: 720px) {
-  .auberge-compact [data-rental-gallery] {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "photo" "controls" "thumbs";
-    gap: 16px;
-  }
   .auberge-compact .rental-stage .rental-track figure { aspect-ratio: 1; }
-  .auberge-compact .rental-thumbs {
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    padding: 4px;
-  }
-  .auberge-compact .rental-thumbs button { flex: 0 0 63px; }
-  .auberge-compact .rental-thumbs img { position: static; width: 100%; height: auto; aspect-ratio: 4/3; }
   .auberge-info dl { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
@@ -552,17 +482,11 @@ if __name__ == "__main__":
         r'(?P<before><figure><img src="/images/gite-atlas/(?P<filename>[^"]+)"[^>]*? )alt="(?P<alt>[^"]+)"(?P<after>[^>]*>)',
         label_photo, gallery[0],
     )
-    controls = re.search(
-        r'</div>(<b class="rental-count">[^<]+</b>)(<button.*?</button>)</div>(?=<div class="rental-thumbs">)',
-        gallery_markup, flags=re.S,
+    gallery_markup, removed_thumbnails = re.subn(
+        r'<div class="rental-thumbs">.*?</div>(?=<dialog)', '', gallery_markup, count=1, flags=re.S,
     )
-    assert controls, "Missing Auberge photo controls"
-    toolbar = (
-        '</div></div><div class="rental-toolbar"><div>'
-        '<p class="rental-description" aria-live="polite">Le gîte au pied de la Cathédrale</p>'
-        + controls[1] + '</div><div class="rental-actions">' + controls[2] + '</div></div>'
-    )
-    gallery_markup = gallery_markup[:controls.start()] + toolbar + gallery_markup[controls.end():]
+    assert removed_thumbnails, "Missing Auberge gallery thumbnails"
+    gallery_markup = gallery_markup.replace('<b class="rental-count">', '<b class="rental-count" role="status">', 1)
     info = """
 <div class="auberge-info">
 <h3>Le séjour</h3>
@@ -576,16 +500,10 @@ if __name__ == "__main__":
 """
     gallery_markup = gallery_markup.removesuffix('</div></section>') + info + '</div></section>\n'
     html = html[:gallery.start()] + gallery_markup + html[main_end:]
+    html = html.replace(", thumbs=[...gallery.querySelectorAll('.rental-thumbs button')]", "", 1)
     html = re.sub(
-        r'    if\(move && !dialog\.open\) thumbs\[current\].*?;\n',
-        r'''    gallery.querySelector('.rental-description').textContent = images[current].alt;
-    const thumb = thumbs[current], rail = thumb.parentElement;
-    const bounds = rail.getBoundingClientRect(), thumbnail = thumb.getBoundingClientRect();
-    if (rail.scrollWidth > rail.clientWidth && (thumbnail.left < bounds.left || thumbnail.right > bounds.right)) {
-      rail.scrollLeft += thumbnail.left + thumbnail.width / 2 - bounds.left - bounds.width / 2;
-    }
-''',
-        html, count=1,
+        r"^  +(?:thumbs\.forEach|if\(move && !dialog\.open\) thumbs\[current\]).*?;\n",
+        "", html, flags=re.M,
     )
     html = html.replace(
         "    const top=Math.max(0,-bounds.top);\n"
@@ -605,7 +523,7 @@ if __name__ == "__main__":
     html = auberge.read_text(encoding='utf-8')
     html, removed = re.subn(r'<section class="ims-booking-overview">.*?</section>', '', html, count=1, flags=re.S)
     assert removed, "Missing Auberge booking overview"
-    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-gallery3"', html, count=1)
+    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-photos4"', html, count=1)
     auberge.write_text(html, encoding='utf-8')
 
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
