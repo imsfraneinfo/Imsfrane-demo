@@ -561,14 +561,16 @@ document.querySelectorAll('[data-rental-gallery]').forEach(function(gallery){
   const add = (day,n) => new Date(Date.parse(day)+86400000*n).toISOString().slice(0,10);
   const fmt = d => new Date(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
   const money = x=>x.toLocaleString('fr-FR')+' DH';
-  const data={start:add(today,1),end:add(today,3),adults:2,kids:0,rate:250,join:false,pricing:'per-adult'};
+  const data={start:add(today,1),end:add(today,3),adults:2,kids:0,rate:250,join:false,pricing:'per-adult',advance_policy:'minimum-300'};
   let checkNo=0,checkTimer;
   function quote(){
     const {start,end,adults,kids,rate}=data;
     if(!start||!end||end<=start||(!record&&start<today))return {error:'Choisissez une arrivée et un départ après au moins une nuit.'};
     const nights=(Date.parse(end)-Date.parse(start))/86400000;
     const total=nights*rate*(record?.min_two?2:adults+kids/2);
-    return {nights,total,due:nights*(adults*25+kids*10)};
+    const commission=nights*(adults*25+kids*10);
+    const due=record?(record.advance_due??commission):Math.min(total,Math.max(300,commission));
+    return {nights,total,due};
   }
   function phase(n){
     $('nav').innerHTML=['Séjour','Coordonnées','Virement'].map((label,i)=>`<span class="${i<n?'done':''}">${i+1}. ${label}</span>`).join('');
@@ -597,7 +599,7 @@ document.querySelectorAll('[data-rental-gallery]').forEach(function(gallery){
       const elem=$('#availability');if(!elem)return;
       try{const r=await request('check',data);
         if(seq!==checkNo||!elem.isConnected)return;
-        if(r.total!==q.total||!Array.isArray(r.available))throw Error('Actualisez la page pour vérifier le tarif.');
+        if(r.total!==q.total||r.advance_due!==q.due||!Array.isArray(r.available))throw Error('Actualisez la page pour vérifier le tarif et l’acompte.');
         const n=r.available.length,people=data.adults+data.kids;
         elem.className='ok';elem.textContent=n+' chambre'+(n>1?'s libres':' libre')+' sur 9 · '+fmt(data.start)+' → '+fmt(data.end);
         const list=$('#choices'),units=r.count===1?r.available.filter(x=>people<=(x===8?4:3)):[];
