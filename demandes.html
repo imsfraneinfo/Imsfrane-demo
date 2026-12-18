@@ -25,7 +25,8 @@ function draw(){
   if(f!=='all'&&f!==r.state&&!(f==='review'&&waiting&&r.reported)&&!(f==='expired'&&expired))continue;
   if(![ref,r.guest,r.phone].join(' ').toLowerCase().includes(q))continue;
   n++;
-  const nights=(Date.parse(r.departure)-Date.parse(r.arrival))/86400000,total=(r.min_two?2:r.adults+r.kids/2)*r.rate*nights,due=(r.adults*25+r.kids*10)*nights;
+  const nights=(Date.parse(r.departure)-Date.parse(r.arrival))/86400000,total=(r.min_two?2:r.adults+r.kids/2)*r.rate*nights;
+  const fee=(r.adults*25+r.kids*10)*nights,due=r.advance_due??fee;
   const card=document.createElement('article'),status=state[r.state]||(r.reported?'Virement à vérifier':'En attente d’acompte');
   const dates=[r.arrival,r.departure].map(d=>new Date(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})).join(' → ');
   card.innerHTML=`<div class="row"><small>${ref}</small><b class="badge">${status}</b></div>
@@ -37,12 +38,12 @@ function draw(){
   <div class="actions"></div>`;
   card.querySelector('h2').textContent=r.guest;
   const accepted=['paid','waived'].includes(r.state);
-  if(accepted)commission+=due;
+  if(accepted)commission+=fee;
   card.querySelector('a[target]').href+='?text='+encodeURIComponent('[ESSAI · aucune réservation réelle] '+ref+' · '+dates+' · '+(expired?'Option expirée':status)+(accepted?' · Solde simulé : '+(total-(r.state==='paid'?(r.received??due):0))+' DH':'')+'. Aucun paiement à effectuer.');
   if(waiting){
    const label=document.createElement('label'),amount=document.createElement('input');
    label.textContent='Acompte reçu (DH)';
-   Object.assign(amount,{type:'number',min:'0.01',max:String(total),step:'0.01',inputMode:'decimal',value:String(due),required:true});
+   Object.assign(amount,{type:'number',min:String(r.advance_due??0.01),max:String(total),step:'0.01',inputMode:'decimal',value:String(due),required:true});
    label.append(amount);card.querySelector('.actions').before(label);
    for(const [cmd,title,detail,style] of [
     ['paid','Confirmer avec acompte','Je confirme avoir reçu '+money(due)+' sur le compte. Solde au gîte · '+money(total-due),'green'],
