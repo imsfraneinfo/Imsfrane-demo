@@ -379,6 +379,17 @@ if __name__ == "__main__":
 @media(max-width: 720px) {
   .auberge-compact .rental-stage .rental-track figure { aspect-ratio: 1; }
 }
+@media(max-width: 650px) {
+  #atlas-find.atlas-find-embedded {
+    align-self: center;
+    width: 100vw;
+    max-width: none;
+    padding: 18px clamp(16px, 5.6vw, 24px);
+    border-inline: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
 </style>
 """
     embedded_finder = finder.replace('method="get"', 'method="get" target="_parent" class="atlas-find-embedded"').replace(
@@ -457,7 +468,7 @@ if __name__ == "__main__":
     html = auberge.read_text(encoding='utf-8')
     html, removed = re.subn(r'<section class="ims-booking-overview">.*?</section>', '', html, count=1, flags=re.S)
     assert removed, "Missing Auberge booking overview"
-    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-sejour5"', html, count=1)
+    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-mobile6"', html, count=1)
     auberge.write_text(html, encoding='utf-8')
 
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
