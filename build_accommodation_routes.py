@@ -375,7 +375,7 @@ if __name__ == "__main__":
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   grid-template-areas: "photo thumbs" "controls controls";
   align-items: start;
-  gap: 10px 16px;
+  gap: 22px 16px;
   width: 100%;
   padding: clamp(10px, 2vw, 18px);
   background: #f4eee4;
@@ -392,10 +392,7 @@ if __name__ == "__main__":
   align-items: center;
   gap: 6px 8px;
   min-width: 0;
-  padding: 7px 9px;
-  background: var(--auberge-paper);
-  border: 1px solid var(--auberge-line);
-  border-radius: 10px;
+  padding: 0 2px;
 }
 .auberge-compact .rental-description {
   color: var(--auberge-ink);
@@ -455,10 +452,8 @@ if __name__ == "__main__":
   border-radius: 4px;
 }
 .auberge-info {
-  margin-top: clamp(20px, 4vw, 34px);
-  padding: clamp(16px, 3vw, 26px) 0 0;
+  margin-top: clamp(28px, 5vw, 48px);
   color: var(--auberge-ink);
-  border-top: 1px solid var(--auberge-line);
 }
 .auberge-info h3 { font: 600 28px/1.2 var(--serif, Georgia, serif); margin: 0 0 10px; }
 .auberge-info dl {
@@ -497,7 +492,7 @@ if __name__ == "__main__":
   .auberge-compact [data-rental-gallery] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "photo" "controls" "thumbs";
-    gap: 8px;
+    gap: 16px;
   }
   .auberge-compact .rental-stage .rental-track figure { aspect-ratio: 1; }
   .auberge-compact .rental-thumbs {
@@ -610,7 +605,7 @@ if __name__ == "__main__":
     html = auberge.read_text(encoding='utf-8')
     html, removed = re.subn(r'<section class="ims-booking-overview">.*?</section>', '', html, count=1, flags=re.S)
     assert removed, "Missing Auberge booking overview"
-    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-gallery2"', html, count=1)
+    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-gallery3"', html, count=1)
     auberge.write_text(html, encoding='utf-8')
 
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
