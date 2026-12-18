@@ -233,7 +233,12 @@ if __name__ == "__main__":
 #atlas-find input,#atlas-find select,#atlas-find button{display:block;background:white;border:0;color:#163f35;border-radius:10px;font:500 16px system-ui;width:100%;min-width:0;height:48px;padding:0 10px;margin:6px 0 0}
 #atlas-find input{appearance:none}
 #atlas-find button{background:#f6cf81;font-weight:750;cursor:pointer}
-#atlas-find small{display:block;color:#ebf2ec;font:400 13px/1.5 system-ui;margin:12px 0 0}
+#atlas-find .af-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin-top:12px}
+#atlas-find .af-rate{display:grid;gap:4px;margin:0;font-size:13px;font-weight:400;line-height:1.4}
+#atlas-find .af-rate strong{font:750 clamp(20px,2.5vw,24px)/1.1 system-ui,sans-serif}
+#atlas-find .af-track{display:inline-flex;align-items:center;min-height:44px;font-size:14px;text-underline-offset:3px}
+#atlas-find .af-solo{display:block;color:inherit;font:400 13px/1.5 system-ui;margin:6px 0 0}
+#atlas-find .af-solo[hidden]{display:none}
 #atlas-find a{color:#ffe2a5;text-decoration:underline;font-weight:600}
 @media(max-width:840px){#atlas-find{padding:17px 14px;margin:16px auto;width:96%}#atlas-find .af-fields{grid-template-columns:1fr 1fr}#atlas-find button{grid-column:1/-1}#atlas-find input{font-size:14px;padding:0 6px}}
 </style>
@@ -247,7 +252,14 @@ if __name__ == "__main__":
 <label>Départ<input required type="date" name="end"></label>
 <button type="submit">Voir les disponibilités</button>
 </div>
-<small>Chambre privée · Demi-pension à partir de 500 DH par nuit pour 1 ou 2 adultes. <a href="/auberge/?demo=250">Suivre ma demande</a></small>
+<div class="af-summary">
+<p class="af-rate">
+<span>Chambre privée · Demi-pension</span>
+<span>Dès <strong>250 DH</strong> par adulte et par nuit</span>
+</p>
+<a class="af-track" href="/auberge/?demo=250">Suivre ma demande</a>
+</div>
+<small class="af-solo" hidden>Pour une personne seule, le tarif minimum est de 500 DH par nuit.</small>
 </form>
 <script>
 (()=>{
@@ -262,7 +274,10 @@ if __name__ == "__main__":
  n.value=params.get('adults')||'2';if(!n.value)n.value='2';
  k.value=params.get('kids')||'0';if(!k.value)k.value='0';
  a.onchange=()=>{if(a.value){d.min=next(a.value);if(d.value<=a.value)d.value=d.min}};
- n.onchange=()=>{if(+k.value+ +n.value>28)k.value=28-n.value;for(const o of k.options)o.disabled=+o.value+ +n.value>28};
+ const solo=f.querySelector('.af-solo');
+ const updateSolo=()=>{solo.hidden=Number(n.value)+Number(k.value)!==1};
+ n.onchange=()=>{if(+k.value+ +n.value>28)k.value=28-n.value;for(const o of k.options)o.disabled=+o.value+ +n.value>28;updateSolo()};
+ k.onchange=updateSolo;
  n.onchange();
 })();
 </script>
@@ -393,7 +408,7 @@ if __name__ == "__main__":
 </style>
 """
     embedded_finder = finder.replace('method="get"', 'method="get" target="_parent" class="atlas-find-embedded"').replace(
-        '<a href="/auberge/?demo=250">', '<a href="/auberge/?demo=250" target="_parent">'
+        'href="/auberge/?demo=250"', 'href="/auberge/?demo=250" target="_parent"'
     )
     finder_style, embedded_finder = embedded_finder.split('</style>', 1)
     html = frame.read_text(encoding='utf-8')
@@ -505,7 +520,7 @@ if __name__ == "__main__":
 </style>
 """
     html = html.replace('</head>', enquiry_style + '</head>', 1)
-    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-spacing8"', html, count=1)
+    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-tarif9"', html, count=1)
     auberge.write_text(html, encoding='utf-8')
 
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
