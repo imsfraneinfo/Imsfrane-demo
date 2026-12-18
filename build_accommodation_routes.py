@@ -239,13 +239,13 @@ if __name__ == "__main__":
 </style>
 <form id="atlas-find" method="get" action="/auberge/">
 <h2>Trouver une chambre au gîte</h2>
-<input type="hidden" name="find" value="gite" style="display:none">
+<input type="hidden" name="find" value="gite">
 <div class="af-fields">
-<label>Arrivée<input required type="date" name="start"></label>
-<label>Départ<input required type="date" name="end"></label>
 <label>Adultes<select name="adults"></select></label>
 <label>Enfants (moins de 13 ans)<select name="kids"></select></label>
-<button type="submit">Rechercher →</button>
+<label>Arrivée<input required type="date" name="start"></label>
+<label>Départ<input required type="date" name="end"></label>
+<button type="submit">Voir les disponibilités</button>
 </div>
 <small>Chambre privée · Demi-pension à partir de 500 DH par nuit pour 1 ou 2 adultes. <a href="/auberge/?demo=250">Suivre ma demande</a></small>
 </form>
@@ -253,20 +253,70 @@ if __name__ == "__main__":
 (()=>{
  const f=document.getElementById('atlas-find'),{start:a,end:d,adults:n,kids:k}=f.elements;
  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca'}).format(new Date()),next=v=>new Date(Date.parse(v)+86400000).toISOString().slice(0,10);
- a.min=day;a.value=next(day);d.min=d.value=next(a.value);
  for(let i=0;i<=28;i++){if(i)n.add(new Option(i,i));if(i<28)k.add(new Option(i,i))}
- n.value='2';
+ const params=new URLSearchParams((f.target==='_parent'?window.parent:window).location.search);
+ a.min=day;a.value=params.get('start')||day;
+ if(!a.value||a.value<a.min)a.value=day;
+ d.min=next(a.value);d.value=params.get('end')||d.min;
+ if(!d.value||d.value<d.min)d.value=d.min;
+ n.value=params.get('adults')||'2';if(!n.value)n.value='2';
+ k.value=params.get('kids')||'0';if(!k.value)k.value='0';
  a.onchange=()=>{if(a.value){d.min=next(a.value);if(d.value<=a.value)d.value=d.min}};
  n.onchange=()=>{if(+k.value+ +n.value>28)k.value=28-n.value;for(const o of k.options)o.disabled=+o.value+ +n.value>28};
  n.onchange();
 })();
 </script>
 """
-    import json
-    form, init = finder.split('<script>')
-    inject = "(() => {const doc=window.parent.document,frame=window.frameElement;if(!frame||frame.id!=='giteExperienceFrame')return;frame.insertAdjacentHTML('beforebegin',"+json.dumps(form.replace('/auberge/', './'),ensure_ascii=False)+");" + init.split('</script>')[0].replace("document.getElementById", "doc.getElementById") + "})();"
-    html=frame.read_text(encoding='utf-8').replace('</body>','<script>'+inject+'</script></body>')
-    frame.write_text(html,encoding='utf-8')
+    # Keep the finder immediately after the hero inside the same document.
+    hero_style = """
+<style>
+.hero.gite-stay-hero{position:relative;background:#142b21;isolation:isolate}
+.gite-stay-hero .hero-main{display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(360px,43vw,530px)}
+.gite-stay-hero .hero-media{position:absolute!important;inset:0;display:block!important;height:100%!important;min-height:0!important;z-index:-1}
+.gite-stay-hero .hero-media .shot.main{position:absolute!important;inset:0;width:100%;height:100%;margin:0}
+.gite-stay-hero .hero-media .shot.main img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 52%}
+.gite-stay-hero .hero-media .shot:not(.main),.gite-stay-hero .hero-badge{display:none!important}
+.gite-stay-hero .hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(12deg,#10241bf5 4%,#10241bb8 31%,#132b2410 72%);pointer-events:none}
+.gite-stay-hero .hero-copy{width:min(100%,1160px);max-width:none;margin:0 auto;padding:48px 24px 52px;text-align:start}
+.gite-stay-hero .hero-copy h1{font-size:clamp(42px,7.2vw,82px);line-height:1.04;margin:0 0 12px;color:#fff}
+.gite-stay-hero .hero-summary{color:#fff;font-size:16px;line-height:1.55;margin:0;max-width:38ch}
+.gite-stay-hero + #atlas-find{position:relative;z-index:1;width:min(calc(100% - 36px),1112px);max-width:none;margin:-28px auto 28px;padding:18px 20px;color:#19392b;background:#fffdf7;border:1px solid #e6dfd2;border-radius:18px;box-shadow:0 12px 32px #162b201f;scroll-margin-top:22px}
+.gite-stay-hero + #atlas-find h2{font:650 22px/1.25 system-ui,sans-serif;color:#19392b;margin-bottom:12px}
+.gite-stay-hero + #atlas-find .af-fields{grid-template-columns:minmax(90px,.75fr) minmax(120px,.95fr) repeat(2,minmax(145px,1fr)) minmax(170px,1.2fr);gap:12px}
+.gite-stay-hero + #atlas-find label,.gite-stay-hero + #atlas-find small{color:#2c493b}
+.gite-stay-hero + #atlas-find input,.gite-stay-hero + #atlas-find select{appearance:auto;border:1px solid #bfc8bd;background:#fff;color:#19392b;font-size:16px}
+.gite-stay-hero + #atlas-find button{background:#234c39;color:white;font-size:15px;padding:0 8px}
+.gite-stay-hero + #atlas-find button:hover{background:#173b2b}
+.gite-stay-hero + #atlas-find :focus-visible{outline:2px solid #367657;outline-offset:2px}
+.gite-stay-hero + #atlas-find a{color:#234c39}
+@media(max-width:840px){
+ .gite-stay-hero .hero-copy{padding:36px 20px 46px}
+ .gite-stay-hero + #atlas-find{width:calc(100% - 24px);padding:14px;margin-bottom:20px}
+ .gite-stay-hero + #atlas-find .af-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media(max-width:520px){
+ .gite-stay-hero .hero-main{min-height:305px}
+ .gite-stay-hero .hero-copy h1{font-size:43px}
+ .gite-stay-hero .hero-summary{font-size:14px}
+}
+</style>
+"""
+    embedded_finder = finder.replace('method="get"', 'method="get" target="_parent"').replace(
+        '<a href="/auberge/?demo=250">', '<a href="/auberge/?demo=250" target="_parent">'
+    )
+    finder_style, embedded_finder = embedded_finder.split('</style>', 1)
+    html = frame.read_text(encoding='utf-8')
+    hero = re.search(r'<section class="hero">.*?</section>', html, flags=re.S)
+    assert hero, "Missing Auberge hero"
+    clean_hero = hero[0].replace('class="hero"', 'class="hero gite-stay-hero"', 1)
+    clean_hero = re.sub(r'<div class="topline">.*?</div>', '<div class="topline">Tilouguite · Haut Atlas</div>', clean_hero, count=1, flags=re.S)
+    clean_hero = re.sub(
+        r'(<p class="hero-summary">).*?</p>.*?(?=</div><div class="hero-media">)',
+        r'\1Chambres et terrasse face à la Cathédrale d’Imsfrane.</p>',
+        clean_hero, count=1, flags=re.S,
+    )
+    html = html[:hero.start()] + clean_hero + embedded_finder + html[hero.end():]
+    frame.write_text(html.replace('</head>', finder_style + '</style>' + hero_style + '</head>', 1), encoding='utf-8')
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
         target=root / route / 'index.html'
         html=target.read_text(encoding='utf-8')
