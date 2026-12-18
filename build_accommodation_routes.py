@@ -403,6 +403,7 @@ if __name__ == "__main__":
 }
 #atlas-find.atlas-find-embedded .af-track:hover { background: #172d23; }
 .auberge-compact .gite-gallery {
+  padding-block-start: 22px !important;
   padding-block-end: 12px !important;
   background: var(--auberge-paper);
 }
@@ -436,6 +437,32 @@ if __name__ == "__main__":
   inset-block-start: 11px;
   inset-inline-end: 11px;
 }
+.auberge-overview {
+  max-width: 70ch;
+  margin-top: clamp(22px, 4vw, 36px);
+  color: var(--auberge-ink);
+}
+.auberge-overview h1 {
+  margin: 0 0 10px;
+  font: 600 clamp(32px, 5vw, 52px)/1.1 var(--serif, Georgia, serif);
+}
+.auberge-overview .hero-summary {
+  max-width: none;
+  margin: 0 0 14px;
+  color: var(--auberge-ink);
+  font: 400 15px/1.6 system-ui, sans-serif;
+}
+.auberge-overview .hero-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.auberge-overview .hero-acts .btn {
+  width: auto;
+  min-height: 44px;
+  border-color: var(--auberge-line);
+  background: transparent;
+  color: var(--auberge-forest);
+}
+.auberge-overview .hero-bottom { display: block; }
+.auberge-overview .hero-stat { color: var(--auberge-forest); border-color: var(--auberge-line); }
+.auberge-overview .hero-stat strong, .auberge-overview .hero-stat small { color: inherit; }
 .auberge-info {
   max-width: 70ch;
   margin-top: clamp(28px, 5vw, 48px);
@@ -465,10 +492,12 @@ if __name__ == "__main__":
   .auberge-compact .rental-stage .rental-track figure { aspect-ratio: 1; }
 }
 @media(max-width: 650px) {
+  .auberge-compact .hero-copy { padding-block-end: 0; }
   #atlas-find.atlas-find-embedded {
     align-self: center;
     width: 100vw;
     max-width: none;
+    margin-block-end: 0;
     padding: 18px clamp(16px, 5.6vw, 24px);
     border-inline: 0;
     border-radius: 0;
@@ -484,11 +513,13 @@ if __name__ == "__main__":
     html = frame.read_text(encoding='utf-8')
     tagline = re.search(r'<div class="hero-copy">\s*<div class="topline">[^<]+</div>', html)
     assert tagline, "Missing Auberge hero tagline"
-    html = html[:tagline.end()] + embedded_finder + html[tagline.end():]
-    html = re.sub(
+    hero_media = html.index('<div class="hero-media">', tagline.end())
+    hero_copy_end = html.rindex('</div>', tagline.end(), hero_media)
+    overview = re.sub(
         r'(<div class="hero-acts">\s*)<a\b[^>]*href="[^"]*\?stay=gite250"[^>]*>[^<]*</a>',
-        r'\1', html, count=1,
+        r'\1', html[tagline.end():hero_copy_end], count=1,
     )
+    html = html[:tagline.end()] + embedded_finder + html[hero_copy_end:]
     gallery = re.search(r'<section class="gite-gallery"[^>]*>.*?</section>', html, flags=re.S)
     assert gallery and gallery[0].endswith('</div></section>'), "Missing Auberge photo slider"
     main_end = html.index('</main>', gallery.end())
@@ -533,7 +564,11 @@ if __name__ == "__main__":
 <a href="/fr/guide/#transport" target="_parent">Itinéraire vers Tilouguite</a>
 </article>
 """
-    gallery_markup = gallery_markup.removesuffix('</div></section>') + info + '</div></section>\n'
+    gallery_markup = (
+        gallery_markup.removesuffix('</div></section>')
+        + f'<div class="auberge-overview">{overview}</div>'
+        + info + '</div></section>\n'
+    )
     html = html[:gallery.start()] + gallery_markup + html[main_end:]
     html = html.replace(", thumbs=[...gallery.querySelectorAll('.rental-thumbs button')]", "", 1)
     html = re.sub(
@@ -591,7 +626,7 @@ if __name__ == "__main__":
 </style>
 """
     html = html.replace('</head>', enquiry_style + '</head>', 1)
-    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-suivi13"', html, count=1)
+    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-photos14"', html, count=1)
     auberge.write_text(html, encoding='utf-8')
 
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
