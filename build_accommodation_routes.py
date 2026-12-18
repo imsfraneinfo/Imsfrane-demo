@@ -3,6 +3,7 @@
 import re
 import sys
 from pathlib import Path
+from shutil import copy2
 
 LOCALES = {
     "fr": "Notre gîte",
@@ -156,6 +157,70 @@ def update_site(root):
     ))
 
 
+def refresh_auberge_photos(root):
+    new_photos = (
+        "auberge-approach.webp",
+        "auberge-double-wood.webp",
+        "auberge-double-ensuite.webp",
+        "auberge-double-window.webp",
+        "auberge-double-detail.webp",
+    )
+    preserved_photos = (
+        "guest-room.webp", "beds.webp", "exterior.webp", "photo-1699.webp",
+        "photo-1697.webp", "balcony-view.webp", "photo-1710.webp", "photo-1696.webp",
+        "photo-1701.webp", "entrance.webp", "photo-1709.webp",
+    )
+    replacements = {
+        "double.webp": "auberge-double-wood.webp",
+        "bathroom.webp": "auberge-double-ensuite.webp",
+        "photo-1714.webp": "auberge-double-window.webp",
+        "photo-1715.webp": "auberge-double-detail.webp",
+    }
+    photo_root = root / "images/gite-atlas"
+    photo_root.mkdir(parents=True, exist_ok=True)
+    for filename in new_photos:
+        copy2(Path(__file__).with_name("auberge-room-photos") / filename, photo_root / filename)
+
+    for language, label in {"fr": "Photo", "en": "Photo", "es": "Foto", "ar": "الصورة"}.items():
+        frame = root / f"gite-content-{language}.html"
+        html = frame.read_text(encoding="utf-8")
+        track = re.search(r'<div class="rental-track"[^>]*>(.*?)</div>', html, flags=re.S)
+        assert track, f"Missing Auberge photo gallery ({language})"
+        sources = {
+            match["filename"]: match["source"]
+            for match in re.finditer(
+                r'<img (?P<source>src="/images/gite-atlas/(?P<filename>[^"]+)"(?: srcset="[^"]+")?)', track[1]
+            )
+        }
+        sources.update({filename: f'src="/images/gite-atlas/{filename}"' for filename in new_photos})
+        photos = [(sources[filename], f"{label} {index}")
+                  for index, filename in enumerate(new_photos + preserved_photos, 1)]
+        slides = "".join(f'<figure><img {source} alt="{description}" loading="lazy" decoding="async">'
+                         f'<figcaption>{description}</figcaption></figure>' for source, description in photos)
+        thumbs = "".join(f'<button type="button" aria-label="{description}">'
+                         f'<img {source} alt="" loading="lazy"></button>' for source, description in photos)
+        html = html[:track.start(1)] + slides + html[track.end(1):]
+        html = re.sub(r'(<div class="rental-thumbs">).*?(</div><dialog)', rf'\1{thumbs}\2', html, count=1, flags=re.S)
+        html = re.sub(r'(<b class="rental-count">)[^<]+', rf'\g<1>1 / {len(photos)}', html, count=1)
+
+        def replace_room_photo(match):
+            tag = match[0].replace(match["filename"], replacements[match["filename"]])
+            return re.sub(r'\s+srcset="[^"]*"', '', tag)
+
+        old_photos = "|".join(re.escape(filename) for filename in replacements)
+        html = re.sub(rf'<img\b[^>]*\bsrc="/images/gite-atlas/(?P<filename>{old_photos})"[^>]*>',
+                      replace_room_photo, html)
+        for previous, replacement in replacements.items():
+            html = html.replace(f'/images/gite-atlas/{previous}"', f'/images/gite-atlas/{replacement}"')
+        frame.write_text(html, encoding="utf-8")
+
+        if language != "fr":
+            page = path_at(root, offer_route(language, "auberge"))
+            html = page.read_text(encoding="utf-8")
+            html = re.sub(r'(src="/gite-content-[a-z]+\.html\?[^"]*)"', r'\1&amp;preview=auberge-wood12"', html, count=1)
+            page.write_text(html, encoding="utf-8")
+
+
 if __name__ == "__main__":
     from build_auberge_gallery import build as build_auberge_gallery
 
@@ -165,6 +230,7 @@ if __name__ == "__main__":
         update_site(root)
     if "data-rental-gallery" not in (root / "gite-content-fr.html").read_text():
         build_auberge_gallery(root)
+    refresh_auberge_photos(root)
 
     # Isolated stay requests and private approval page for the French preview.
     frame = root / 'gite-content-fr.html'
@@ -417,19 +483,20 @@ if __name__ == "__main__":
     assert gallery and gallery[0].endswith('</div></section>'), "Missing Auberge photo slider"
     main_end = html.index('</main>', gallery.end())
     photo_labels = {
+        "auberge-approach.webp": "L’arrivée au gîte face à la Cathédrale",
+        "auberge-double-wood.webp": "Chambre double avec habillage en bois",
+        "auberge-double-ensuite.webp": "Chambre double et salle d’eau privative",
+        "auberge-double-window.webp": "Chambre double avec vue par la fenêtre",
+        "auberge-double-detail.webp": "Lit double et lambris en bois",
         "exterior.webp": "Le gîte au pied de la Cathédrale",
         "photo-1699.webp": "Façade et jardin du gîte",
         "photo-1697.webp": "Le gîte vu du jardin",
         "balcony-view.webp": "Panorama depuis le balcon",
         "photo-1710.webp": "La Cathédrale depuis la terrasse",
         "photo-1696.webp": "Les paysages autour du gîte",
-        "photo-1715.webp": "Lit simple dans une chambre",
-        "double.webp": "Chambre avec lit double",
         "photo-1701.webp": "Allée du jardin",
         "entrance.webp": "Accès à la terrasse",
-        "bathroom.webp": "Douche et WC privatifs",
         "photo-1709.webp": "Terrasse avec tables et chaises",
-        "photo-1714.webp": "Lit simple près de la fenêtre",
         "guest-room.webp": "Entrée d’une chambre",
         "beds.webp": "Chambre avec plusieurs lits",
     }
@@ -514,7 +581,7 @@ if __name__ == "__main__":
 </style>
 """
     html = html.replace('</head>', enquiry_style + '</head>', 1)
-    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-imsfrane11"', html, count=1)
+    html = re.sub(r'(src="/gite-content-fr\.html\?[^"]*)"', r'\1&amp;preview=auberge-wood12"', html, count=1)
     auberge.write_text(html, encoding='utf-8')
 
     for route, anchor in [('fr/hebergements','<div class="stay-grid">')]:
