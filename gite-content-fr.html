@@ -297,7 +297,10 @@ html[lang="ar"] body .route-visual .num{font-family:"Montserrat",Arial,sans-seri
 #atlas-find.atlas-find-embedded button:hover { background: #6e3324; }
 .auberge-compact :focus-visible { outline: 2px solid var(--auberge-clay); outline-offset: 3px; }
 #atlas-find.atlas-find-embedded a { color: var(--auberge-forest); }
-.auberge-compact .gite-gallery { padding: clamp(28px, 5vw, 62px) 0; background: var(--auberge-paper); }
+.auberge-compact .gite-gallery {
+  padding-block-end: 12px !important;
+  background: var(--auberge-paper);
+}
 .auberge-compact .gite-gallery > .container {
   width: min(100% - 32px, 980px);
   max-width: none;
@@ -342,11 +345,8 @@ html[lang="ar"] body .route-visual .num{font-family:"Montserrat",Arial,sans-seri
   font: 400 15px/1.6 system-ui, sans-serif;
 }
 .auberge-info .arrival-policy {
-  margin: 16px 0 2px;
-  padding: 11px 14px;
-  background: #f4eee4;
-  border-inline-start: 3px solid var(--auberge-clay);
-  border-radius: 6px;
+  margin: 12px 0 2px;
+  color: #9b2525;
 }
 .auberge-info a {
   display: inline-flex;
