@@ -419,24 +419,78 @@ html[lang="ar"] body .route-visual .num{font-family:"Montserrat",Arial,sans-seri
   }
 }
 </style>
+<style>
+#atlas-find .af-result {
+  margin-block-start: 14px;
+  padding: 14px;
+  border: 1px solid #cad9ca;
+  border-inline-start: 3px solid #38634b;
+  background: #edf3e9;
+  border-radius: 10px;
+}
+#atlas-find .af-result p {
+  margin: 0;
+  color: #1b3a2a;
+  font: 650 15px/1.4 system-ui, sans-serif;
+}
+#atlas-find .af-result a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 7px 12px;
+  border: 1px solid var(--auberge-forest);
+  border-radius: 8px;
+  background: var(--auberge-forest);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+#atlas-find .af-result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#atlas-find .af-result-actions:has(a:not([hidden])) { margin-block-start: 12px; }
+#atlas-find .af-result-actions a { flex: 1 1 126px; }
+#atlas-find .af-result a[data-ask] { background: #f9fbf7; border-color: #a8bfa9; color: var(--auberge-forest); }
+#atlas-find .af-result a:focus-visible { outline: 2px solid #a47117; outline-offset: 2px; }
+#atlas-find .af-result [hidden] { display: none; }
+</style>
+<script defer src="/Imsfrane-demo/auberge-availability.js?v=5"></script>
 <meta name="robots" content="noindex,follow">
 </head><body><main class="auberge-compact">
 <section class="hero"><div class="hero-main"><div class="hero-copy"><div class="topline">UNE ESCALE FACE À IMSFRANE</div>
-<form id="atlas-find" method="get" target="_parent" class="atlas-find-embedded" action="/Imsfrane-demo/auberge/">
+<form id="atlas-find" method="get" target="_parent" class="atlas-find-embedded" action="/Imsfrane-demo/auberge/#contactForm">
 <h2>Trouver une chambre au gîte</h2>
-<input type="hidden" name="find" value="gite">
+<input type="hidden" name="stay" value="gite250">
 <div class="af-fields">
 <label>Adultes<select name="adults"></select></label>
 <label>Enfants (moins de 13 ans)<select name="kids"></select></label>
 <label>Arrivée<input required type="date" name="start"></label>
 <label>Départ<input required type="date" name="end"></label>
 <button type="submit">Voir les disponibilités</button>
-<a class="af-track" href="/Imsfrane-demo/auberge/?demo=250" target="_parent">Suivre ma demande</a>
+<a class="af-track" href="https://wa.me/212667772551?text=Bonjour%2C%20je%20souhaite%20suivre%20ma%20demande%20de%20r%C3%A9servation%20au%20g%C3%AEte." target="_blank" rel="noopener noreferrer">Suivre ma demande</a>
+</div>
+<div id="auberge-availability-result" class="af-result" hidden>
+  <p role="status"></p>
+  <div class="af-result-actions">
+    <a href="/Imsfrane-demo/auberge/#contactForm" data-reserve hidden target="_parent">Réserver</a>
+    <a href="/Imsfrane-demo/auberge/#contactForm" data-ask hidden target="_parent">Poser une question</a>
+  </div>
 </div>
 </form>
 <script>
 (()=>{
  const f=document.getElementById('atlas-find'),{start:a,end:d,adults:n,kids:k}=f.elements;
+ f.addEventListener('formdata',event=>{
+  const fields=event.formData;
+  fields.set('arrival',a.value);
+  fields.set('departure',d.value);
+  fields.set('guests',Number(n.value)+Number(k.value));
+  fields.set('children',k.value);
+  for(const name of ['start','end','adults','kids'])fields.delete(name);
+ });
+
  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca'}).format(new Date()),next=v=>new Date(Date.parse(v)+86400000).toISOString().slice(0,10);
  for(let i=0;i<=28;i++){if(i)n.add(new Option(i,i));if(i<28)k.add(new Option(i,i))}
  const params=new URLSearchParams((f.target==='_parent'?window.parent:window).location.search);
@@ -452,7 +506,7 @@ html[lang="ar"] body .route-visual .num{font-family:"Montserrat",Arial,sans-seri
 })();
 </script>
 </div><div class="hero-media"><div class="shot main"><img alt="Notre gîte" fetchpriority="high" height="1536" src="/Imsfrane-demo/images/gite-atlas/exterior.webp" srcset="/Imsfrane-demo/images/responsive/4d5cab8262a3.webp" width="1152"/></div><div class="shot"><img alt="La terrasse face à la Cathédrale" height="1536" src="/Imsfrane-demo/images/gite-atlas/photo-1709.webp" width="1152"/></div><div class="shot"><img alt="Une chambre pour les couples" height="1536" src="/Imsfrane-demo/images/gite-atlas/auberge-double-wood.webp" width="1152"/></div><div class="hero-badge"><span>IMSFRANE · ATLAS</span><b>Vue sur le mont Imsfrane</b></div></div></div></section>
-<section class="gite-gallery" aria-labelledby="auberge-photos"><div class="container"><div class="gite-gallery-top"><h2 id="auberge-photos">Le gîte en images</h2></div><div data-rental-gallery><div class="rental-stage"><div class="rental-track" role="region" tabindex="0" aria-labelledby="auberge-photos"><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-approach.webp" alt="L’arrivée au gîte face à la Cathédrale" loading="lazy" decoding="async"><figcaption>Photo 1</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-wood.webp" alt="Chambre double avec habillage en bois" loading="lazy" decoding="async"><figcaption>Photo 2</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-ensuite.webp" alt="Chambre double et salle d’eau privative" loading="lazy" decoding="async"><figcaption>Photo 3</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-window.webp" alt="Chambre double avec vue par la fenêtre" loading="lazy" decoding="async"><figcaption>Photo 4</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-detail.webp" alt="Lit double et lambris en bois" loading="lazy" decoding="async"><figcaption>Photo 5</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/guest-room.webp" alt="Entrée d’une chambre" loading="lazy" decoding="async"><figcaption>Photo 6</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/beds.webp" alt="Chambre avec plusieurs lits" loading="lazy" decoding="async"><figcaption>Photo 7</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/exterior.webp" srcset="/Imsfrane-demo/images/responsive/4d5cab8262a3.webp" alt="Le gîte au pied de la Cathédrale" loading="lazy" decoding="async"><figcaption>Photo 8</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1699.webp" srcset="/Imsfrane-demo/images/responsive/8758a7466eff.webp" alt="Façade et jardin du gîte" loading="lazy" decoding="async"><figcaption>Photo 9</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1697.webp" alt="Le gîte vu du jardin" loading="lazy" decoding="async"><figcaption>Photo 10</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/balcony-view.webp" alt="Panorama depuis le balcon" loading="lazy" decoding="async"><figcaption>Photo 11</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1710.webp" srcset="/Imsfrane-demo/images/responsive/616a1745fdea.webp" alt="La Cathédrale depuis la terrasse" loading="lazy" decoding="async"><figcaption>Photo 12</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1696.webp" srcset="/Imsfrane-demo/images/responsive/c838374001ad.webp" alt="Les paysages autour du gîte" loading="lazy" decoding="async"><figcaption>Photo 13</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1701.webp" srcset="/Imsfrane-demo/images/responsive/991a0779c63c.webp" alt="Allée du jardin" loading="lazy" decoding="async"><figcaption>Photo 14</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/entrance.webp" alt="Accès à la terrasse" loading="lazy" decoding="async"><figcaption>Photo 15</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1709.webp" alt="Terrasse avec tables et chaises" loading="lazy" decoding="async"><figcaption>Photo 16</figcaption></figure></div><b class="rental-count" role="status">1 / 16</b><button type="button" data-step="-1" aria-label="Photo précédente">‹</button><button type="button" data-step="1" aria-label="Photo suivante">›</button><button type="button" class="expand" aria-label="Voir la photo en grand">⛶</button></div><dialog class="rental-dialog" aria-label="Voir la photo en grand"><img alt=""><span></span><button type="button" data-step="-1" aria-label="Photo précédente">‹</button><button type="button" data-step="1" aria-label="Photo suivante">›</button><button type="button" class="close" aria-label="Fermer">×</button></dialog></div><div class="auberge-overview"><h1>Notre gîte</h1><p class="hero-summary">Prenez le temps de séjourner face à la Cathédrale d’Imsfrane. Chambres pour deux, en couple, à trois ou à quatre, terrasse ouverte sur la montagne et espaces extérieurs : choisissez votre séjour dans l’Atlas.</p><div class="hero-acts"><a class="btn btn-line-light" href="#programme">Nos formules ↓</a></div><div class="hero-bottom"><div class="hero-stat"><strong>250 DH</strong><small>par personne / nuit<br/>Nuitée + dîner + petit-déjeuner</small></div></div></div>
+<section class="gite-gallery" aria-labelledby="auberge-photos"><div class="container"><div class="gite-gallery-top"><h2 id="auberge-photos">Le gîte en images</h2></div><div data-rental-gallery><div class="rental-stage"><div class="rental-track" role="region" tabindex="0" aria-labelledby="auberge-photos"><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-approach.webp" alt="Photo 1" loading="lazy" decoding="async"><figcaption>Photo 1</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-wood.webp" alt="Photo 2" loading="lazy" decoding="async"><figcaption>Photo 2</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-ensuite.webp" alt="Photo 3" loading="lazy" decoding="async"><figcaption>Photo 3</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-window.webp" alt="Photo 4" loading="lazy" decoding="async"><figcaption>Photo 4</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-detail.webp" alt="Photo 5" loading="lazy" decoding="async"><figcaption>Photo 5</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/guest-room.webp" alt="Photo 6" loading="lazy" decoding="async"><figcaption>Photo 6</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/beds.webp" alt="Photo 7" loading="lazy" decoding="async"><figcaption>Photo 7</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/exterior.webp" srcset="/Imsfrane-demo/images/responsive/4d5cab8262a3.webp" alt="Photo 8" loading="lazy" decoding="async"><figcaption>Photo 8</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1699.webp" srcset="/Imsfrane-demo/images/responsive/8758a7466eff.webp" alt="Photo 9" loading="lazy" decoding="async"><figcaption>Photo 9</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1697.webp" alt="Photo 10" loading="lazy" decoding="async"><figcaption>Photo 10</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/balcony-view.webp" alt="Photo 11" loading="lazy" decoding="async"><figcaption>Photo 11</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1710.webp" srcset="/Imsfrane-demo/images/responsive/616a1745fdea.webp" alt="Photo 12" loading="lazy" decoding="async"><figcaption>Photo 12</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1696.webp" srcset="/Imsfrane-demo/images/responsive/c838374001ad.webp" alt="Photo 13" loading="lazy" decoding="async"><figcaption>Photo 13</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1701.webp" srcset="/Imsfrane-demo/images/responsive/991a0779c63c.webp" alt="Photo 14" loading="lazy" decoding="async"><figcaption>Photo 14</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/entrance.webp" alt="Photo 15" loading="lazy" decoding="async"><figcaption>Photo 15</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1709.webp" alt="Photo 16" loading="lazy" decoding="async"><figcaption>Photo 16</figcaption></figure></div><b class="rental-count" role="status">1 / 16</b><button type="button" data-step="-1" aria-label="Photo précédente">‹</button><button type="button" data-step="1" aria-label="Photo suivante">›</button><button type="button" class="expand" aria-label="Voir la photo en grand">⛶</button></div><dialog class="rental-dialog" aria-label="Voir la photo en grand"><img alt=""><span></span><button type="button" data-step="-1" aria-label="Photo précédente">‹</button><button type="button" data-step="1" aria-label="Photo suivante">›</button><button type="button" class="close" aria-label="Fermer">×</button></dialog></div><div class="auberge-overview"><h1>Notre gîte</h1><p class="hero-summary">Prenez le temps de séjourner face à la Cathédrale d’Imsfrane. Chambres pour deux, en couple, à trois ou à quatre, terrasse ouverte sur la montagne et espaces extérieurs : choisissez votre séjour dans l’Atlas.</p><div class="hero-acts"><a class="btn btn-line-light" href="#programme">Nos formules ↓</a></div><div class="hero-bottom"><div class="hero-stat"><strong>250 DH</strong><small>par personne / nuit<br/>Nuitée + dîner + petit-déjeuner</small></div></div></div>
 <article class="auberge-info" aria-labelledby="auberge-about">
 <h3 id="auberge-about">Séjourner à Imsfrane</h3>
 <p>Dans la commune de Tilouguite, province d’Azilal, le gîte fait face à la Cathédrale d’Imsfrane, au cœur du Haut Atlas. De la terrasse, on profite de la vue sur le massif après une randonnée ou une journée au bord de l’oued Ahansal.</p>

@@ -1,0 +1,132 @@
+.hp-home .hp-canyoning .hp-activity-image img {
+  object-position: center 68%;
+}
+
+.hp-home.canyoning-detail {
+  padding-block: clamp(24px, 5vw, 68px);
+}
+
+.canyoning-detail .canyoning-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: clamp(24px, 6vw, 76px);
+}
+
+.canyoning-detail h1 {
+  font-size: clamp(38px, 6vw, 78px);
+  line-height: 1.05;
+  margin-block: 10px 20px;
+}
+
+.canyoning-detail h2 {
+  font-size: clamp(30px, 4vw, 45px);
+  line-height: 1.15;
+  margin-block: 0 14px;
+}
+
+.canyoning-detail h3 {
+  font-size: clamp(22px, 2.6vw, 30px);
+  line-height: 1.18;
+  margin-block: 0 9px;
+}
+
+.canyoning-detail p,
+.canyoning-detail li {
+  line-height: 1.7;
+}
+
+.canyoning-detail .canyoning-price {
+  display: block;
+  margin-block: 18px;
+  font-size: 1.2rem;
+}
+
+.canyoning-detail .canyoning-photos {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 9px;
+}
+
+.canyoning-detail .canyoning-photos img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 69%;
+  border-radius: 10px;
+}
+
+.canyoning-detail .canyoning-photos img:first-child {
+  grid-row: span 2;
+}
+
+.canyoning-detail .canyoning-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-block: clamp(22px, 5vw, 56px);
+  border: 1px solid #dce4dd;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #dce4dd;
+}
+
+.canyoning-detail .canyoning-facts div {
+  background: #f6f8f5;
+  padding: clamp(12px, 2.2vw, 25px);
+}
+
+.canyoning-detail .canyoning-facts dt {
+  font-size: .85rem;
+  color: #475b50;
+}
+
+.canyoning-detail .canyoning-facts dd {
+  margin: 5px 0 0;
+  font-weight: 750;
+}
+
+.canyoning-detail .canyoning-programme {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: clamp(20px, 6vw, 76px);
+}
+
+.canyoning-detail ol {
+  padding-inline-start: 1.5em;
+}
+
+.canyoning-detail li {
+  margin-block: 12px;
+  padding-inline-start: 5px;
+}
+
+.canyoning-detail .canyoning-info {
+  border: 1px solid #dce4dd;
+  border-radius: 10px;
+  padding: clamp(16px, 3vw, 34px);
+}
+
+.canyoning-detail .canyoning-info p:last-child {
+  margin-block-end: 0;
+}
+
+.canyoning-detail .canyoning-alternative {
+  margin-block-start: clamp(26px, 5vw, 56px);
+  padding-block-start: 24px;
+  border-top: 1px solid #dce4dd;
+}
+
+@media (max-width: 720px) {
+  .canyoning-detail .canyoning-hero,
+  .canyoning-detail .canyoning-programme {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .canyoning-detail .canyoning-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

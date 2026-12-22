@@ -1,7 +1,7 @@
 {
-  "official_commit": "94fb487ebffd38d4e330bfd2ec999047faf8a5f4",
+  "official_commit": "b4a7017d7c501922ae59a7e4daf9c9a5558f6339",
   "changes": [
-    "official snapshot with demo hosting paths, noindex and accommodation routes"
+    "official snapshot with demo hosting paths, noindex, accommodation routes and canyoning"
   ],
   "locales": [
     "fr",

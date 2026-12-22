@@ -32,8 +32,38 @@ function ensureKayakLinks(){
  });
 }
 
+
+function ensureCanyoningLinks(){
+ var labels={fr:"Canyoning",en:"Canyoning",es:"Barranquismo",ar:"كانيونينغ"};
+ var lang=(document.documentElement.lang||"fr").slice(0,2);
+ var label=labels[lang];
+ if(!label)return;
+ document.querySelectorAll("#atnavActivityList ul, .main-navigation ul.dropdown-menu, .fp-experiences ul").forEach(function(menu){
+  var rafting=menu.querySelector('a[href="rafting.html"],a[href$="/rafting/"],a[href$="/rafting.html"]');
+  if(!rafting||menu.querySelector('a[href$="/canyoning/"]'))return;
+  var current=location.pathname.endsWith("/"+lang+"/canyoning/")||location.pathname.endsWith("/"+lang+"/canyoning/index.html");
+  var link=rafting.cloneNode(true);
+  var url=new URL(rafting.href);
+  link.href=url.pathname.replace(/rafting(?:\.html|\/)$/, "canyoning/");
+  link.removeAttribute("aria-current");
+  link.classList.toggle("active",current);
+  if(current)link.setAttribute("aria-current","page");
+  var caption=link.lastElementChild;
+  if(caption&&caption.matches("span")){
+   caption.removeAttribute("data-cms-text");
+   caption.classList.remove("editable");
+   caption.textContent=label;
+  }else{
+   link.textContent=label;
+  }
+  var item=document.createElement("li");
+  item.appendChild(link);
+  rafting.closest("li").after(item);
+ });
+}
 function init(){
 ensureKayakLinks();
+ensureCanyoningLinks();
 var body=document.body, drawer=document.getElementById("atnavDrawer"), backdrop=document.getElementById("atnavBackdrop"), opener=document.getElementById("atnavOpen"), closer=document.getElementById("atnavClose"), toggle=document.getElementById("atnavActivities"), list=document.getElementById("atnavActivityList");
 if(!drawer||!backdrop||!opener||!closer||!toggle||!list)return;
 var lastFocus=null, isOpen=false;
