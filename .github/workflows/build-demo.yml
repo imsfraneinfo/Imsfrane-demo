@@ -93,10 +93,13 @@ jobs:
               assert home.count(link) >= 2 and 'class="hp-activity-card hp-canyoning"' in home, lang
               assert f'src="{prefix}canyoning-assets/waterfall.webp"' in page, lang
               assert 'class="hp-home canyoning-detail"' in page, lang
+              assert 'class="canyoning-hero-inner"' in page and 'href="#canyoning-programme"' in page, lang
           assert "function ensureCanyoningLinks()" in navigation.read_text(encoding="utf-8")
 
           # The accommodation builder also copies the preview request page and gallery assets.
           preview_overlays = {"demandes/index.html", *(f"{lang}/index.html" for lang in locales)}
+          preview_overlays.add("canyoning-assets/canyoning.css")
+          preview_overlays.update(f"{lang}/canyoning/index.html" for lang in locales)
           preview_overlays.update(
               "images/gite-atlas/" + image.name for image in Path("auberge-room-photos").glob("*.webp")
           )
