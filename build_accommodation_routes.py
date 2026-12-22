@@ -511,93 +511,94 @@ if __name__ == "__main__":
     )
     finder_style, embedded_finder = embedded_finder.split('</style>', 1)
     html = frame.read_text(encoding='utf-8')
-    tagline = re.search(r'<div class="hero-copy">\s*<div class="topline">[^<]+</div>', html)
-    assert tagline, "Missing Auberge hero tagline"
-    hero_media = html.index('<div class="hero-media">', tagline.end())
-    hero_copy_end = html.rindex('</div>', tagline.end(), hero_media)
-    overview = re.sub(
-        r'(<div class="hero-acts">\s*)<a\b[^>]*href="[^"]*\?stay=gite250"[^>]*>[^<]*</a>',
-        r'\1', html[tagline.end():hero_copy_end], count=1,
-    )
-    html = html[:tagline.end()] + embedded_finder + html[hero_copy_end:]
-    gallery = re.search(r'<section class="gite-gallery"[^>]*>.*?</section>', html, flags=re.S)
-    assert gallery and gallery[0].endswith('</div></section>'), "Missing Auberge photo slider"
-    main_end = html.index('</main>', gallery.end())
-    photo_labels = {
-        "auberge-approach.webp": "L’arrivée au gîte face à la Cathédrale",
-        "auberge-double-wood.webp": "Chambre double avec habillage en bois",
-        "auberge-double-ensuite.webp": "Chambre double et salle d’eau privative",
-        "auberge-double-window.webp": "Chambre double avec vue par la fenêtre",
-        "auberge-double-detail.webp": "Lit double et lambris en bois",
-        "exterior.webp": "Le gîte au pied de la Cathédrale",
-        "photo-1699.webp": "Façade et jardin du gîte",
-        "photo-1697.webp": "Le gîte vu du jardin",
-        "balcony-view.webp": "Panorama depuis le balcon",
-        "photo-1710.webp": "La Cathédrale depuis la terrasse",
-        "photo-1696.webp": "Les paysages autour du gîte",
-        "photo-1701.webp": "Allée du jardin",
-        "entrance.webp": "Accès à la terrasse",
-        "photo-1709.webp": "Terrasse avec tables et chaises",
-        "guest-room.webp": "Entrée d’une chambre",
-        "beds.webp": "Chambre avec plusieurs lits",
-    }
+    # The official mirror may already contain the compact layout.
+    if '<main class="auberge-compact">' not in html:
+        tagline = re.search(r'<div class="hero-copy">\s*<div class="topline">[^<]+</div>', html)
+        assert tagline, "Missing Auberge hero tagline"
+        hero_media = html.index('<div class="hero-media">', tagline.end())
+        hero_copy_end = html.rindex('</div>', tagline.end(), hero_media)
+        overview = re.sub(
+            r'(<div class="hero-acts">\s*)<a\b[^>]*href="[^"]*\?stay=gite250"[^>]*>[^<]*</a>',
+            r'\1', html[tagline.end():hero_copy_end], count=1,
+        )
+        html = html[:tagline.end()] + embedded_finder + html[hero_copy_end:]
+        gallery = re.search(r'<section class="gite-gallery"[^>]*>.*?</section>', html, flags=re.S)
+        assert gallery and gallery[0].endswith('</div></section>'), "Missing Auberge photo slider"
+        main_end = html.index('</main>', gallery.end())
+        photo_labels = {
+            "auberge-approach.webp": "L’arrivée au gîte face à la Cathédrale",
+            "auberge-double-wood.webp": "Chambre double avec habillage en bois",
+            "auberge-double-ensuite.webp": "Chambre double et salle d’eau privative",
+            "auberge-double-window.webp": "Chambre double avec vue par la fenêtre",
+            "auberge-double-detail.webp": "Lit double et lambris en bois",
+            "exterior.webp": "Le gîte au pied de la Cathédrale",
+            "photo-1699.webp": "Façade et jardin du gîte",
+            "photo-1697.webp": "Le gîte vu du jardin",
+            "balcony-view.webp": "Panorama depuis le balcon",
+            "photo-1710.webp": "La Cathédrale depuis la terrasse",
+            "photo-1696.webp": "Les paysages autour du gîte",
+            "photo-1701.webp": "Allée du jardin",
+            "entrance.webp": "Accès à la terrasse",
+            "photo-1709.webp": "Terrasse avec tables et chaises",
+            "guest-room.webp": "Entrée d’une chambre",
+            "beds.webp": "Chambre avec plusieurs lits",
+        }
 
-    def label_photo(match):
-        description = photo_labels.get(match["filename"], match["alt"])
-        return f'{match["before"]}alt="{description}"{match["after"]}'
+        def label_photo(match):
+            description = photo_labels.get(match["filename"], match["alt"])
+            return f'{match["before"]}alt="{description}"{match["after"]}'
 
-    gallery_markup = re.sub(
-        r'(?P<before><figure><img src="/images/gite-atlas/(?P<filename>[^"]+)"[^>]*? )alt="(?P<alt>[^"]+)"(?P<after>[^>]*>)',
-        label_photo, gallery[0],
-    )
-    gallery_markup = re.sub(
-        r'<div class="rental-thumbs">.*?</div>(?=<dialog)', '', gallery_markup, count=1, flags=re.S,
-    )
-    assert 'class="rental-thumbs"' not in gallery_markup, "Could not remove Auberge gallery thumbnails"
-    gallery_markup = gallery_markup.replace('<b class="rental-count">', '<b class="rental-count" role="status">', 1)
-    info = """
-<article class="auberge-info" aria-labelledby="auberge-about">
-<h3 id="auberge-about">Séjourner à Imsfrane</h3>
-<p>Dans la commune de Tilouguite, province d’Azilal, le gîte fait face à la Cathédrale d’Imsfrane, au cœur du Haut Atlas. De la terrasse, on profite de la vue sur le massif après une randonnée ou une journée au bord de l’oued Ahansal.</p>
-<p id="programme">Le gîte propose des chambres privées pour 1 à 4 personnes, avec douche et WC. Le dîner et le petit-déjeuner sont inclus en demi-pension. La pension complète comprend aussi le déjeuner. Wi-Fi et parking gratuits.</p>
-<p class="arrival-policy"><strong>Pour les couples, un acte de mariage est obligatoire à l’arrivée.</strong></p>
-<a href="/fr/guide/#transport" target="_parent">Itinéraire vers Tilouguite</a>
-</article>
-"""
-    gallery_markup = (
-        gallery_markup.removesuffix('</div></section>')
-        + f'<div class="auberge-overview">{overview}</div>'
-        + info + '</div></section>\n'
-    )
-    html = html[:gallery.start()] + gallery_markup + html[main_end:]
-    html = html.replace(", thumbs=[...gallery.querySelectorAll('.rental-thumbs button')]", "", 1)
-    html = re.sub(
-        r"^  +(?:thumbs\.forEach|if\(move && !dialog\.open\) thumbs\[current\]).*?;\n",
-        "", html, flags=re.M,
-    )
-    html = html.replace(
-        "    const top=Math.max(0,-bounds.top);\n"
-        "    dialog.style.top=top+'px';\n"
-        "    dialog.style.height=Math.min(viewport.innerHeight,bounds.height-top)+'px';",
-        """    const headerEdge = Math.max(0, viewport.document.getElementById('siteHeader')?.getBoundingClientRect().bottom ?? 0);
-    const visibleTop = Math.max(headerEdge, bounds.top);
-    const top = visibleTop - bounds.top;
-    dialog.style.top = top + 'px';
-    dialog.style.height = Math.max(0, Math.min(viewport.innerHeight - visibleTop, bounds.height - top)) + 'px';""",
-        1,
-    )
-    html = html.replace('<main>', '<main class="auberge-compact">', 1)
-    frame.write_text(html.replace('</head>', finder_style + '</style>' + embedded_finder_style + '</head>', 1), encoding='utf-8')
+        gallery_markup = re.sub(
+            r'(?P<before><figure><img src="/images/gite-atlas/(?P<filename>[^"]+)"[^>]*? )alt="(?P<alt>[^"]+)"(?P<after>[^>]*>)',
+            label_photo, gallery[0],
+        )
+        gallery_markup = re.sub(
+            r'<div class="rental-thumbs">.*?</div>(?=<dialog)', '', gallery_markup, count=1, flags=re.S,
+        )
+        assert 'class="rental-thumbs"' not in gallery_markup, "Could not remove Auberge gallery thumbnails"
+        gallery_markup = gallery_markup.replace('<b class="rental-count">', '<b class="rental-count" role="status">', 1)
+        info = """
+    <article class="auberge-info" aria-labelledby="auberge-about">
+    <h3 id="auberge-about">Séjourner à Imsfrane</h3>
+    <p>Dans la commune de Tilouguite, province d’Azilal, le gîte fait face à la Cathédrale d’Imsfrane, au cœur du Haut Atlas. De la terrasse, on profite de la vue sur le massif après une randonnée ou une journée au bord de l’oued Ahansal.</p>
+    <p id="programme">Le gîte propose des chambres privées pour 1 à 4 personnes, avec douche et WC. Le dîner et le petit-déjeuner sont inclus en demi-pension. La pension complète comprend aussi le déjeuner. Wi-Fi et parking gratuits.</p>
+    <p class="arrival-policy"><strong>Pour les couples, un acte de mariage est obligatoire à l’arrivée.</strong></p>
+    <a href="/fr/guide/#transport" target="_parent">Itinéraire vers Tilouguite</a>
+    </article>
+    """
+        gallery_markup = (
+            gallery_markup.removesuffix('</div></section>')
+            + f'<div class="auberge-overview">{overview}</div>'
+            + info + '</div></section>\n'
+        )
+        html = html[:gallery.start()] + gallery_markup + html[main_end:]
+        html = html.replace(", thumbs=[...gallery.querySelectorAll('.rental-thumbs button')]", "", 1)
+        html = re.sub(
+            r"^  +(?:thumbs\.forEach|if\(move && !dialog\.open\) thumbs\[current\]).*?;\n",
+            "", html, flags=re.M,
+        )
+        html = html.replace(
+            "    const top=Math.max(0,-bounds.top);\n"
+            "    dialog.style.top=top+'px';\n"
+            "    dialog.style.height=Math.min(viewport.innerHeight,bounds.height-top)+'px';",
+            """    const headerEdge = Math.max(0, viewport.document.getElementById('siteHeader')?.getBoundingClientRect().bottom ?? 0);
+        const visibleTop = Math.max(headerEdge, bounds.top);
+        const top = visibleTop - bounds.top;
+        dialog.style.top = top + 'px';
+        dialog.style.height = Math.max(0, Math.min(viewport.innerHeight - visibleTop, bounds.height - top)) + 'px';""",
+            1,
+        )
+        html = html.replace('<main>', '<main class="auberge-compact">', 1)
+        frame.write_text(html.replace('</head>', finder_style + '</style>' + embedded_finder_style + '</head>', 1), encoding='utf-8')
 
     auberge = root / 'auberge/index.html'
     html = auberge.read_text(encoding='utf-8')
-    html, removed = re.subn(r'<section class="ims-booking-overview">.*?</section>', '', html, count=1, flags=re.S)
-    assert removed, "Missing Auberge booking overview"
+    html = re.sub(r'<section class="ims-booking-overview">.*?</section>', '', html, count=1, flags=re.S)
     html, exposed = re.subn(
         r'<details class="embedded-enquiry">\s*<summary>[^<]*</summary>(.*?)</details>',
         r'<div class="embedded-enquiry">\1</div>', html, count=1, flags=re.S,
     )
-    assert exposed, "Missing Auberge enquiry form"
+    assert exposed or '<div class="embedded-enquiry">' in html, "Missing Auberge enquiry form"
     enquiry_style = """
 <style>
 #mainContent { background: #fffdfa; }
