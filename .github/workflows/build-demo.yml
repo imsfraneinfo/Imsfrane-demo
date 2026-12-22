@@ -2,7 +2,7 @@ name: Publish Imsfrane demo
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/build-demo.yml", "build_accommodation_routes.py", "accommodation-menu.js", "auberge-room-photos/**"]
+    paths: [".github/workflows/build-demo.yml", "build_accommodation_routes.py", "accommodation-menu.js", "auberge-room-photos/**", "build_canyoning.py", "canyoning-assets/**"]
   workflow_dispatch:
 concurrency:
   group: imsfrane-demo-publish
@@ -23,6 +23,8 @@ jobs:
         run: |
           python3 build_accommodation_routes.py public
           cp accommodation-menu.js public/accommodation-menu.js
+      - name: Build canyoning pages
+        run: python3 build_canyoning.py public
       - name: Adapt demo hosting paths and verify the official mirror
         run: |
           python3 - <<'PY'
@@ -59,7 +61,7 @@ jobs:
                   return re.sub(r"(?<!\S)/(?!/|Imsfrane-demo/)", prefix, match[0])
               text = re.sub(r"""srcset=(["']).*?\1""", srcset, text, flags=re.S)
               # Bust the previous navigation script cached by browsers and the CDN.
-              text = re.sub(r"""(<script\b[^>]*\bsrc=["'][^"']*navigation-pro\.js)(\?[^"']*)?""", lambda m: m[1] + (m[2] + "&" if m[2] else "?") + "demo=mirror-paths-v3", text)
+              text = re.sub(r"""(<script\b[^>]*\bsrc=["'][^"']*navigation-pro\.js)(\?[^"']*)?""", lambda m: m[1] + (m[2] + "&" if m[2] else "?") + "demo=mirror-paths-v4", text)
               # Public preview pages must not compete with the official site.
               if re.match(r'\s*(?:<!doctype html|<html)', text, re.I):
                   text = re.sub(r'<meta\b(?=[^>]*name=["\'](?:robots|googlebot)["\'])[^>]*>', '', text, flags=re.I)
@@ -82,13 +84,26 @@ jobs:
               )
               navigation.write_text(text, encoding="utf-8")
           
-          # Check the unchanged copy. Accommodation pages are verified after their build.
+          # The accommodation and canyoning builders intentionally change these pages.
+          locales = ("fr", "en", "es", "ar")
+          for lang in locales:
+              link = f'href="{prefix}{lang}/canyoning/"'
+              home = (root / lang / "index.html").read_text(encoding="utf-8")
+              page = (root / lang / "canyoning" / "index.html").read_text(encoding="utf-8")
+              assert home.count(link) >= 2 and 'class="hp-activity-card hp-canyoning"' in home, lang
+              assert f'src="{prefix}canyoning-assets/waterfall.webp"' in page, lang
+              assert 'class="hp-home canyoning-detail"' in page, lang
+          assert "function ensureCanyoningLinks()" in navigation.read_text(encoding="utf-8")
+
+          # Check the unchanged copy.
           for original in Path("/tmp/official").rglob("*"):
               relative = original.relative_to("/tmp/official")
               if not original.is_file() or relative.parts[0] in (".git", ".github") or str(relative) == "CNAME":
                   continue
               target = root / relative
               assert target.is_file(), f"Missing official file: {relative}"
+              if relative.as_posix() in {f"{lang}/index.html" for lang in locales}:
+                  continue
               if target.read_bytes() != original.read_bytes() and (relative.as_posix() in ("auberge/index.html", "en/auberge/index.html", "es/auberge/index.html", "ar/auberge/index.html") or relative.name == "accommodation-menu.js" or relative.name.startswith(("gite-content-", "footer-pro-content-")) or relative.name in ("hebergement.html", "sitemap.xml", "dashboard-pro.js", "navigation-pro.js", "ims-favorites-demo.js") or any(part in ("hebergement", "hebergements", "hebergement-2", "gite-atlas", "hebergement-2.html", "gite-atlas.html") for part in relative.parts)):
                   continue
               if original.suffix.lower() in (".html", ".css", ".js", ".json", ".webmanifest", ".xml"):
@@ -104,7 +119,7 @@ jobs:
           
           (root / ".nojekyll").touch()
           (root / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
-          (root / "demo-source.json").write_text(json.dumps({"official_commit": source_sha, "changes": ["official snapshot with demo hosting paths, noindex and accommodation routes"], "locales": ["fr", "en", "ar", "es"]}, indent=2), encoding="utf-8")
+          (root / "demo-source.json").write_text(json.dumps({"official_commit": source_sha, "changes": ["official snapshot with demo hosting paths, noindex, accommodation routes and canyoning"], "locales": ["fr", "en", "ar", "es"]}, indent=2), encoding="utf-8")
           print("Verified all official pages and assets. Official source:", source_sha)
           
           PY
