@@ -3,20 +3,164 @@
 }
 
 .hp-home.canyoning-detail {
-  padding-block: clamp(24px, 5vw, 68px);
+  padding-block: 0 clamp(26px, 5vw, 68px);
 }
 
 .canyoning-detail .canyoning-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-  align-items: center;
-  gap: clamp(24px, 6vw, 76px);
+  background: #01180e;
+  color: #fff;
 }
 
-.canyoning-detail h1 {
-  font-size: clamp(38px, 6vw, 78px);
-  line-height: 1.05;
-  margin-block: 10px 20px;
+.canyoning-detail .canyoning-hero-inner {
+  max-width: 1600px;
+  min-height: clamp(480px, 47vw, 680px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+}
+
+.canyoning-detail .canyoning-hero-copy {
+  align-self: center;
+  padding: clamp(34px, 6vw, 80px) clamp(24px, 4vw, 54px);
+  padding-inline-start: max(28px, calc((min(100vw, 1600px) - 1190px) / 2));
+}
+
+.canyoning-detail .canyoning-topline {
+  color: #d4d4c3;
+  font-size: .75rem;
+  font-weight: 750;
+  letter-spacing: .14em;
+}
+
+.canyoning-detail .canyoning-hero h1 {
+  color: #fff;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(48px, 7.1vw, 105px);
+  line-height: .93;
+  font-weight: 550;
+  letter-spacing: -.035em;
+  margin-block: 18px 24px;
+}
+
+.canyoning-detail .canyoning-hero h1 em {
+  display: block;
+  color: #c4c1b6;
+}
+
+[dir="rtl"] .canyoning-detail .canyoning-hero h1 {
+  font-family: inherit;
+  font-size: clamp(35px, 5.7vw, 75px);
+  line-height: 1.18;
+  letter-spacing: normal;
+}
+
+[dir="rtl"] .canyoning-detail :is(.canyoning-topline, .canyoning-hero h1 em) {
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+.canyoning-detail .canyoning-hero-copy p {
+  max-width: 47ch;
+  color: #dedbd0;
+  margin: 0;
+}
+
+.canyoning-detail .canyoning-price {
+  display: block;
+  margin-block: 17px 22px;
+  font-size: 1rem;
+}
+
+.canyoning-detail .canyoning-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.canyoning-detail .canyoning-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 1px solid #e5e3d7;
+  border-radius: 5px;
+  background: #e5e3d7;
+  color: #01180e;
+  text-decoration: none;
+  text-align: center;
+  font-size: .82rem;
+  font-weight: 750;
+}
+
+.canyoning-detail .canyoning-actions a + a {
+  background: transparent;
+  color: #fff;
+}
+
+.canyoning-detail .canyoning-actions a:hover,
+.canyoning-detail .canyoning-actions a:focus-visible {
+  background: #fff;
+  color: #01180e;
+}
+
+.canyoning-detail .canyoning-photos {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .42fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  background: #0d2f20;
+}
+
+.canyoning-detail .canyoning-photos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  contain: size;
+  object-fit: cover;
+  object-position: center 66%;
+}
+
+.canyoning-detail .canyoning-photos img:first-child {
+  grid-row: span 2;
+  object-position: center 61%;
+}
+
+.canyoning-detail #canyoning-programme {
+  scroll-margin-top: 92px;
+}
+
+@media (max-width: 650px) {
+  .canyoning-detail .canyoning-hero-inner {
+    display: flex;
+    flex-direction: column-reverse;
+    min-height: 0;
+  }
+
+  .canyoning-detail .canyoning-hero-copy {
+    width: 100%;
+    max-width: 530px;
+    padding: 28px 22px 36px;
+  }
+
+  .canyoning-detail .canyoning-hero h1 {
+    font-size: clamp(43px, 11vw, 66px);
+  }
+
+  .canyoning-detail .canyoning-photos {
+    display: block;
+    height: clamp(255px, 78vw, 400px);
+  }
+
+  .canyoning-detail .canyoning-photos img:not(:first-child) {
+    display: none;
+  }
+
+  .canyoning-detail .canyoning-actions a {
+    flex: 1 1 150px;
+  }
 }
 
 .canyoning-detail h2 {
@@ -34,33 +178,6 @@
 .canyoning-detail p,
 .canyoning-detail li {
   line-height: 1.7;
-}
-
-.canyoning-detail .canyoning-price {
-  display: block;
-  margin-block: 18px;
-  font-size: 1.2rem;
-}
-
-.canyoning-detail .canyoning-photos {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 9px;
-}
-
-.canyoning-detail .canyoning-photos img {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: center 69%;
-  border-radius: 10px;
-}
-
-.canyoning-detail .canyoning-photos img:first-child {
-  grid-row: span 2;
 }
 
 .canyoning-detail .canyoning-facts {
@@ -121,7 +238,6 @@
 }
 
 @media (max-width: 720px) {
-  .canyoning-detail .canyoning-hero,
   .canyoning-detail .canyoning-programme {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -1308,4 +1308,40 @@
     <xhtml:link rel="alternate" hreflang="ar" href="https://imsfraneinfo.github.io/Imsfrane-demo/ar/jet-ski/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/jet-ski/" />
   </url>
+  <url>
+    <loc>https://imsfraneinfo.github.io/Imsfrane-demo/fr/canyoning/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://imsfraneinfo.github.io/Imsfrane-demo/fr/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://imsfraneinfo.github.io/Imsfrane-demo/es/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://imsfraneinfo.github.io/Imsfrane-demo/ar/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/fr/canyoning/" />
+  </url>
+  <url>
+    <loc>https://imsfraneinfo.github.io/Imsfrane-demo/en/canyoning/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://imsfraneinfo.github.io/Imsfrane-demo/fr/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://imsfraneinfo.github.io/Imsfrane-demo/es/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://imsfraneinfo.github.io/Imsfrane-demo/ar/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/fr/canyoning/" />
+  </url>
+  <url>
+    <loc>https://imsfraneinfo.github.io/Imsfrane-demo/es/canyoning/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://imsfraneinfo.github.io/Imsfrane-demo/fr/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://imsfraneinfo.github.io/Imsfrane-demo/es/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://imsfraneinfo.github.io/Imsfrane-demo/ar/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/fr/canyoning/" />
+  </url>
+  <url>
+    <loc>https://imsfraneinfo.github.io/Imsfrane-demo/ar/canyoning/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://imsfraneinfo.github.io/Imsfrane-demo/fr/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://imsfraneinfo.github.io/Imsfrane-demo/es/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://imsfraneinfo.github.io/Imsfrane-demo/ar/canyoning/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/fr/canyoning/" />
+  </url>
 </urlset>
