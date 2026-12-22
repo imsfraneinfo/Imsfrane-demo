@@ -246,3 +246,71 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.canyoning-detail .canyoning-slider {
+  max-width: 880px;
+  margin: 0 auto clamp(26px, 5vw, 52px);
+}
+
+.canyoning-detail .canyoning-slider-track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  padding: 0;
+  margin: 0;
+  border-radius: 10px;
+  background: #0d2519;
+  list-style: none;
+}
+
+.canyoning-detail .canyoning-slider-track > li {
+  flex: 0 0 100%;
+  margin: 0;
+  padding: 0;
+  scroll-snap-align: start;
+}
+
+.canyoning-detail .canyoning-slider-track img {
+  display: block;
+  width: 100%;
+  height: clamp(215px, 53vw, 420px);
+  object-fit: contain;
+}
+
+.canyoning-detail .canyoning-slider-controls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-block-start: 11px;
+  color: #173525;
+  font-size: .9rem;
+}
+
+.canyoning-detail .canyoning-slider-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #cedad1;
+  border-radius: 50%;
+  background: #f6f8f5;
+  color: #173525;
+  font: 400 1.65rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.canyoning-detail .canyoning-slider-controls button:hover:not(:disabled) {
+  background: #e3ede6;
+}
+
+.canyoning-detail .canyoning-slider-controls button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+[dir="rtl"] .canyoning-detail .canyoning-slider-controls button {
+  transform: scaleX(-1);
+}

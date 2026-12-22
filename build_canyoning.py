@@ -16,6 +16,13 @@ HERO_COPY = {
     "es": ("IMSFRANE · ALTO ATLAS", "Barranquismo", "en Aït Tamjout", "Ver el programa"),
     "ar": ("مسفران · الأطلس الكبير", "كانيونينغ", "في آيت تامجوت", "شاهد البرنامج"),
 }
+SLIDER_COPY = {
+    "fr": ("Photos de la sortie", "Photo précédente", "Photo suivante", "Préparation avec le guide avant la descente", "Le 4×4 utilisé pour le transfert"),
+    "en": ("Trip photos", "Previous photo", "Next photo", "Getting ready with the guide before the descent", "The 4×4 used for the transfer"),
+    "es": ("Fotos de la salida", "Foto anterior", "Foto siguiente", "Preparación con el guía antes del descenso", "El vehículo 4×4 del traslado"),
+    "ar": ("صور الجولة", "الصورة السابقة", "الصورة التالية", "الاستعداد مع المرشد قبل النزول", "سيارة الدفع الرباعي المستخدمة للتنقل"),
+}
+SLIDER_PHOTOS = (("preparation.webp", 1152, 1536), ("transfer-4x4.webp", 1536, 1152))
 PHOTOS = (("waterfall", 864), ("gorge", 864), ("pool", 864))
 
 MENU = """
@@ -77,6 +84,25 @@ def home_card(lang, copy):
 """
 
 
+def photo_slider(lang):
+    label, previous, following, *descriptions = map(escape, SLIDER_COPY[lang])
+    photos = "\n".join(
+        f'      <li><img src="/canyoning-assets/{name}" alt="{description}" width="{width}" height="{height}" loading="lazy" decoding="async"></li>'
+        for (name, width, height), description in zip(SLIDER_PHOTOS, descriptions)
+    )
+    return f"""
+    <section class="canyoning-slider" aria-label="{label}">
+      <ul class="canyoning-slider-track" tabindex="0" aria-label="{label}">
+{photos}
+      </ul>
+      <div class="canyoning-slider-controls" hidden>
+        <button type="button" data-step="-1" aria-label="{previous}">‹</button>
+        <span aria-live="polite" dir="ltr">1 / {len(SLIDER_PHOTOS)}</span>
+        <button type="button" data-step="1" aria-label="{following}">›</button>
+      </div>
+    </section>"""
+
+
 def detail_content(lang, copy):
     region, activity, location, view_programme = map(escape, HERO_COPY[lang])
     booking = "https://wa.me/212667772551?text=" + quote(copy["message"])
@@ -108,6 +134,7 @@ def detail_content(lang, copy):
   </section>
   <div class="hp-container">
     <dl class="canyoning-facts">{facts}</dl>
+{photo_slider(lang)}
     <div class="canyoning-programme" id="canyoning-programme">
       <section>
         <h2>{escape(copy['programme'])}</h2>
@@ -169,11 +196,13 @@ def detail_page(home, lang, copy):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{base}/canyoning-assets/waterfall.webp">
 """
-    return page.replace(CSS, CSS.replace('canyoning.css', 'canyoning.css?v=hero2')).replace("</head>", seo + "</head>", 1)
+    slider_script = '<script src="/canyoning-assets/slider.js" defer></script>\n'
+    return page.replace(CSS, CSS.replace('canyoning.css', 'canyoning.css?v=slider1')).replace("</head>", seo + slider_script + "</head>", 1)
 
 
 def build(root):
-    for filename in ("canyoning.css", *(name + ".webp" for name, _ in PHOTOS)):
+    for filename in ("canyoning.css", "slider.js", *(name + ".webp" for name, _ in PHOTOS),
+                     *(name for name, _, _ in SLIDER_PHOTOS)):
         destination = root / ASSETS.name / filename
         destination.parent.mkdir(parents=True, exist_ok=True)
         source = ASSETS / filename
