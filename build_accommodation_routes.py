@@ -550,10 +550,10 @@ if __name__ == "__main__":
         r'(?P<before><figure><img src="/images/gite-atlas/(?P<filename>[^"]+)"[^>]*? )alt="(?P<alt>[^"]+)"(?P<after>[^>]*>)',
         label_photo, gallery[0],
     )
-    gallery_markup, removed_thumbnails = re.subn(
+    gallery_markup = re.sub(
         r'<div class="rental-thumbs">.*?</div>(?=<dialog)', '', gallery_markup, count=1, flags=re.S,
     )
-    assert removed_thumbnails, "Missing Auberge gallery thumbnails"
+    assert 'class="rental-thumbs"' not in gallery_markup, "Could not remove Auberge gallery thumbnails"
     gallery_markup = gallery_markup.replace('<b class="rental-count">', '<b class="rental-count" role="status">', 1)
     info = """
 <article class="auberge-info" aria-labelledby="auberge-about">
