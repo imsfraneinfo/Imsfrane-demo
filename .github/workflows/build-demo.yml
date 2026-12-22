@@ -95,6 +95,12 @@ jobs:
               assert 'class="hp-home canyoning-detail"' in page, lang
           assert "function ensureCanyoningLinks()" in navigation.read_text(encoding="utf-8")
 
+          # The accommodation builder also copies the preview request page and gallery assets.
+          preview_overlays = {"demandes/index.html", *(f"{lang}/index.html" for lang in locales)}
+          preview_overlays.update(
+              "images/gite-atlas/" + image.name for image in Path("auberge-room-photos").glob("*.webp")
+          )
+
           # Check the unchanged copy.
           for original in Path("/tmp/official").rglob("*"):
               relative = original.relative_to("/tmp/official")
@@ -102,7 +108,7 @@ jobs:
                   continue
               target = root / relative
               assert target.is_file(), f"Missing official file: {relative}"
-              if relative.as_posix() in {f"{lang}/index.html" for lang in locales}:
+              if relative.as_posix() in preview_overlays:
                   continue
               if target.read_bytes() != original.read_bytes() and (relative.as_posix() in ("auberge/index.html", "en/auberge/index.html", "es/auberge/index.html", "ar/auberge/index.html") or relative.name == "accommodation-menu.js" or relative.name.startswith(("gite-content-", "footer-pro-content-")) or relative.name in ("hebergement.html", "sitemap.xml", "dashboard-pro.js", "navigation-pro.js", "ims-favorites-demo.js") or any(part in ("hebergement", "hebergements", "hebergement-2", "gite-atlas", "hebergement-2.html", "gite-atlas.html") for part in relative.parts)):
                   continue
