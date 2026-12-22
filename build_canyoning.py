@@ -10,6 +10,12 @@ from urllib.parse import quote
 ASSETS = Path(__file__).with_name("canyoning-assets")
 COPY = json.loads((ASSETS / "content.json").read_text(encoding="utf-8"))
 CSS = '<link rel="stylesheet" href="/canyoning-assets/canyoning.css">'
+HERO_COPY = {
+    "fr": ("IMSFRANE · HAUT ATLAS", "Canyoning", "à Aït Tamjout", "Voir le programme"),
+    "en": ("IMSFRANE · HIGH ATLAS", "Canyoning", "in Aït Tamjout", "View itinerary"),
+    "es": ("IMSFRANE · ALTO ATLAS", "Barranquismo", "en Aït Tamjout", "Ver el programa"),
+    "ar": ("مسفران · الأطلس الكبير", "كانيونينغ", "في آيت تامجوت", "شاهد البرنامج"),
+}
 PHOTOS = (("waterfall", 864), ("gorge", 864), ("pool", 864))
 
 MENU = """
@@ -71,7 +77,8 @@ def home_card(lang, copy):
 """
 
 
-def detail_content(copy):
+def detail_content(lang, copy):
+    region, activity, location, view_programme = map(escape, HERO_COPY[lang])
     booking = "https://wa.me/212667772551?text=" + quote(copy["message"])
     facts = "".join(f"<div><dt>{escape(label)}</dt><dd>{escape(value)}</dd></div>" for label, value in copy["facts"])
     steps = "\n".join(f"        <li>{escape(step)}</li>" for step in copy["steps"])
@@ -82,20 +89,26 @@ def detail_content(copy):
     )
     return f"""
 <main class="hp-home canyoning-detail" id="mainContent" tabindex="-1">
-  <div class="hp-container">
-    <section class="canyoning-hero" aria-labelledby="canyoning-title">
-      <div>
-        <h1 id="canyoning-title">{escape(copy['title'])}</h1>
+  <section class="canyoning-hero" aria-labelledby="canyoning-title">
+    <div class="canyoning-hero-inner">
+      <div class="canyoning-hero-copy">
+        <div class="canyoning-topline">{region}</div>
+        <h1 id="canyoning-title">{activity} <em>{location}</em></h1>
         <p>{escape(copy['intro'])}</p>
         <strong class="canyoning-price">{escape(copy['price'])}</strong>
-        <a class="hp-button hp-button-dark" href="{booking}">{escape(copy['reserve'])}</a>
+        <div class="canyoning-actions">
+          <a href="{booking}">{escape(copy['reserve'])}</a>
+          <a href="#canyoning-programme">{view_programme}</a>
+        </div>
       </div>
       <div class="canyoning-photos">
 {photos}
       </div>
-    </section>
+    </div>
+  </section>
+  <div class="hp-container">
     <dl class="canyoning-facts">{facts}</dl>
-    <div class="canyoning-programme">
+    <div class="canyoning-programme" id="canyoning-programme">
       <section>
         <h2>{escape(copy['programme'])}</h2>
         <ol>
@@ -120,7 +133,7 @@ def detail_content(copy):
 
 
 def detail_page(home, lang, copy):
-    page = replace_once(home, r'<main\b[^>]*\bid="mainContent"[^>]*>.*?</main>', lambda _: detail_content(copy))
+    page = replace_once(home, r'<main\b[^>]*\bid="mainContent"[^>]*>.*?</main>', lambda _: detail_content(lang, copy))
     page = replace_once(page, r"<title\b[^>]*>.*?</title>", f"<title>{escape(copy['title'])} | Imsfrane Cathédrale</title>")
     page = re.sub(r'<meta\b(?=[^>]*(?:name="(?:description|twitter:[^"]*)"|property="og:[^"]*"))[^>]*>', "", page)
     page = re.sub(r'<link\b(?=[^>]*(?:\bas="image"|rel="(?:canonical|alternate)"))[^>]*>', "", page)
@@ -156,7 +169,7 @@ def detail_page(home, lang, copy):
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{base}/canyoning-assets/waterfall.webp">
 """
-    return page.replace("</head>", seo + "</head>", 1)
+    return page.replace(CSS, CSS.replace('canyoning.css', 'canyoning.css?v=hero2')).replace("</head>", seo + "</head>", 1)
 
 
 def build(root):
