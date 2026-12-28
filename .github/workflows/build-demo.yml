@@ -21,10 +21,15 @@ jobs:
           rsync -a --exclude=.git --exclude=.github --exclude=CNAME /tmp/official/ public/
       - name: Build accommodation pages and navigation
         run: |
-          python3 build_accommodation_routes.py public
-          cp accommodation-menu.js public/accommodation-menu.js
+          if ! grep -q '/auberge-l10n.js' public/gite-content-fr.html; then
+            python3 build_accommodation_routes.py public
+            cp accommodation-menu.js public/accommodation-menu.js
+          fi
       - name: Build canyoning pages
-        run: python3 build_canyoning.py public
+        run: |
+          if ! grep -q 'activity=canyoning' public/fr/canyoning/index.html; then
+            python3 build_canyoning.py public
+          fi
       - name: Adapt demo hosting paths and verify the official mirror
         run: |
           python3 - <<'PY'
