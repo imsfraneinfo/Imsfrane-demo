@@ -1,1 +1,4 @@
 *.bak
+
+site-audit-report.json
+supabase/.temp/
