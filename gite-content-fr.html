@@ -236,32 +236,7 @@ html[lang="ar"] body .route-visual .num{font-family:"Montserrat",Arial,sans-seri
 .rental-stage .rental-track img{width:100%;height:100%;object-fit:cover}
 </style><style>.room-row:not(:has(.room-visual)){grid-template-columns:minmax(0,1fr)}.room-row:not(:has(.room-visual)) .room-copy{max-inline-size:65ch}</style><link rel="stylesheet" href="/Imsfrane-demo/ims-alignment.css?v=5">
 
-<style>
-#atlas-find{box-sizing:border-box;max-width:1080px;margin:20px auto 26px;padding:22px 24px;background:#103c33;color:#fff;border-radius:20px;box-shadow:0 8px 24px #103c331c;text-align:left;font:500 15px/1.45 system-ui,sans-serif}
-#atlas-find *{box-sizing:border-box}
-#atlas-find h2{font:600 clamp(22px,3vw,30px)/1.2 Georgia,serif;color:#fff;margin:0 0 14px;text-align:left}
-#atlas-find .af-fields{display:grid;grid-template-columns:1.35fr 1.35fr .8fr .8fr 1.3fr;gap:10px;align-items:end}
-#atlas-find label{display:block;font:600 13px/1.4 system-ui;color:white;min-width:0}
-#atlas-find input,#atlas-find select,#atlas-find button{display:block;background:white;border:0;color:#163f35;border-radius:10px;font:500 16px system-ui;width:100%;min-width:0;height:48px;padding:0 10px;margin:6px 0 0}
-#atlas-find input{appearance:none}
-#atlas-find button{background:#f6cf81;font-weight:750;cursor:pointer}
-#atlas-find .af-track {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  grid-column: -2 / -1;
-  min-height: 48px;
-  padding: 0 8px;
-  border-radius: 10px;
-  background: #eaf1e9;
-  color: #17392c;
-  font: 750 16px system-ui,sans-serif;
-  text-align: center;
-  text-decoration: none;
-}
-#atlas-find .af-track:hover { background: #dbe8dc; }
-@media(max-width:840px){#atlas-find{padding:17px 14px;margin:16px auto;width:96%}#atlas-find .af-fields{grid-template-columns:1fr 1fr}#atlas-find button,#atlas-find .af-track{grid-column:1/-1}#atlas-find input{font-size:14px;padding:0 6px}}
-</style>
+
 <style>
 .auberge-compact {
   --auberge-forest: #233c30;
@@ -456,57 +431,40 @@ html[lang="ar"] body .route-visual .num{font-family:"Montserrat",Arial,sans-seri
 #atlas-find .af-result a:focus-visible { outline: 2px solid #a47117; outline-offset: 2px; }
 #atlas-find .af-result [hidden] { display: none; }
 </style>
-<script defer src="/Imsfrane-demo/auberge-availability.js?v=5"></script>
+
+
+<link rel="stylesheet" href="/Imsfrane-demo/auberge-search.css?v=20261228">
+<script defer src="/Imsfrane-demo/stay-pricing.js?v=20261228"></script>
+<script defer src="/Imsfrane-demo/auberge-l10n.js?v=20261228"></script>
+<script defer src="/Imsfrane-demo/auberge-availability.js?v=20261228"></script>
 <meta name="robots" content="noindex,follow">
 </head><body><main class="auberge-compact">
 <section class="hero"><div class="hero-main"><div class="hero-copy"><div class="topline">UNE ESCALE FACE À IMSFRANE</div>
-<form id="atlas-find" method="get" target="_parent" class="atlas-find-embedded" action="/Imsfrane-demo/auberge/#contactForm">
-<h2>Trouver une chambre au gîte</h2>
-<input type="hidden" name="stay" value="gite250">
-<div class="af-fields">
-<label>Adultes<select name="adults"></select></label>
-<label>Enfants (moins de 13 ans)<select name="kids"></select></label>
-<label>Arrivée<input required type="date" name="start"></label>
-<label>Départ<input required type="date" name="end"></label>
-<button type="submit">Voir les disponibilités</button>
-<a class="af-track" href="https://wa.me/212667772551?text=Bonjour%2C%20je%20souhaite%20suivre%20ma%20demande%20de%20r%C3%A9servation%20au%20g%C3%AEte." target="_blank" rel="noopener noreferrer">Suivre ma demande</a>
-</div>
-<div id="auberge-availability-result" class="af-result" hidden>
-  <p role="status"></p>
-  <div class="af-result-actions">
-    <a href="/Imsfrane-demo/auberge/#contactForm" data-reserve hidden target="_parent">Réserver</a>
-    <a href="/Imsfrane-demo/auberge/#contactForm" data-ask hidden target="_parent">Poser une question</a>
-  </div>
-</div>
-</form>
-<script>
-(()=>{
- const f=document.getElementById('atlas-find'),{start:a,end:d,adults:n,kids:k}=f.elements;
- f.addEventListener('formdata',event=>{
-  const fields=event.formData;
-  fields.set('arrival',a.value);
-  fields.set('departure',d.value);
-  fields.set('guests',Number(n.value)+Number(k.value));
-  fields.set('children',k.value);
-  for(const name of ['start','end','adults','kids'])fields.delete(name);
- });
 
- const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca'}).format(new Date()),next=v=>new Date(Date.parse(v)+86400000).toISOString().slice(0,10);
- for(let i=0;i<=28;i++){if(i)n.add(new Option(i,i));if(i<28)k.add(new Option(i,i))}
- const params=new URLSearchParams((f.target==='_parent'?window.parent:window).location.search);
- a.min=day;a.value=params.get('start')||day;
- if(!a.value||a.value<a.min)a.value=day;
- d.min=next(a.value);d.value=params.get('end')||d.min;
- if(!d.value||d.value<d.min)d.value=d.min;
- n.value=params.get('adults')||'2';if(!n.value)n.value='2';
- k.value=params.get('kids')||'0';if(!k.value)k.value='0';
- a.onchange=()=>{if(a.value){d.min=next(a.value);if(d.value<=a.value)d.value=d.min}};
- n.onchange=()=>{if(+k.value+ +n.value>28)k.value=28-n.value;for(const o of k.options)o.disabled=+o.value+ +n.value>28};
- n.onchange();
-})();
-</script>
+<form id="atlas-find" class="atlas-find-embedded" method="get" action="/Imsfrane-demo/auberge/#contactForm" target="_parent">
+  <h2>Vérifier les disponibilités</h2>
+  <div class="af-fields">
+    <label>Arrivée<input required type="date" name="arrival"></label>
+    <label>Départ<input required type="date" name="departure"></label>
+    <label>Adultes<input required type="number" name="adults" inputmode="numeric" min="1" max="28" value="2"></label>
+    <label>Enfants de 7 à 12 ans<input required type="number" name="school_children" inputmode="numeric" min="0" max="27" value="0"></label>
+    <label>Enfants de moins de 7 ans<input required type="number" name="young_children" inputmode="numeric" min="0" max="27" value="0"></label>
+    <label>Formule<select name="board"><option value="half">Demi-pension · 250 DH</option><option value="full">Pension complète · 350 DH</option></select></label>
+  </div>
+  <div class="af-actions">
+    <button type="submit" data-search="Voir les disponibilités">Voir les disponibilités</button>
+    <a class="af-track" href="https://wa.me/212667772551" target="_blank" rel="noopener noreferrer">Suivre ma demande</a>
+  </div>
+  <div id="auberge-availability-result" class="af-result" hidden>
+    <p role="status"></p>
+    <div class="af-result-actions">
+      <button type="button" data-reserve hidden>Réserver</button>
+      <a href="/Imsfrane-demo/auberge/#contactForm" data-ask hidden target="_parent">Poser une question</a>
+    </div>
+  </div>
+</form>
 </div><div class="hero-media"><div class="shot main"><img alt="Notre gîte" fetchpriority="high" height="1536" src="/Imsfrane-demo/images/gite-atlas/exterior.webp" srcset="/Imsfrane-demo/images/responsive/4d5cab8262a3.webp" width="1152"/></div><div class="shot"><img alt="La terrasse face à la Cathédrale" height="1536" src="/Imsfrane-demo/images/gite-atlas/photo-1709.webp" width="1152"/></div><div class="shot"><img alt="Une chambre pour les couples" height="1536" src="/Imsfrane-demo/images/gite-atlas/auberge-double-wood.webp" width="1152"/></div><div class="hero-badge"><span>IMSFRANE · ATLAS</span><b>Vue sur le mont Imsfrane</b></div></div></div></section>
-<section class="gite-gallery" aria-labelledby="auberge-photos"><div class="container"><div class="gite-gallery-top"><h2 id="auberge-photos">Le gîte en images</h2></div><div data-rental-gallery><div class="rental-stage"><div class="rental-track" role="region" tabindex="0" aria-labelledby="auberge-photos"><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-approach.webp" alt="Photo 1" loading="lazy" decoding="async"><figcaption>Photo 1</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-wood.webp" alt="Photo 2" loading="lazy" decoding="async"><figcaption>Photo 2</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-ensuite.webp" alt="Photo 3" loading="lazy" decoding="async"><figcaption>Photo 3</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-window.webp" alt="Photo 4" loading="lazy" decoding="async"><figcaption>Photo 4</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-detail.webp" alt="Photo 5" loading="lazy" decoding="async"><figcaption>Photo 5</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/guest-room.webp" alt="Photo 6" loading="lazy" decoding="async"><figcaption>Photo 6</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/beds.webp" alt="Photo 7" loading="lazy" decoding="async"><figcaption>Photo 7</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/exterior.webp" srcset="/Imsfrane-demo/images/responsive/4d5cab8262a3.webp" alt="Photo 8" loading="lazy" decoding="async"><figcaption>Photo 8</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1699.webp" srcset="/Imsfrane-demo/images/responsive/8758a7466eff.webp" alt="Photo 9" loading="lazy" decoding="async"><figcaption>Photo 9</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1697.webp" alt="Photo 10" loading="lazy" decoding="async"><figcaption>Photo 10</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/balcony-view.webp" alt="Photo 11" loading="lazy" decoding="async"><figcaption>Photo 11</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1710.webp" srcset="/Imsfrane-demo/images/responsive/616a1745fdea.webp" alt="Photo 12" loading="lazy" decoding="async"><figcaption>Photo 12</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1696.webp" srcset="/Imsfrane-demo/images/responsive/c838374001ad.webp" alt="Photo 13" loading="lazy" decoding="async"><figcaption>Photo 13</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1701.webp" srcset="/Imsfrane-demo/images/responsive/991a0779c63c.webp" alt="Photo 14" loading="lazy" decoding="async"><figcaption>Photo 14</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/entrance.webp" alt="Photo 15" loading="lazy" decoding="async"><figcaption>Photo 15</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1709.webp" alt="Photo 16" loading="lazy" decoding="async"><figcaption>Photo 16</figcaption></figure></div><b class="rental-count" role="status">1 / 16</b><button type="button" data-step="-1" aria-label="Photo précédente">‹</button><button type="button" data-step="1" aria-label="Photo suivante">›</button><button type="button" class="expand" aria-label="Voir la photo en grand">⛶</button></div><dialog class="rental-dialog" aria-label="Voir la photo en grand"><img alt=""><span></span><button type="button" data-step="-1" aria-label="Photo précédente">‹</button><button type="button" data-step="1" aria-label="Photo suivante">›</button><button type="button" class="close" aria-label="Fermer">×</button></dialog></div><div class="auberge-overview"><h1>Notre gîte</h1><p class="hero-summary">Prenez le temps de séjourner face à la Cathédrale d’Imsfrane. Chambres pour deux, en couple, à trois ou à quatre, terrasse ouverte sur la montagne et espaces extérieurs : choisissez votre séjour dans l’Atlas.</p><div class="hero-acts"><a class="btn btn-line-light" href="#programme">Nos formules ↓</a></div><div class="hero-bottom"><div class="hero-stat"><strong>250 DH</strong><small>par personne / nuit<br/>Nuitée + dîner + petit-déjeuner</small></div></div></div>
+<section class="gite-gallery" aria-labelledby="auberge-photos"><div class="container"><div class="gite-gallery-top"><h2 id="auberge-photos">Le gîte en images</h2></div><div data-rental-gallery><div class="rental-stage"><div class="rental-track" role="region" tabindex="0" aria-labelledby="auberge-photos"><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-approach.webp" alt="L’arrivée au gîte face à la Cathédrale" loading="lazy" decoding="async"><figcaption>Photo 1</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-wood.webp" alt="Chambre double avec habillage en bois" loading="lazy" decoding="async"><figcaption>Photo 2</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-ensuite.webp" alt="Chambre double et salle d’eau privative" loading="lazy" decoding="async"><figcaption>Photo 3</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-window.webp" alt="Chambre double avec vue par la fenêtre" loading="lazy" decoding="async"><figcaption>Photo 4</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/auberge-double-detail.webp" alt="Lit double et lambris en bois" loading="lazy" decoding="async"><figcaption>Photo 5</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/guest-room.webp" alt="Entrée d’une chambre" loading="lazy" decoding="async"><figcaption>Photo 6</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/beds.webp" alt="Chambre avec plusieurs lits" loading="lazy" decoding="async"><figcaption>Photo 7</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/exterior.webp" srcset="/Imsfrane-demo/images/responsive/4d5cab8262a3.webp" alt="Le gîte au pied de la Cathédrale" loading="lazy" decoding="async"><figcaption>Photo 8</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1699.webp" srcset="/Imsfrane-demo/images/responsive/8758a7466eff.webp" alt="Façade et jardin du gîte" loading="lazy" decoding="async"><figcaption>Photo 9</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1697.webp" alt="Le gîte vu du jardin" loading="lazy" decoding="async"><figcaption>Photo 10</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/balcony-view.webp" alt="Panorama depuis le balcon" loading="lazy" decoding="async"><figcaption>Photo 11</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1710.webp" srcset="/Imsfrane-demo/images/responsive/616a1745fdea.webp" alt="La Cathédrale depuis la terrasse" loading="lazy" decoding="async"><figcaption>Photo 12</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1696.webp" srcset="/Imsfrane-demo/images/responsive/c838374001ad.webp" alt="Les paysages autour du gîte" loading="lazy" decoding="async"><figcaption>Photo 13</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1701.webp" srcset="/Imsfrane-demo/images/responsive/991a0779c63c.webp" alt="Allée du jardin" loading="lazy" decoding="async"><figcaption>Photo 14</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/entrance.webp" alt="Accès à la terrasse" loading="lazy" decoding="async"><figcaption>Photo 15</figcaption></figure><figure><img src="/Imsfrane-demo/images/gite-atlas/photo-1709.webp" alt="Terrasse avec tables et chaises" loading="lazy" decoding="async"><figcaption>Photo 16</figcaption></figure></div><b class="rental-count" role="status">1 / 16</b><button type="button" data-step="-1" aria-label="Photo précédente">‹</button><button type="button" data-step="1" aria-label="Photo suivante">›</button><button type="button" class="expand" aria-label="Voir la photo en grand">⛶</button></div><dialog class="rental-dialog" aria-label="Voir la photo en grand"><img alt=""><span></span><button type="button" data-step="-1" aria-label="Photo précédente">‹</button><button type="button" data-step="1" aria-label="Photo suivante">›</button><button type="button" class="close" aria-label="Fermer">×</button></dialog></div><div class="auberge-overview"><h1>Notre gîte</h1><p class="hero-summary">Prenez le temps de séjourner face à la Cathédrale d’Imsfrane. Chambres pour deux, en couple, à trois ou à quatre, terrasse ouverte sur la montagne et espaces extérieurs : choisissez votre séjour dans l’Atlas.</p><div class="hero-acts"><a class="btn btn-line-light" href="#programme">Nos formules ↓</a></div><div class="hero-bottom"><div class="hero-stat"><strong>250 DH</strong><small>par personne / nuit<br/>Nuitée + dîner + petit-déjeuner</small></div></div></div>
 <article class="auberge-info" aria-labelledby="auberge-about">
 <h3 id="auberge-about">Séjourner à Imsfrane</h3>
 <p>Dans la commune de Tilouguite, province d’Azilal, le gîte fait face à la Cathédrale d’Imsfrane, au cœur du Haut Atlas. De la terrasse, on profite de la vue sur le massif après une randonnée ou une journée au bord de l’oued Ahansal.</p>
@@ -549,338 +507,4 @@ document.querySelectorAll('[data-rental-gallery]').forEach(function(gallery){
   gallery.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();select(current+(event.key==='ArrowRight'?1:-1)*(rtl?-1:1),true)}});
   select(0,false);
 });
-</script><script>;(() => {
-  if (!window.frameElement || window.frameElement.id !== 'giteExperienceFrame') return;
-  const w = window.parent, page = w.document;
-  const host = page.createElement('div');
-  page.body.append(host);
-  const root = host.attachShadow({mode:'open'});
-  const image = document.querySelector('.hero img')?.src || document.querySelector('img').src;
-  root.innerHTML = `
-  <style>
-  *{box-sizing:border-box}dialog{border:0;padding:0;border-radius:22px;background:#fffdf8;color:#17382c;width:min(720px,96vw);max-height:94dvh;font:15px/1.46 system-ui,sans-serif;box-shadow:0 22px 90px #001b1955;overscroll-behavior:contain}
-  dialog::backdrop{background:#071d19b8;backdrop-filter:blur(4px)}
-  header{background:linear-gradient(90deg,#082c23f5,#102e2377),url("${image}") center 53%/cover;padding:25px 28px;color:white}
-  .eyebrow{font-size:11px;font-weight:750;letter-spacing:2px;color:#ffe2a2;text-transform:uppercase}
-  h2{font:600 32px/1.12 Georgia,serif;margin:8px 32px 0 0;letter-spacing:-.6px}
-  main{padding:20px 28px 26px}button,input,select{font:inherit;color:inherit;min-width:0}
-  button{cursor:pointer;border:0;background:transparent;font-weight:650;padding:9px}
-  #close{position:absolute;right:14px;top:15px;color:white;background:#0c281eaa;border:1px solid #ffffff77;width:38px;height:38px;border-radius:50%;font:24px/1 system-ui;padding:0}
-  nav,.pair,.plans{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  nav{grid-template-columns:repeat(3,1fr);font-size:13px;color:#67746e;margin-bottom:18px}
-  nav span{border-top:3px solid #dde5df;padding-top:7px}nav .done{border-color:#b7893e;color:#163c2e;font-weight:700}
-  label,.label{display:block;font-size:14px;font-weight:650}
-  input:not([type=checkbox]),select{background:white;border:1px solid #cdd8d1;width:100%;padding:11px 9px;border-radius:10px;font-size:16px;min-height:47px;margin:5px 0 0}
-  input[type=date]{appearance:none;display:block}input[type=checkbox]{width:19px;height:19px;accent-color:#174733;vertical-align:middle}
-  .pair>*{min-width:0}small,p{font-size:13px;font-weight:400;color:#52655d;display:block;margin:4px 0}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .people{border-bottom:1px solid #e0e5df;padding:12px 0}
-  .counter{display:flex;align-items:center;gap:8px}.counter button{width:38px;height:38px;background:#edf3ee;border-radius:50%;font-size:21px;padding:0}
-  .counter b{min-width:23px;text-align:center}.plans{margin:14px 0}.plans button{border-radius:12px;border:1px solid #ccd8ce;background:white;text-align:left;padding:12px;font-size:14px}.plans button[aria-pressed=true]{border-color:#22634b;box-shadow:inset 0 0 0 1px #22634b;background:#eef6ed}
-  .plans strong{display:block;font-size:19px}.plans small{font-size:12px}
-  .summary{background:#f4f1e7;border-radius:14px;padding:15px;margin:14px 0}.summary .row{padding:3px 0;font-size:14px}.summary b{white-space:nowrap}
-  .summary .due{border-top:1px solid #d6d6c7;padding-top:9px;margin-top:6px;font-size:17px}
-  .cta{background:#123f30;color:white;border-radius:12px;width:100%;min-height:52px;padding:12px;font-size:16px}button:disabled{opacity:.42;cursor:default}
-  .center{text-align:center}.warn{color:#a53419}.ok{color:#186549;font-weight:650}.back{text-decoration:underline;font-size:14px}
-  .receipt{padding:12px 0;text-align:center}.tick{border-radius:50%;background:#e0efe3;color:#18563a;display:inline-grid;place-items:center;width:54px;height:54px;font-size:29px}
-  h3{font:600 25px Georgia,serif;margin:8px 0}.tag{display:inline-block;background:#f7ebd0;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:650}
-  @media(max-width:540px){header{padding:20px 16px}h2{font-size:26px}main{padding:15px}nav{font-size:12px;margin-bottom:12px}.pair,.plans{gap:8px}.plans button{padding:9px;font-size:13px}.plans small{font-size:11px}dialog{border-radius:17px}.people{padding:6px 0}.plans{margin:8px 0}.summary{margin:8px 0}.counter button{width:36px;height:36px}input[type=date]{font-size:14px;padding:9px 5px}.summary{padding:11px}}
-  .bank{background:#edf4ee;border:1px solid #cfdfd2;padding:14px;border-radius:14px;margin:12px 0}.bank small{margin:9px 0 0}.bank b{font-size:15px;font-variant-numeric:tabular-nums}#pay,#reset{margin-top:10px}
-  dialog{overflow:auto;max-height:calc(100dvh - 32px - env(safe-area-inset-bottom));scroll-padding:80px 0 24px}
-  header{position:sticky;top:0;z-index:2;background-color:#17382c}
-  main>p.center{margin:13px auto 4px;line-height:1.55;max-width:38ch}
-  #identity label{margin-top:16px}#identity input[aria-invalid=true]{border-color:#af3422}
-  .bank b,#person{overflow-wrap:anywhere}#rib{display:block;font-size:clamp(13px,3.9vw,17px);font-variant-numeric:tabular-nums;user-select:all}
-  .holder{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}#holder{user-select:all}#copyName{min-height:42px}#copyName,#copy{border:1px solid #a8c3b3;border-radius:9px;background:white;font-size:14px}#copy{margin-top:9px}
-  @media(max-width:540px){nav{grid-template-columns:1fr 1.6fr 1.15fr;gap:6px}nav span{font-size:clamp(11px,3.2vw,13px)}header{padding:12px 16px}#close{top:12px}h2{font-size:23px;margin-top:4px}main{padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
-  @media(max-height:450px){header{position:relative}}
-  .hold,.check,.draft{padding:12px;background:#eef4ef;border-radius:11px;margin:12px 0;white-space:pre-line;overflow-wrap:anywhere}
-  .hold{background:#fcf0d9;color:#714314;font-size:14px}.hold b{font-variant-numeric:tabular-nums}
-  .secondary{width:100%;border:1px solid #bfd2c5;border-radius:12px;margin:10px 0;min-height:48px}
-  #actions .back{width:100%;font-size:14px}.local{margin:0 0 12px}.tag.green{background:#def1df}
-  nav button{border-top:3px solid #dce3dc;padding:6px 0;color:#647369;font-size:14px}
-  #who{overflow-wrap:anywhere}#actions .cta{margin-top:6px}
-  #options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-  #options button{border:1px solid #cdd8d1;background:white;border-radius:12px;padding:11px 3px;font-size:14px}
-  #options button[aria-pressed=true]{background:#113e33;color:white;border-color:#113e33}
-  #options button[aria-pressed=true] small{color:#ecdfb8}
-  #options button[aria-pressed=true] b:before{content:'✓ '}
-  #options small{font-size:12px}#options strong{display:block;font-size:15px}
-  @media(max-width:390px){#options{grid-template-columns:1fr 1fr}}
-  </style>
-  <dialog aria-labelledby="heading"><header><button id="close" aria-label="Fermer">×</button><div class="eyebrow">Imsfrane · Haut Atlas</div><h2 id="heading">Réserver au gîte</h2></header>
-  <main><nav></nav><div id="content"></div></main></dialog>`;
-  const $ = s => root.querySelector(s), dlg=$('dialog'), panel=$('#content');
-  const today = new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca'}).format(new Date());
-  const add = (day,n) => new Date(Date.parse(day)+86400000*n).toISOString().slice(0,10);
-  const fmt = d => new Date(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
-  const money = x=>x.toLocaleString('fr-FR')+' DH';
-  const data={start:add(today,1),end:add(today,3),adults:2,kids:0,rate:250,join:false,pricing:'per-adult',advance_policy:'minimum-300'};
-  let checkNo=0,checkTimer;
-  function quote(){
-    const {start,end,adults,kids,rate}=data;
-    if(!start||!end||end<=start||(!record&&start<today))return {error:'Choisissez une arrivée et un départ après au moins une nuit.'};
-    const nights=(Date.parse(end)-Date.parse(start))/86400000;
-    const total=nights*rate*(record?.min_two?2:adults+kids/2);
-    const commission=nights*(adults*25+kids*10);
-    const due=record?(record.advance_due??commission):Math.min(total,Math.max(300,commission));
-    return {nights,total,due};
-  }
-  function phase(n){
-    $('nav').innerHTML=['Séjour','Coordonnées','Virement'].map((label,i)=>`<span class="${i<n?'done':''}">${i+1}. ${label}</span>`).join('');
-    dlg.scrollTop=0;
-  }
-  function bill(q){
-    return `<div class="summary">${record?.min_two?'<small>1 voyageur · Tarif minimum de 2 adultes</small>':''}<div class="row"><span>Total · ${q.nights} nuit${q.nights>1?'s':''}</span><b>${money(q.total)}</b></div>
-      <div class="row due"><strong>Acompte</strong><b>${money(q.due)}</b></div>
-      <div class="row">Solde à l’arrivée<b>${money(q.total-q.due)}</b></div></div>`;
-  }
-  function update(){
-    const q=quote();
-    for(const key of ['adults','kids']){
-      $('#'+key).textContent=data[key];
-      $('#'+key+'Less').disabled=data[key]===(key==='adults'?1:0);
-      $('#'+key+'More').disabled=data.adults+data.kids>=28;
-    }
-    for(const rate of [250,350])$('#rate'+rate).setAttribute('aria-pressed',rate===data.rate);
-    delete data.room;
-    $('#double').style.display=data.adults+data.kids>=2?'block':'none';
-    if(data.adults+data.kids<2)data.join=$('#join').checked=false;
-    clearTimeout(checkTimer);const seq=++checkNo;
-    $('#next').disabled=true;
-    $('#price').innerHTML=q.error?`<p class="warn">${q.error}</p>`:`<p id="availability">Vérification des chambres…</p><div id="choices"></div>`;
-    if(!q.error)checkTimer=setTimeout(async()=>{
-      const elem=$('#availability');if(!elem)return;
-      try{const r=await request('check',data);
-        if(seq!==checkNo||!elem.isConnected)return;
-        if(r.total!==q.total||r.advance_due!==q.due||!Array.isArray(r.available))throw Error('Actualisez la page pour vérifier le tarif et l’acompte.');
-        const n=r.available.length,people=data.adults+data.kids;
-        elem.className='ok';elem.textContent=n+' chambre'+(n>1?'s libres':' libre')+' sur 9 · '+fmt(data.start)+' → '+fmt(data.end);
-        const list=$('#choices'),units=r.count===1?r.available.filter(x=>people<=(x===8?4:3)):[];
-        list.innerHTML='<small>Planning du gîte mis à jour à '+new Date(r.updated).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Casablanca'})+' · Heure du Maroc</small>'+
-          (units.length?'<h3>Votre chambre privée</h3><small>Prix pour tout le séjour · '+q.nights+' nuit(s)</small><div id="options"></div>':'<div class="check">'+r.count+' chambres pour votre groupe · N° '+r.suggested.join(', ')+'</div>')+bill(q);
-        if(units.length){
-          const pick=x=>{
-            data.room=x;
-            for(const b of $('#options').children)b.setAttribute('aria-pressed',Number(b.value)===x);
-            $('#next').textContent='Chambre '+x+' · Mes coordonnées →';
-          };
-          for(const x of units){
-            const button=page.createElement('button');button.value=x;
-            button.innerHTML='<b>Ch. '+x+'</b><small>'+(x===8?4:3)+' lits</small><strong>'+money(q.total)+'</strong>';
-            button.onclick=()=>pick(x);$('#options').append(button);
-          }
-          pick(units[0]);
-        }else $('#next').textContent='Mes coordonnées →';
-        $('#next').disabled=false;
-      }catch(e){elem.className='warn';elem.textContent=e.message;const retry=page.createElement('button');retry.textContent='Réessayer';retry.onclick=update;elem.append(retry)}
-    },260);
-  }
-  function counter(key,title,hint){
-    return `<div class="row people"><div class="label">${title}<small>${hint}</small></div><div class="counter"><button aria-label="${title} en moins" id="${key}Less">−</button><b id="${key}"></b><button aria-label="${title} en plus" id="${key}More">+</button></div></div>`;
-  }
-  function edit(){
-    record=null;$('#heading').textContent='Réserver au gîte';
-    phase(1);
-    panel.innerHTML=`<div class="pair"><label>Arrivée<input id="start" type="date" min="${today}" value="${data.start}"></label><label>Départ<input id="end" type="date" min="${add(data.start,1)}" value="${data.end}"></label></div>
-    ${counter('adults','Adultes','13 ans et plus')}${counter('kids','Enfants','Moins de 13 ans · −50 %')}
-    <div class="plans"><button id="rate250">Demi-pension<strong>250 DH</strong><small>Dîner et petit-déjeuner</small></button><button id="rate350">Pension complète<strong>350 DH</strong><small>Déjeuner inclus en plus</small></button></div>
-    <p id="basis">Tarifs par adulte et par nuit · Enfants à moitié prix.</p>
-    <label id="double"><input type="checkbox" id="join" ${data.join?'checked':''}> Préparer un lit double</label>
-    <div id="price" aria-live="polite"></div><button id="next" class="cta">Mes coordonnées →</button>`;
-    for(const k of ['adults','kids'])for(const dir of ['Less','More'])$('#'+k+dir).onclick=()=>{data[k]+=dir==='Less'?-1:1;update()};
-    for(const rate of [250,350])$('#rate'+rate).onclick=()=>{data.rate=rate;update()};
-    $('#join').onchange=e=>data.join=e.target.checked;
-    $('#start').onchange=e=>{
-      data.start=e.target.value;
-      if(data.start){$('#end').min=add(data.start,1);if(data.end<=data.start)data.end=$('#end').value=add(data.start,1)}
-      update();
-    };
-    $('#end').onchange=e=>{data.end=e.target.value;update()};
-    $('#next').onclick=()=>{if(!quote().error)details()};
-    update();
-  }
-  let guest='',phone='',reference='';
-  function details(){
-    const q=quote();if(q.error)return edit();
-    phase(2);
-    panel.innerHTML=`<h3>Vos coordonnées</h3>${data.room?'<b>Chambre '+data.room+'</b>':''}
-      <p>Essai · Utilisez des coordonnées fictives. La demande sera enregistrée avant le paiement.</p>
-      <form id="identity" novalidate autocomplete="off">
-        <label>Nom complet<input id="guest" type="text" maxlength="100" dir="auto" required placeholder="Prénom et nom" aria-describedby="nameErr"></label>
-        <p class="warn" id="nameErr" role="alert"></p>
-        <label>Numéro de téléphone<input id="phone" type="tel" inputmode="tel" maxlength="28" required placeholder="06 … ou +212 …" aria-describedby="phoneErr"></label>
-        <p class="warn" id="phoneErr" role="alert"></p>
-        <p>${fmt(data.start)} → ${fmt(data.end)} · ${data.adults+data.kids} voyageur${data.adults+data.kids>1?'s':''}</p>
-        ${bill(q)}
-        <button class="cta" type="submit">Envoyer ma demande →</button>
-        <div class="center"><button type="button" class="back" id="edit">Modifier mon séjour</button></div>
-      </form>`;
-    $('#guest').value=guest;$('#phone').value=phone;
-    const remember=()=>{guest=$('#guest').value.trim().replace(/\s+/g,' ');phone=$('#phone').value.trim()};
-    $('#edit').onclick=()=>{remember();edit()};
-    $('#identity').onsubmit=e=>{
-      e.preventDefault();remember();
-      const validName=guest.split(' ').filter(t=>/\p{L}/u.test(t)).length>=2&&/^[\p{L}\p{M} .’'\u200C-]+$/u.test(guest);
-      const digits=phone.replace(/[٠-٩۰-۹]/g,x=>String(x.charCodeAt(0)%16)).replace(/[ ().-]/g,'').replace(/^00/,'+');
-      const validPhone=/^(?:0[5-7]\d{8}|\+212[5-7]\d{8}|\+(?!212)[1-9]\d{7,14})$/.test(digits);
-      $('#nameErr').textContent=validName?'':'Indiquez votre prénom et votre nom.';
-      $('#phoneErr').textContent=validPhone?'':'Saisissez un numéro marocain à 10 chiffres ou un numéro avec son indicatif international.';
-      $('#guest').setAttribute('aria-invalid',!validName);$('#phone').setAttribute('aria-invalid',!validPhone);
-      if(!validName||!validPhone){$(validName?'#phone':'#guest').focus();return}
-      sendRequest(digits);
-    };
-    dlg.scrollTop=0;
-  }
-  const api='https://ktrcrfoywokuuwzwnqsu.supabase.co/rest/v1/rpc/ims_trial_stay';
-  const key='sb_publishable_GS2PtVM4vBv7epvV6aZSpA_XQyD9bCj';
-  const slot='ims-trial-stay-v2';
-  let ticket='',timer,record=null;
-  async function request(cmd,p){
-    const r=await fetch(api,{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({cmd,p}),signal:AbortSignal.timeout(15000)});
-    if(!r.ok)throw Error('Connexion impossible. Réessayez.');
-    const obj=await r.json();
-    if(obj.error)throw Error(({stale:'Planning en cours de mise à jour. Réessayez dans quelques minutes.',horizon:'Dates trop éloignées. Contactez le gîte.',full:'Disponibilité insuffisante pour ce choix. Modifiez les dates ou la chambre.',limit:'Trop de demandes. Réessayez plus tard.',contact:'Vérifiez le nom et le téléphone.',dates:'Vérifiez vos dates.'})[obj.error]||'Demande indisponible.');
-    return obj;
-  }
-  function forget(){
-    clearInterval(poll);clearInterval(timer);ticket=guest=phone=reference='';record=null;
-    try{w.localStorage.removeItem(slot)}catch{}
-    edit();
-  }
-  async function sendRequest(digits){
-    const form=$('#identity'),button=form.querySelector('[type=submit]');
-    if(button.disabled)return;
-    button.disabled=true;$('#edit').disabled=true;
-    const fields={...data,guest,phone:digits};
-    const attempt=JSON.stringify(fields);
-    if(form.dataset.attempt!==attempt){form.dataset.attempt=attempt;ticket=crypto.randomUUID()}
-    try{
-      const res=await request('create',{...fields,ticket});
-      try{w.localStorage.setItem(slot,ticket)}catch{}
-      render(res);
-    }catch(e){button.disabled=false;$('#edit').disabled=false;$('#phoneErr').textContent=e.message}
-  }
-  let poll;
-  function render(res){
-    clearInterval(poll);clearInterval(timer);record=res;
-    Object.assign(data,{start:res.arrival,end:res.departure,adults:res.adults,kids:res.kids,rate:res.rate,join:res.paired});
-    reference='IMS-'+res.id.slice(0,8).toUpperCase();
-    const q=quote(), paid=res.state==='paid',waived=res.state==='waived',waiting=res.state==='waiting';
-    const expired=waiting&&Date.parse(res.expires)<=Date.now();
-    const label=paid?'Confirmée · Acompte reçu':waived?'Confirmée sans acompte':res.state==='refused'?'Demande refusée':expired?'Option expirée':res.reported?'Virement à vérifier':'En attente d’acompte';
-    phase(3);$('#heading').textContent='Suivi du séjour';
-    panel.innerHTML=`<p class="local">Version de test · Pas de réservation réelle. Ne faites aucun virement.</p>
-      <span class="tag ${paid||waived?'green':''}">${label}</span>
-      <h3>${reference}</h3><p>Chambre(s) · ${res.rooms.join(', ')}</p><b>${fmt(data.start)} → ${fmt(data.end)}</b>
-      <p>${data.adults} adulte(s) · ${data.kids} enfant(s) · ${data.rate===250?'Demi-pension':'Pension complète'}</p>
-      ${waiting&&!expired?'<div class="hold">Option temporaire · <b id="clock"></b></div>':''}
-      ${expired?'<p>Votre demande reste enregistrée. Contactez le gîte pour vérifier les disponibilités avant tout règlement.</p>':''}
-      ${res.state==='refused'?'<p>Aucune chambre réservée. Contactez le gîte si vous avez déjà effectué un virement.</p>':bill({...q,due:waived?0:paid?(res.received??q.due):q.due}).replace('<strong>Acompte</strong>',paid?'<strong>Acompte reçu</strong>':waived?'<strong>Sans acompte</strong>':'<strong>Acompte prévu</strong>')}
-      <div id="actions"></div><p id="notice" role="status" class="warn"></p>
-      <button id="refresh" class="secondary">Actualiser le statut</button>
-      <button id="reset" class="back">Nouvelle demande</button>`;
-    if(waiting)poll=w.setInterval(async()=>{
-      if(document.hidden||!dlg.open||record!==res)return;
-      try{const next=await request('status',{ticket});
-        if(dlg.open&&record===res&&(next.state!==res.state||next.reported!==res.reported))render(next);
-      }catch{}
-    },20000);
-    const box=$('#actions');
-    if(waiting&&!expired){
-      timer=w.setInterval(()=>{
-        const left=Math.max(0,Math.ceil((Date.parse(res.expires)-Date.now())/1000));
-        if(!left)return render(res);
-        if($('#clock'))$('#clock').textContent=Math.floor(left/60)+' min '+String(left%60).padStart(2,'0')+' s';
-      },1000);
-      $('#clock').textContent='1 h maximum';
-    }
-    if(waiting&&!res.reported&&!expired){
-      box.innerHTML=`<section class="bank">
-      <strong>Virement bancaire</strong>
-      <small>Titulaire du compte</small><div class="holder"><b id="holder">FARID LAYDI</b><button type="button" id="copyName" aria-label="Copier le nom du titulaire" aria-live="polite">Copier</button></div><small id="nameStatus" role="status"></small>
-      <small>RIB</small><b id="rib">022 780 0007 6000 4191 7782 74</b>
-      <button id="copy">Copier le RIB</button><span id="copied" role="status"></span>
-      <small>Motif du virement</small><b id="ref">${reference}</b>
-      </section>
-      <p>Le solde se règle au gîte à votre arrivée.</p>
-      <button class="cta" id="pay">J’ai effectué le virement →</button>
-`;
-      function copyField(button, field, feedback, success, fallback){
-        const btn=$(button), original=btn.textContent;
-        let timer;
-        btn.onclick=async()=>{
-          const value=$(field).textContent;
-          const status=$(feedback);
-          clearTimeout(timer);
-          status.textContent='';
-          try{
-            await w.navigator.clipboard.writeText(field==='#rib'?value.replaceAll(' ',''):value);
-            btn.textContent=success;
-            timer=setTimeout(()=>{btn.textContent=original},2200);
-          }catch{btn.textContent=original;status.textContent=fallback}
-        };
-      }
-      copyField('#copyName','#holder','#nameStatus','Copié ✓','Appui long sur le nom pour le copier.');
-      copyField('#copy','#rib','#copied','RIB copié ✓','Appui long sur le RIB pour le copier.');
-
-      $('#pay').onclick=()=>refresh('report');
-    }
-    if(waiting){
-      const contact=page.createElement('button');contact.className='secondary';contact.id='contact';
-      contact.textContent=res.reported?'Joindre le reçu sur WhatsApp':'Contacter le gîte sur WhatsApp';
-      contact.onclick=()=>{
-        const message=['[TEST]',reference,fmt(data.start)+' → '+fmt(data.end),res.reported?'Virement déclaré · '+money(q.due):'Bonjour, je souhaite discuter de ma demande de réservation.'].join('\n');
-        w.open('https://wa.me/212667772551?text='+encodeURIComponent(message),'_blank','noopener,noreferrer')
-      };
-      box.append(contact);
-      if(res.reported)box.insertAdjacentHTML('beforeend','<small>Ajoutez le reçu dans WhatsApp avant d’envoyer. La déclaration seule ne confirme pas la réservation.</small>');
-    }
-    $('#refresh').onclick=()=>refresh('status');
-    $('#reset').onclick=()=>{if(w.confirm('La demande restera enregistrée. Créer un autre séjour ?'))forget()};
-    dlg.scrollTop=0;
-  }
-  async function refresh(cmd){
-    const current=ticket;
-    if(!current)return;
-    try{
-      const r=await request(cmd,{ticket:current});
-      if(current===ticket)render(r);
-    }catch(e){
-      if($('#notice'))$('#notice').textContent=e.message;
-      else{panel.innerHTML='<p>Suivi indisponible.</p><button id="retry" class="cta">Réessayer</button><button class="back" id="restart">Nouvelle demande</button>';$('#retry').onclick=()=>refresh('status');$('#restart').onclick=forget}
-    }
-  }
-  function open(rate,search=false){
-    if(!dlg.open)dlg.showModal();
-    try{ticket=w.localStorage.getItem(slot)||''}catch{}
-    if(ticket&&!search){panel.innerHTML='<p>Chargement du suivi…</p>';refresh('status');return}
-    if(search){ticket='';guest=phone='';}
-    data.rate=rate;edit();
-  }
-  $('#close').onclick=()=>dlg.close();
-  dlg.onclose=()=>{clearInterval(poll);clearInterval(timer);guest=phone='';panel.replaceChildren()};
-  const info=page.querySelector('.ims-booking-overview strong');
-  if(info)info.textContent=info.textContent.replace('30 personnes','28 personnes');
-  for(const doc of [document,page]){
-    for(const link of doc.querySelectorAll('a[href*="stay=gite250"],a[href*="stay=gite350"]')){
-      const rate=link.href.includes('gite350')?350:250;
-      if(doc===document)link.textContent='Réserver au gîte';
-      link.href=w.location.pathname+'?demo='+rate;
-      link.removeAttribute('target');
-      link.onclick=e=>{e.preventDefault();open(rate)};
-    }
-  }
-  const params=new URLSearchParams(w.location.search),mode=params.get('demo');
-  const find=params.get('find')==='gite';
-  if(find){
-    const a=params.get('start'),d=params.get('end'),n=Number(params.get('adults')),k=Number(params.get('kids'));
-    if([a,d].every(x=>/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&add(x,0)===x)&&a>=today&&d>a&&Number.isInteger(n)&&Number.isInteger(k)&&n>0&&k>=0&&n+k<=28){
-      Object.assign(data,{start:a,end:d,adults:n,kids:k});open(250,true);
-      w.history.replaceState(null,'',w.location.pathname);return;
-    }
-  }
-  if(mode==='250'||mode==='350')open(+mode);
-})();
-
 </script></body></html>

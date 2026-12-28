@@ -1,65 +1,146 @@
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Demandes du site · Gîte Atlas</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#17392b;font:15px/1.5 system-ui,sans-serif}header{background:#123c30;color:white;padding:28px max(16px,calc(50% - 365px))}header small{letter-spacing:2px;color:#f6d694}h1,h2{font:600 32px Georgia;margin:6px 0}h2{font-size:24px}main{max-width:760px;padding:16px;margin:auto}section,article{padding:18px;border:1px solid #dae2d9;border-radius:17px;background:white;margin-bottom:14px;overflow-wrap:anywhere}p{margin:6px 0}small{color:#54675f}button,input,select,a{font:inherit;border-radius:11px;padding:12px;color:inherit;border:1px solid #c4d6ca;background:white;cursor:pointer;max-width:100%}button,a{font-weight:600;text-decoration:none;display:inline-block}button:disabled{opacity:.45}.green{background:#13583f;color:white}.red{color:#9b331e}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.actions{display:grid;gap:8px;margin-top:15px}.money{background:#edf4ee;padding:12px;border-radius:10px;margin:12px 0}.badge{font-size:13px;padding:6px 10px;color:#805212;background:#fff1cd;border-radius:10px}input{width:100%;margin:10px 0}nav{margin-bottom:16px}#msg{font-weight:600}#who{font-size:13px;color:#dae8de}dialog{width:min(92vw,400px);border:none;border-radius:16px;color:inherit;padding:20px}dialog::backdrop{background:#08221dd1}[hidden]{display:none!important}
+.receipt-panel{margin:14px 0;border:1px solid #d8dfd6;border-radius:12px;padding:12px;background:#f5f7f1}
+.receipt-panel summary{cursor:pointer;font-weight:700;padding:5px}
+.receipt-panel img{display:block;max-width:100%;max-height:70vh;margin:10px auto;object-fit:contain}
+.receipt-panel iframe{display:block;width:100%;height:55vh;min-height:320px;margin:10px 0;border:1px solid #d8dfd6}
+.receipt-panel .row{gap:12px}
 </style>
-<header><small>GÎTE ATLAS · ESPACE PRIVÉ</small><h1>Demandes du site</h1><div id="who">Réservations d’essai</div></header>
+<header><small>GÎTE ATLAS · ESPACE PRIVÉ</small><h1>Demandes du site</h1><div id="who">Réservations du site</div></header>
 <main><section id="auth"><p id="loginText">Vérification de votre compte…</p><button class="green" id="login" hidden>Se connecter avec Google</button></section>
-<nav hidden id="controls"><div class="row"><button id="refresh">Actualiser</button><button id="exit">Déconnexion</button></div>
+<nav hidden id="controls"><div class="row"><button id="refresh">Actualiser</button><button id="archiveView" aria-pressed="false">Archives</button><button id="exit">Déconnexion</button></div>
 <input id="find" placeholder="Nom, téléphone ou référence" type="search" aria-label="Rechercher">
-<div class="row"><select id="filter" aria-label="Afficher"><option value="all">Toutes les demandes</option><option value="waiting">En attente</option><option value="review">Virement à vérifier</option><option value="expired">Option expirée</option><option value="paid">Acompte reçu</option><option value="waived">Sans acompte</option><option value="refused">Refusées</option></select><b id="count"></b></div>
-<p>Essai · Planning réel inchangé. Ouvrez les demandes dans Gîte Atlas pour actualiser l’agenda privé de test.</p></nav>
+<div class="row"><select id="filter" aria-label="Afficher">
+<option value="all">Toutes les demandes</option><option value="held">En attente d’acompte</option>
+<option value="review">Virement à vérifier</option><option value="confirmed">Confirmées</option>
+<option value="expired">Options expirées</option></select><span id="count"></span></div>
+<p>Vérifiez la réception du virement avant de confirmer. L’état du planning se met à jour dans l’application.</p></nav>
 <p id="msg" role="status"></p><div id="rows"></div>
 <dialog id="confirm"><form method="dialog"><h2 id="promptTitle"></h2><p id="question"></p><div class="actions"><button value="no">Retour</button><button class="green" value="yes">Valider</button></div></form></dialog></main>
 <script type="module">
 const $=id=>document.getElementById(id), money=n=>n.toLocaleString('fr-FR')+' DH';
-let db,rows=[],running=false,seq=0;
-const state={paid:'Acompte reçu',waived:'Confirmée sans acompte',refused:'Refusée'};
-function block(text){
- seq++;rows=[];$('rows').replaceChildren();$('who').textContent='Réservations d’essai';$('controls').hidden=true;$('auth').hidden=false;$('loginText').textContent=text;$('login').hidden=false;
+let db,rows=[],running=false,seq=0,showArchives=false;
+const state = {
+  queued: 'Planning en cours', held: 'En attente d’acompte', review: 'Virement à vérifier',
+  confirming: 'Confirmation en cours', releasing: 'Libération en cours', confirmed: 'Confirmée',
+  declined: 'Refusée', expired: 'Option expirée', unavailable: 'Option indisponible',
+};
+function block(text) {
+  seq++; rows = []; $('rows').replaceChildren(); $('who').textContent = 'Réservations du site';
+  $('controls').hidden = true; $('auth').hidden = false; $('loginText').textContent = text; $('login').hidden = false;
 }
-function draw(){
- const q=$('find').value.trim().toLowerCase(),f=$('filter').value;
- $('rows').replaceChildren();let n=0,commission=0;
- for(const r of rows){
-  const waiting=r.state==='waiting',expired=waiting&&Date.parse(r.expires)<=Date.now(),ref='IMS-'+r.id.slice(0,8).toUpperCase();
-  if(f!=='all'&&f!==r.state&&!(f==='review'&&waiting&&r.reported)&&!(f==='expired'&&expired))continue;
-  if(![ref,r.guest,r.phone].join(' ').toLowerCase().includes(q))continue;
-  n++;
-  const nights=(Date.parse(r.departure)-Date.parse(r.arrival))/86400000,total=(r.min_two?2:r.adults+r.kids/2)*r.rate*nights;
-  const fee=(r.adults*25+r.kids*10)*nights,due=r.advance_due??fee;
-  const card=document.createElement('article'),status=state[r.state]||(r.reported?'Virement à vérifier':'En attente d’acompte');
-  const dates=[r.arrival,r.departure].map(d=>new Date(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})).join(' → ');
-  card.innerHTML=`<div class="row"><small>${ref}</small><b class="badge">${status}</b></div>
-  <h2 dir="auto"></h2><div class="row"><a href="tel:${r.phone}">${r.phone}</a><a target="_blank" rel="noopener noreferrer" href="https://wa.me/${r.phone.replace(/^0/,'212').replace(/^\+/,'')}">WhatsApp ↗</a></div>
-  <p><b>${dates}</b></p><p>${r.adults} adulte(s) · ${r.kids} enfant(s) · ${r.rate===250?'Demi-pension':'Pension complète'}</p>
-  <p>${expired?'Option expirée · disponibilité à revérifier':r.state==='refused'?'Chambre libérée':'Chambre(s) '+r.rooms.join(', ')}${r.paired?' · Joindre 2 lits':''}</p>
-  <small>Demande du ${new Date(r.created).toLocaleString('fr-FR',{timeZone:'Africa/Casablanca'})}</small>
-  <div class="money">${r.min_two?"1 voyageur · Minimum facturé pour 2 adultes<br>":""}Total · ${money(total)}<br>${waiting?'Acompte attendu · '+money(due):r.state==='refused'?'Demande clôturée':'Acompte reçu · '+money(r.state==='paid'?(r.received??due):0)+'<br><b>À régler au gîte · '+money(total-(r.state==='paid'?(r.received??due):0))+'</b>'}</div>
-  <div class="actions"></div>`;
-  card.querySelector('h2').textContent=r.guest;
-  const accepted=['paid','waived'].includes(r.state);
-  if(accepted)commission+=fee;
-  card.querySelector('a[target]').href+='?text='+encodeURIComponent('[ESSAI · aucune réservation réelle] '+ref+' · '+dates+' · '+(expired?'Option expirée':status)+(accepted?' · Solde simulé : '+(total-(r.state==='paid'?(r.received??due):0))+' DH':'')+'. Aucun paiement à effectuer.');
-  if(waiting){
-   const label=document.createElement('label'),amount=document.createElement('input');
-   label.textContent='Acompte reçu (DH)';
-   Object.assign(amount,{type:'number',min:String(r.advance_due??0.01),max:String(total),step:'0.01',inputMode:'decimal',value:String(due),required:true});
-   label.append(amount);card.querySelector('.actions').before(label);
-   for(const [cmd,title,detail,style] of [
-    ['paid','Confirmer avec acompte','Je confirme avoir reçu '+money(due)+' sur le compte. Solde au gîte · '+money(total-due),'green'],
-    ['waived','Confirmer sans acompte','Aucun acompte déduit. Montant à régler au gîte · '+money(total),''],
-    ['refused','Refuser','La chambre sera libérée. Aucun remboursement automatique.','red']]){
-     const b=document.createElement('button');b.className=style;b.textContent=title;
-     b.onclick=()=>{if(cmd==='paid'&&!amount.reportValidity())return;
-     const received=cmd==='paid'?+amount.value:0;
-     const modal=$('confirm');modal.returnValue='no';$('promptTitle').textContent=title;$('question').textContent=r.guest+' · '+ref+' — '+(cmd==='paid'?'Réception vérifiée de '+money(received)+' ? Solde au gîte · '+money(total-received):detail);modal.onclose=()=>{if(modal.returnValue==='yes')act(cmd,{...r,received})};modal.showModal()};
-     card.querySelector('.actions').append(b);
-   }
+function draw() {
+  const query = $('find').value.trim().toLowerCase();
+  const filter = $('filter').value;
+  $('rows').replaceChildren();
+  let count = 0;
+  for (const record of rows) {
+    const ref = 'IMS-' + record.id.slice(0, 8).toUpperCase();
+    const key = record.state === 'held' && Date.parse(record.expires_at) <= Date.now() ? 'expired' : record.state;
+    if (filter !== 'all' && filter !== key) continue;
+    if (![ref, record.guest, record.phone].join(' ').toLowerCase().includes(query)) continue;
+    count++;
+    const card = document.createElement('article');
+    card.innerHTML = '<div class="row"><small></small><b class="badge"></b></div><h2 dir="auto"></h2><div class="row"><a data-phone></a><a data-whatsapp target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div><p data-dates></p><p data-rooms></p><div class="money"></div><div class="actions"></div>';
+    const find = selector => card.querySelector(selector);
+    find('small').textContent = ref;
+    find('.badge').textContent = state[key];
+    find('h2').textContent = record.guest;
+    const phone = find('[data-phone]');
+    phone.href = 'tel:' + record.phone;
+    phone.textContent = record.phone;
+    const dates = [record.arrival, record.departure].map(date => date.split('-').reverse().join('/')).join(' → ');
+    find('[data-dates]').textContent = dates + ' · ' + (record.board === 'full' ? 'Pension complète' : 'Demi-pension')
+      + ' · ' + record.adults + ' adulte(s) · ' + record.children + ' enfant(s)'
+      + (record.young_children ? ' (dont ' + record.young_children + ' de moins de 7 ans)' : '');
+    find('[data-rooms]').textContent = 'Chambre(s) ' + record.rooms.join(', ') + (record.city ? ' · ' + record.city : '');
+    const whatsapp = find('[data-whatsapp]');
+    const text = key === 'confirmed'
+      ? 'Bonjour, votre réservation ' + ref + ' (' + dates + ') est confirmée. Solde au gîte : ' + money(record.total - record.received) + '.'
+      : record.receipt_at ? 'Bonjour, le reçu de votre demande ' + ref + ' a bien été déposé. Nous allons vérifier le virement.'
+        : 'Bonjour, au sujet de votre demande ' + ref + ' (' + dates + ').';
+    whatsapp.href = 'https://wa.me/' + record.phone.replace(/^\+/, '') + '?text=' + encodeURIComponent(text);
+    whatsapp.textContent = key === 'confirmed' ? 'Envoyer la confirmation sur WhatsApp ↗' : record.receipt_at ? 'Accuser réception sur WhatsApp ↗' : 'WhatsApp ↗';
+    find('.money').textContent = 'Total · ' + money(record.total) + ' · ' + (key === 'confirmed'
+      ? 'Reçu ' + money(record.received) + ' · Solde ' + money(record.total - record.received)
+      : 'Acompte attendu ' + money(record.advance));
+    if (record.receipt_at) {
+      const panel = document.createElement('details');
+      panel.className = 'receipt-panel';
+      const label = document.createElement('summary');
+      label.textContent = 'Voir le reçu du virement';
+      const viewer = document.createElement('div');
+      panel.append(label, viewer);
+      find('.actions').before(panel);
+      let load = 0;
+      panel.addEventListener('toggle', async () => {
+        const request = ++load;
+        viewer.replaceChildren();
+        if (!panel.open) return;
+        viewer.textContent = 'Chargement du reçu…';
+        try {
+          const {data} = await db.auth.getSession();
+          if (!data.session) throw new Error('session');
+          const response = await fetch('https://ktrcrfoywokuuwzwnqsu.supabase.co/functions/v1/auberge-booking', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json', Authorization:'Bearer ' + data.session.access_token},
+            body: JSON.stringify({action:'receipt-link', id:record.id}),
+          });
+          if (!response.ok) throw new Error('receipt');
+          const {url, previewUrl, mime} = await response.json();
+          if (request !== load || !panel.isConnected) return;
+          const img = ['image/jpeg','image/png'].includes(mime);
+          const preview = document.createElement(img ? 'img' : 'iframe');
+          preview.referrerPolicy = 'no-referrer';
+          if (img) preview.alt = 'Reçu du virement · ' + ref;
+          else preview.title = 'Reçu du virement · ' + ref;
+          preview.src = previewUrl;
+          const actions = document.createElement('div');
+          actions.className = 'row';
+          const external = document.createElement('a');
+          external.href = previewUrl;
+          external.target = '_blank';
+          external.rel = 'noopener noreferrer';
+          external.textContent = 'Ouvrir le reçu';
+          const download = document.createElement('a');
+          download.href = url;
+          download.download = 'recu-virement';
+          download.textContent = 'Télécharger';
+          actions.append(external, download);
+          viewer.replaceChildren(preview, actions);
+        } catch {
+          if (request === load) viewer.textContent = 'Impossible d’afficher le reçu. Refermez puis réessayez.';
+        }
+      });
+    }
+    if (key === 'held' || key === 'review') {
+      const amount = document.createElement('input'), label = document.createElement('label');
+      Object.assign(amount, {type: 'number', min: record.advance, max: record.total, step: '0.01', value: record.advance, required: true});
+      label.textContent = 'Acompte réellement reçu (DH)';
+      label.append(amount);
+      find('.actions').before(label);
+      for (const [cmd, title, style] of [['confirm', 'Confirmer le virement', 'green'], ['decline', 'Refuser la demande', 'red']]) {
+        const button = document.createElement('button');
+        button.className = style;
+        button.textContent = title;
+        button.onclick = () => {
+          if (cmd === 'confirm' && !amount.reportValidity()) return;
+          const received = Number(amount.value);
+          const modal = $('confirm');
+          modal.returnValue = 'no';
+          $('promptTitle').textContent = title;
+          $('question').textContent = ref + ' · ' + (cmd === 'confirm' ? 'Avez-vous vérifié la réception de ' + money(received) + ' ?' : 'La chambre sera libérée. Vérifiez la situation du virement.');
+          modal.onclose = () => { if (modal.returnValue === 'yes') act(cmd, {...record, received}); };
+          modal.showModal();
+        };
+        find('.actions').append(button);
+      }
+    }
+    $('rows').append(card);
   }
-  $('rows').append(card);
- }
- $('count').textContent=n+' résultat(s) · Commission prévue sur les séjours confirmés affichés : '+commission+' DH';
- if(!n)$('rows').textContent='Aucune demande à afficher.';
+  $('count').textContent = count + ' demande(s)';
+  if (!count) $('rows').textContent = 'Aucune demande à afficher.';
 }
 async function act(cmd,r){
  if(running)return;running=true;$('rows').inert=true;$('msg').textContent='Mise à jour…';
@@ -67,18 +148,28 @@ async function act(cmd,r){
  try{
   let message='';
   if(r){
-   const a=await db.rpc('ims_trial_stay',{cmd,p:{id:r.id,reported:r.reported,received:r.received}});
+   const a=await db.rpc('ims_auberge_reservation',{cmd,p:{id:r.id,received:r.received}});
    if(a.error)throw a.error;
-   message=({stale:'Planning à actualiser. Réessayez dans quelques minutes.',full:'Plus de chambre disponible. Demande conservée.',changed:'Cette demande a changé. Vérifiez son statut.',dates:'Séjour terminé.'})[a.data.error]||'Décision enregistrée.';
+   message=({amount:'Vérifiez le montant reçu.',changed:'Cette demande a changé.',expired:'Cette option a expiré.'})[a.data.error]||'Décision reçue. Actualisez après la mise à jour du planning.';
   }
-  const x=await db.rpc('ims_trial_stay',{cmd:'list',p:{}});
+  const x=await db.rpc('ims_auberge_reservation',{cmd:'list',p:{archived:showArchives}});
   if(id!==seq)return;
   if(x.error)throw x.error;
-  rows=x.data;$('auth').hidden=true;$('controls').hidden=false;$('who').textContent='Farid · Réservations d’essai';draw();$('msg').textContent=message;
+  rows=x.data;$('auth').hidden=true;$('controls').hidden=false;$('who').textContent='Farid · Réservations du site';draw();$('msg').textContent=message;
   if(r)window.scrollTo(0,0);
  }catch(e){if(e.code==='42501')block('Accès réservé au compte de gestion.');$('msg').textContent='Mise à jour impossible. Vérifiez le compte et actualisez.'}
  finally{running=false;$('rows').inert=false}
 }
+$('archiveView').onclick=()=>{
+  if(running)return;
+  showArchives=!showArchives;
+  $('archiveView').setAttribute('aria-pressed',String(showArchives));
+  $('archiveView').textContent=showArchives?'Demandes actuelles':'Archives';
+  $('filter').value='all';
+  rows=[];
+  draw();
+  act();
+};
 $('refresh').onclick=()=>act();$('filter').onchange=draw;$('find').oninput=draw;
 $('login').onclick=async()=>{
  if(!db)return location.reload();

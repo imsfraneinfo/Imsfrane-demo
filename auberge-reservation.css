@@ -301,3 +301,5 @@
 @media (prefers-reduced-motion: reduce) {
   #aubergeReservation .reservation-wait-progress::after { animation: none; transform: translateX(82%); }
 }
+
+#aubergeReservation [dir=ltr] { text-align: start; }

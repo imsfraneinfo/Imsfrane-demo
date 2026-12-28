@@ -1,8 +1,10 @@
 (function(){
 const root=document.getElementById('bookingNew');if(!root)return;
 const t=JSON.parse(document.getElementById('bookingWords').textContent),form=document.getElementById('bookingForm');
-const $=id=>document.getElementById(id),today=new Date();
-const date=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');$('arrival').min=date;$('departure').min=date;
+const $=id=>document.getElementById(id), pricing=window.ImsStay;
+const date=pricing.todayInMorocco();
+$('arrival').min=date;
+$('departure').min=date;
 const arabic = document.documentElement.lang === 'ar';
 const currency = arabic ? ' درهم' : document.documentElement.lang === 'fr' ? ' DH' : ' MAD';
 const groupConflictMessages = {
@@ -16,6 +18,10 @@ const services=JSON.parse(document.getElementById('bookingServices').textContent
 const raftingIds = new Set(['raft12', 'raft30', 'raft50', 'raft4']);
 const totalLabel = $('bookingTotalLabel');
 const totalCaption = totalLabel.textContent;
+const childFields = [$('children'), $('youngChildren')];
+const outsideSeason = $('raftingOutsideSeason');
+const contactRafting = outsideSeason.querySelector('a');
+const contactRaftingUrl = new URL(contactRafting.href);
 function calculate(){
  const stay = $('stay').value;
  const hasStay = stay !== 'none';
@@ -24,20 +30,33 @@ function calculate(){
  departure.disabled = !hasStay;
  departure.closest('label').style.display = hasStay ? '' : 'none';
  const people=Number($('guests').value)||1,start=$('arrival').value,end=hasStay?departure.value:'';
- const nights=start&&end?Math.round((Date.parse(end)-Date.parse(start))/86400000):0;
+ const nights=start&&end?pricing.nightsBetween(start,end):0;
  const lines=[];let total=0,quotes=false;
- const giteRate = stay === 'gite250' ? 250 : stay === 'gite350' ? 350 : 0;
- const childrenInput = $('children');
- $('children-field').hidden = !giteRate;
- childrenInput.disabled = !giteRate;
- childrenInput.required = Boolean(giteRate);
- childrenInput.max = people;
- const children = giteRate ? childrenInput.valueAsNumber : 0;
- const adults = people - children;
+ const board = stay === 'gite250' ? 'half' : stay === 'gite350' ? 'full' : null;
+ const giteRate = pricing.rates[board];
+ for (const [index, input] of childFields.entries()) {
+   input.closest('label').hidden = !board;
+   input.disabled = !board;
+   input.required = Boolean(board);
+   input.max = Math.max(0, people - 1 - (childFields[1 - index].valueAsNumber || 0));
+ }
+ const children = board ? childFields[0].valueAsNumber : 0;
+ const youngChildren = board ? childFields[1].valueAsNumber : 0;
+ const adults = people - children - youngChildren;
  const limit=stay==='house'?4:stay==='apartment2'?7:stay==='none'?60:30;
  $('guests').max=limit;
- const selectedServices = [...form.querySelectorAll('[data-service]:checked')]
+ const selected = [...form.querySelectorAll('[data-service]:checked')]
    .map(input => services.find(service => service.id === input.value));
+ const raftingExcluded = Boolean(start) && !pricing.raftingInSeason(start);
+ const selectedRafting = selected.find(service => raftingIds.has(service.id));
+ const selectedServices = selected.filter(service => !raftingExcluded || !raftingIds.has(service.id));
+ const raftingWasChosen = Boolean(selectedRafting);
+ outsideSeason.hidden = !(raftingExcluded && raftingWasChosen);
+ if (!outsideSeason.hidden) {
+   contactRaftingUrl.searchParams.set('date', start);
+   contactRaftingUrl.searchParams.set('people', people);
+   contactRafting.href = contactRaftingUrl.href;
+ }
  const minGuests = Math.max(1, ...selectedServices.map(service => service.minGuests || 1));
  const groupConflict = minGuests > limit;
  $('guests').min = groupConflict ? 1 : minGuests;
@@ -64,13 +83,15 @@ function calculate(){
   const label=$('stay').selectedOptions[0].textContent.split(' · ')[0];
   add(label,rate*Math.max(nights,1),rate+' × '+Math.max(nights,1)+' '+t[33]);
  }
- if (accommodationFits && giteRate && childrenInput.validity.valid) {
+ const accommodationReady = accommodationFits && (!board || childFields.every(input => input.validity.valid));
+ if (accommodationReady && board) {
   const childRate = giteRate / 2;
   const rates = [];
   if (adults) rates.push(adults + ' × ' + giteRate);
   if (children) rates.push(children + ' × ' + childRate);
+  if (youngChildren) rates.push(youngChildren + ' × 0');
   const detail = '(' + rates.join(' + ') + ') × ' + nights + ' ' + t[33];
-  add(t[stay === 'gite250' ? 21 : 23], (adults * giteRate + children * childRate) * nights, detail);
+  add(t[stay === 'gite250' ? 21 : 23], pricing.total(board,nights,adults,children+youngChildren,youngChildren), detail);
  }
  if(accommodationFits&&stay==='weekend')add(t[25],null,t[26]);
  selectedServices.forEach(a=>{if(people < (a.minGuests || 1) || (a.minGuests || 1) > limit)return;const qty = a.unit === 'person' ? people : (quadQuantities[a.id] ?? 1); if (!qty) return;const needsQuote = a.price === null || (a.maxGuests && people > a.maxGuests); add(a.name,needsQuote?null:a.price*qty,needsQuote?t[30]:a.price+' × '+qty);});
@@ -85,22 +106,28 @@ function calculate(){
    $('summaryList').append(notice);
  }
  const waitingForDates = hasStay && !(start >= date && nights >= 1 && nights <= 45);
- const showAmount = !waitingForDates || lines.length > 0;
- $('emptySummary').hidden = waitingForDates || lines.length > 0 || campingTooSmall || groupConflict;
+ const showAmount = !(waitingForDates || !outsideSeason.hidden) || lines.length > 0;
+ $('emptySummary').hidden = waitingForDates || lines.length > 0 || campingTooSmall || groupConflict || !outsideSeason.hidden;
  totalLabel.textContent = waitingForDates ? totalLabel.dataset.subtotal : totalCaption;
  totalLabel.hidden = !showAmount;
  $('total').hidden = !showAmount;
  $('total').textContent = quotes && total === 0 ? t[30] : total.toLocaleString() + currency;
  $('bookingTotalPending').hidden = !waitingForDates;
  $('quoteNote').hidden = !quotes;
- $('campNote').hidden=!form.querySelector('[value="camping"]:checked');$('raftNote').hidden=!form.querySelector('[value^="raft"]:checked');
- syncBookingLanguageLinks(stay, people, children, start, end, selectedServices, quadQuantities);
- return {people,children,nights,lines,total,quotes,stay};
+ $('campNote').hidden=!form.querySelector('[value="camping"]:checked');
+ $('raftNote').hidden=!raftingWasChosen || raftingExcluded;
+ for (const button of form.querySelectorAll('button[type="submit"]')) {
+   button.hidden = !outsideSeason.hidden && !lines.length;
+   if (form.getAttribute('aria-busy') !== 'true') button.disabled = button.hidden;
+ }
+ syncBookingLanguageLinks(stay, people, children, youngChildren, start, end, selected, quadQuantities);
+ return {people,children,youngChildren,nights,lines,total,quotes,stay};
 }
-function syncBookingLanguageLinks(stay, people, children, arrival, departure, selectedServices, quantities) {
+function syncBookingLanguageLinks(stay, people, children, youngChildren, arrival, departure, selectedServices, quantities) {
  const bookingState = new URLSearchParams();
  if (Number.isInteger(people) && people >= 1 && people <= 60) bookingState.set('guests', people);
  if (Number.isInteger(children) && children > 0 && children <= people) bookingState.set('children', children);
+ if (Number.isInteger(youngChildren) && youngChildren > 0 && youngChildren <= people) bookingState.set('youngChildren', youngChildren);
  if (stay !== 'none') bookingState.set('stay', stay);
  if (arrival) bookingState.set('arrival', arrival);
  if (departure) bookingState.set('departure', departure);
@@ -138,7 +165,10 @@ form.addEventListener('submit',e=>{
  if(!c.lines.length){$('bookingError').textContent=t[36];return;}
  if(c.stay!=='none'&&(!Number.isInteger(c.nights)||c.nights<1||c.nights>45)){$('bookingError').textContent=t[37];return;}
  if($('arrival').value<date){$('arrival').focus();return;}
- const childCount = c.children ? [$('children-field').textContent.trim()+': '+c.children] : [];
+ const childCount = childFields.flatMap((input,index)=>{
+   const count=index===0?c.children:c.youngChildren;
+   return count?[input.closest('label').textContent.trim()+': '+count]:[];
+ });
  const msg=[(arabic ? 'مسفران · ' : 'IMSFRANE · ')+t[6],t[10]+': '+$('name').value,t[11]+': '+$('phone').value,t[12]+': '+$('email').value,t[8]+': '+$('arrival').value,t[9]+': '+(c.stay==='none'?'':$('departure').value),t[7]+': '+c.people,...childCount,'',t[56]+':',...c.lines.map(a=>'- '+a.name+' | '+a.detail+' | '+(a.amount===null?t[30]:a.amount+currency)),'',t[28]+': '+(c.quotes&&c.total===0?t[30]:c.total+currency+(c.quotes?' + '+t[40]:'')),t[13]+': '+$('notes').value,t[35]].join('\n');
  if(e.submitter?.dataset.channel==='email'){
  window.ImsEnquiry.send(form,{kind:'booking',name:$('name').value.trim(),email:$('email').value.trim(),subject:t[6],message:msg},$('bookingSendStatus'),e.submitter);
@@ -156,6 +186,10 @@ if (Number.isInteger(selectedGuests) && selectedGuests >= 1 && selectedGuests <=
 const selectedChildren = Number(selection.get('children'));
 if (Number.isInteger(selectedChildren) && selectedChildren >= 0 && selectedChildren <= Number($('guests').value)) {
   $('children').value = selectedChildren;
+}
+const selectedYoungChildren = Number(selection.get('youngChildren'));
+if (Number.isInteger(selectedYoungChildren) && selectedYoungChildren >= 0 && selectedYoungChildren <= Number($('guests').value)) {
+  $('youngChildren').value = selectedYoungChildren;
 }
 const selectedStay = selection.get('stay');
 if (Array.from($('stay').options).some(option => option.value === selectedStay)) {

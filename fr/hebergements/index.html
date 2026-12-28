@@ -145,63 +145,7 @@ main.demo-rebuilt-page form button{background:#787b7a;color:#042617;border:0;pad
 <!-- =====================================================
          NAVIGATION
          ===================================================== -->
-<main class="stay-main" dir="ltr" id="mainContent"><div class="stay-wrap"><div class="stay-intro"><span class="stay-eyebrow">Hébergement · IMSFRANE</span><h1>Choisissez votre séjour</h1></div>
-<style>
-#atlas-find{box-sizing:border-box;max-width:1080px;margin:20px auto 26px;padding:22px 24px;background:#103c33;color:#fff;border-radius:20px;box-shadow:0 8px 24px #103c331c;text-align:left;font:500 15px/1.45 system-ui,sans-serif}
-#atlas-find *{box-sizing:border-box}
-#atlas-find h2{font:600 clamp(22px,3vw,30px)/1.2 Georgia,serif;color:#fff;margin:0 0 14px;text-align:left}
-#atlas-find .af-fields{display:grid;grid-template-columns:1.35fr 1.35fr .8fr .8fr 1.3fr;gap:10px;align-items:end}
-#atlas-find label{display:block;font:600 13px/1.4 system-ui;color:white;min-width:0}
-#atlas-find input,#atlas-find select,#atlas-find button{display:block;background:white;border:0;color:#163f35;border-radius:10px;font:500 16px system-ui;width:100%;min-width:0;height:48px;padding:0 10px;margin:6px 0 0}
-#atlas-find input{appearance:none}
-#atlas-find button{background:#f6cf81;font-weight:750;cursor:pointer}
-#atlas-find .af-track {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  grid-column: -2 / -1;
-  min-height: 48px;
-  padding: 0 8px;
-  border-radius: 10px;
-  background: #eaf1e9;
-  color: #17392c;
-  font: 750 16px system-ui,sans-serif;
-  text-align: center;
-  text-decoration: none;
-}
-#atlas-find .af-track:hover { background: #dbe8dc; }
-@media(max-width:840px){#atlas-find{padding:17px 14px;margin:16px auto;width:96%}#atlas-find .af-fields{grid-template-columns:1fr 1fr}#atlas-find button,#atlas-find .af-track{grid-column:1/-1}#atlas-find input{font-size:14px;padding:0 6px}}
-</style>
-<form id="atlas-find" method="get" action="/Imsfrane-demo/auberge/">
-<h2>Trouver une chambre au gîte</h2>
-<input type="hidden" name="find" value="gite">
-<div class="af-fields">
-<label>Adultes<select name="adults"></select></label>
-<label>Enfants (moins de 13 ans)<select name="kids"></select></label>
-<label>Arrivée<input required type="date" name="start"></label>
-<label>Départ<input required type="date" name="end"></label>
-<button type="submit">Voir les disponibilités</button>
-<a class="af-track" href="/Imsfrane-demo/auberge/?demo=250">Suivre ma demande</a>
-</div>
-</form>
-<script>
-(()=>{
- const f=document.getElementById('atlas-find'),{start:a,end:d,adults:n,kids:k}=f.elements;
- const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca'}).format(new Date()),next=v=>new Date(Date.parse(v)+86400000).toISOString().slice(0,10);
- for(let i=0;i<=28;i++){if(i)n.add(new Option(i,i));if(i<28)k.add(new Option(i,i))}
- const params=new URLSearchParams((f.target==='_parent'?window.parent:window).location.search);
- a.min=day;a.value=params.get('start')||day;
- if(!a.value||a.value<a.min)a.value=day;
- d.min=next(a.value);d.value=params.get('end')||d.min;
- if(!d.value||d.value<d.min)d.value=d.min;
- n.value=params.get('adults')||'2';if(!n.value)n.value='2';
- k.value=params.get('kids')||'0';if(!k.value)k.value='0';
- a.onchange=()=>{if(a.value){d.min=next(a.value);if(d.value<=a.value)d.value=d.min}};
- n.onchange=()=>{if(+k.value+ +n.value>28)k.value=28-n.value;for(const o of k.options)o.disabled=+o.value+ +n.value>28};
- n.onchange();
-})();
-</script>
-<div class="stay-grid"><article class="stay-card"><img alt="Maison à louer" src="/Imsfrane-demo/images/apartment/balcony.webp"/><div class="stay-card-body"><h2>Maison à louer</h2><p class="stay-rate"><strong>250 ou 300 DH / nuit</strong></p><a class="stay-button" href="/Imsfrane-demo/maison/">Voir la maison</a></div></article><article class="stay-card"><img alt="Notre gîte" loading="lazy" src="/Imsfrane-demo/images/gite-atlas/exterior.webp"/><div class="stay-card-body"><h2>Notre gîte</h2><p><strong>250 DH / adulte / nuit</strong></p><p>dîner et petit-déjeuner inclus</p><a class="stay-button" href="/Imsfrane-demo/auberge/">Découvrir</a></div></article></div></div><section aria-labelledby="enquiryTitle" class="embedded-enquiry"><form aria-labelledby="enquiryTitle" class="contact-form" id="contactForm"><div class="enquiry-intro"><h2 id="enquiryTitle">Envoyer une demande</h2><p>Choisissez un sujet et indiquez-nous ce que vous aimeriez faire à Imsfrane.</p></div>
+<main class="stay-main" dir="ltr" id="mainContent"><div class="stay-wrap"><div class="stay-intro"><span class="stay-eyebrow">Hébergement · IMSFRANE</span><h1>Choisissez votre séjour</h1></div><div class="stay-grid"><article class="stay-card"><img alt="Maison à louer" src="/Imsfrane-demo/images/optimized/apartment-720.webp" srcset="/Imsfrane-demo/images/optimized/apartment-384.webp 384w, /Imsfrane-demo/images/optimized/apartment-720.webp 720w" sizes="(max-width: 720px) 94vw, 520px"/><div class="stay-card-body"><h2>Maison à louer</h2><p class="stay-rate"><strong>250 ou 300 DH / nuit</strong></p><a class="stay-button" href="/Imsfrane-demo/maison/">Voir la maison</a></div></article><article class="stay-card"><img alt="Notre gîte" loading="lazy" src="/Imsfrane-demo/images/optimized/auberge-720.webp" srcset="/Imsfrane-demo/images/optimized/auberge-384.webp 384w, /Imsfrane-demo/images/optimized/auberge-720.webp 720w" sizes="(max-width: 720px) 94vw, 520px"/><div class="stay-card-body"><h2>Notre gîte</h2><p><strong>250 DH / personne / nuit</strong></p><p>dîner et petit-déjeuner inclus</p><a class="stay-button" href="/Imsfrane-demo/auberge/">Découvrir</a></div></article></div></div><section aria-labelledby="enquiryTitle" class="embedded-enquiry"><form aria-labelledby="enquiryTitle" class="contact-form" id="contactForm"><div class="enquiry-intro"><h2 id="enquiryTitle">Envoyer une demande</h2><p>Choisissez un sujet et indiquez-nous ce que vous aimeriez faire à Imsfrane.</p></div>
 <div class="contact-field">
 <label for="contactName">
 <i class="fa-solid fa-user"></i>
@@ -298,7 +242,7 @@ main.demo-rebuilt-page form button{background:#787b7a;color:#042617;border:0;pad
 </div></footer>
 <a aria-label="Contacter sur WhatsApp" class="floating-whatsapp" href="https://wa.me/212667772551" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" class="ims-inline-social" fill="currentColor" focusable="false" height="24" style="display:inline-block;flex-shrink:0;vertical-align:middle" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.4 14.7l-.4-.3-2.3.6.6-2.2-.3-.5A8 8 0 0 1 12 4z"></path><path d="M8.1 6.8c-.4 0-1.1.7-1.1 1.8 0 2.4 3.3 6.1 6.5 7.3 1.6.6 3.1-.2 3.5-1.5.1-.4-.1-.6-.5-.8l-1.9-.9c-.3-.1-.5 0-.7.3l-.7.9c-.2.2-.4.2-.7.1-1.3-.6-2.5-1.6-3.2-2.9-.2-.3-.1-.4.1-.6l.6-.8c.2-.2.2-.4.1-.7l-.9-2c-.2-.3-.4-.3-1.1-.2z"></path></svg><span class="editable" data-cms-text="hebergement-t151">WhatsApp</span></a>
 <button aria-label="Retour en haut" class="back-to-top" id="backToTop" type="button"><svg aria-hidden="true" class="ims-inline-social" fill="currentColor" focusable="false" height="24" style="display:inline-block;flex-shrink:0;vertical-align:middle" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m5 15 7-7 7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></button>
-<script defer="" src="/Imsfrane-demo/js/core.min.js"></script><script defer="" src="/Imsfrane-demo/navigation-pro.js?demo=mirror-paths-v3&demo=mirror-paths-v4"></script><script defer="" src="/Imsfrane-demo/accommodation-menu.js?v=4"></script><script>(function () {
+<script defer="" src="/Imsfrane-demo/js/core.min.js"></script><script defer="" src="/Imsfrane-demo/navigation-pro.js?demo=mirror-paths-v3"></script><script defer="" src="/Imsfrane-demo/accommodation-menu.js?v=4"></script><script>(function () {
   var frame = document.getElementById('apartmentExperienceFrame');
   if (!frame) return;
   var observer;
@@ -458,4 +402,4 @@ main.demo-rebuilt-page form button{background:#787b7a;color:#042617;border:0;pad
   frame.addEventListener('load', attach);
   if (frame.contentDocument && frame.contentDocument.readyState === 'complete') attach();
 })();
-</script><script defer="" src="/Imsfrane-demo/website-enquiry.js?v=1"></script><script defer="" src="/Imsfrane-demo/footer-pro.js?v=1"></script><script defer="" src="/Imsfrane-demo/website-enquiry.js?v=1"></script></body></html>
+</script><script defer="" src="/Imsfrane-demo/website-enquiry.js?v=availability-20261228"></script><script defer="" src="/Imsfrane-demo/footer-pro.js?v=1"></script></body></html>

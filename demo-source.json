@@ -1,7 +1,7 @@
 {
-  "official_commit": "b9b05d4c9443b99772cfe60d543da040fcb02f74",
+  "official_commit": "61ed016d76bde28e00f4323068ddbd1e3316f901",
   "changes": [
-    "official snapshot with demo hosting paths, noindex, accommodation routes and canyoning"
+    "booking and site audit repair candidate"
   ],
   "locales": [
     "fr",

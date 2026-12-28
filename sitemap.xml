@@ -7,7 +7,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://imsfraneinfo.github.io/Imsfrane-demo/es/" />
     <xhtml:link rel="alternate" hreflang="ar" href="https://imsfraneinfo.github.io/Imsfrane-demo/ar/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/" />
   </url>
   <url>
     <loc>https://imsfraneinfo.github.io/Imsfrane-demo/en/</loc>
@@ -16,7 +16,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://imsfraneinfo.github.io/Imsfrane-demo/es/" />
     <xhtml:link rel="alternate" hreflang="ar" href="https://imsfraneinfo.github.io/Imsfrane-demo/ar/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/" />
   </url>
   <url>
     <loc>https://imsfraneinfo.github.io/Imsfrane-demo/ar/</loc>
@@ -25,7 +25,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://imsfraneinfo.github.io/Imsfrane-demo/es/" />
     <xhtml:link rel="alternate" hreflang="ar" href="https://imsfraneinfo.github.io/Imsfrane-demo/ar/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/" />
   </url>
   <url>
     <loc>https://imsfraneinfo.github.io/Imsfrane-demo/es/</loc>
@@ -34,7 +34,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://imsfraneinfo.github.io/Imsfrane-demo/es/" />
     <xhtml:link rel="alternate" hreflang="ar" href="https://imsfraneinfo.github.io/Imsfrane-demo/ar/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/" />
   </url>
   <url>
     <loc>https://imsfraneinfo.github.io/Imsfrane-demo/fr/about/</loc>
@@ -1343,5 +1343,13 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://imsfraneinfo.github.io/Imsfrane-demo/es/canyoning/" />
     <xhtml:link rel="alternate" hreflang="ar" href="https://imsfraneinfo.github.io/Imsfrane-demo/ar/canyoning/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/fr/canyoning/" />
+  </url>
+  <url>
+    <loc>https://imsfraneinfo.github.io/Imsfrane-demo/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://imsfraneinfo.github.io/Imsfrane-demo/fr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://imsfraneinfo.github.io/Imsfrane-demo/en/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://imsfraneinfo.github.io/Imsfrane-demo/ar/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://imsfraneinfo.github.io/Imsfrane-demo/es/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://imsfraneinfo.github.io/Imsfrane-demo/" />
   </url>
 </urlset>

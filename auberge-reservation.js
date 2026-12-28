@@ -1,17 +1,22 @@
 (() => {
   const dialog = document.getElementById('aubergeReservation');
   if (!dialog || typeof dialog.showModal !== 'function') return;
+  const t = window.ImsAubergeText;
+  const pricing = window.ImsStay;
+  const language = document.documentElement.lang;
+  const preview = location.hostname === 'imsfraneinfo.github.io';
   const content = dialog.querySelector('[data-reservation-content]');
   const status = dialog.querySelector('[role="status"]');
   const title = dialog.querySelector('h2');
   const endpoint = 'https://ktrcrfoywokuuwzwnqsu.supabase.co/rest/v1/rpc/ims_auberge_reservation';
   const bookingApi = 'https://ktrcrfoywokuuwzwnqsu.supabase.co/functions/v1/auberge-booking';
   const key = 'sb_publishable_GS2PtVM4vBv7epvV6aZSpA_XQyD9bCj';
-  const storageKey = 'ims-auberge-reservation';
+  const storageKey = preview ? 'ims-auberge-demo-reservation' : 'ims-auberge-reservation';
+  const previewRecords = new Map();
   const whatsappNumber = '212667772551';
   const whatsappDisplay = '+212 667 772 551';
-  const money = amount => new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 2}).format(amount) + ' DH';
-  const format = date => date.split('-').reverse().join('/');
+  const money = amount => new Intl.NumberFormat(language, {style:'currency',currency:'MAD',maximumFractionDigits:2}).format(amount);
+  const format = date => new Intl.DateTimeFormat(language, {dateStyle:'short',timeZone:'UTC'}).format(new Date(date));
   let ticket;
   let timer;
   let current = 0;
@@ -44,6 +49,20 @@
   }
 
   async function request(cmd, data) {
+    if (preview) {
+      if (cmd === 'submit') {
+        const nights = pricing.nightsBetween(data.arrival, data.departure);
+        const total = pricing.total(data.board, nights, data.adults, data.children, data.young_children);
+        previewRecords.set(data.ticket, {
+          id: data.ticket, state: 'held', arrival: data.arrival, departure: data.departure,
+          board: data.board, total, advance: Math.min(total, Math.max(300, nights * (data.adults * 25 + (data.children - data.young_children) * 10))),
+          expires_at: new Date(Date.now() + 3600000).toISOString(), holder: 'DEMO', rib: 'DEMO',
+        });
+      }
+      const record = previewRecords.get(data.ticket);
+      if (!record) throw new Error('unknown');
+      return record;
+    }
     const response = await fetchWithDeadline(endpoint, {
       method: 'POST',
       headers: {apikey: key, 'Content-Type': 'application/json'},
@@ -72,18 +91,18 @@
     anchor.target = '_blank';
     anchor.rel = 'noopener noreferrer';
     anchor.href = 'https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent(text);
+    if (preview) anchor.addEventListener('click', event => { event.preventDefault(); status.textContent = t.preview; });
     return anchor;
   }
 
   function contactWithoutTransfer(ref = '') {
-    const text = 'Bonjour, je souhaite échanger avec le gîte au sujet d’un séjour' + (ref ? ' (' + ref + ')' : '') + ' avant de faire un virement.';
-    return whatsapp('Contacter le gîte sans faire de virement', text);
+    const text = t.beforeTransfer + (ref ? ' · ' + ref : '');
+    return whatsapp(t.beforeTransfer, text);
   }
 
   function receipt(ref, uploaded = false) {
-    const link = whatsapp(uploaded ? 'Prévenir le gîte sur WhatsApp' : 'Envoyer mon reçu sur WhatsApp',
-      uploaded ? 'Bonjour, je viens de déposer le reçu du virement pour ma demande ' + ref + '. Merci de vérifier sa réception.'
-        : 'Bonjour, voici le reçu du virement de mon acompte pour la réservation ' + ref + '.');
+    const label = uploaded ? t.notifyReceipt : t.sendReceipt;
+    const link = whatsapp(label, t.receipt + ' · ' + ref);
     link.classList.add('reservation-whatsapp');
     link.append(element('small', whatsappDisplay));
     return link;
@@ -100,19 +119,19 @@
     value.className = 'reservation-rib';
     const account = element('span', record.rib);
     value.append(account);
-    addCopy(value, account, record.rib.replace(/\s/g, ''), 'Copier le RIB');
+    addCopy(value, account, record.rib.replace(/\s/g, ''), t.copyBank);
     const holder = document.createElement('dd');
     holder.className = 'reservation-rib';
     const holderName = element('span', record.holder);
     holder.append(holderName);
-    addCopy(holder, holderName, record.holder, 'Copier le nom');
-    bank.replaceChildren(element('dt', 'Titulaire'), holder, element('dt', 'RIB'), value);
+    addCopy(holder, holderName, record.holder, t.copyName);
+    bank.replaceChildren(element('dt', t.holder), holder, element('dt', 'RIB'), value);
     const amountHeader = document.createElement('div');
     amountHeader.className = 'reservation-amount-header';
-    amountHeader.append(element('span', 'Acompte à virer'), amount);
+    amountHeader.append(element('span', t.advance), amount);
     const breakdown = document.createElement('dl');
     breakdown.className = 'reservation-breakdown';
-    for (const [label, price] of [['Total du séjour', record.total], ['Solde au gîte', record.total - record.advance]]) {
+    for (const [label, price] of [[t.total, record.total], [t.balance, record.total - record.advance]]) {
       const line = document.createElement('div');
       line.append(element('dt', label), element('dd', money(price)));
       breakdown.append(line);
@@ -126,7 +145,7 @@
     const action = button(label, async () => {
       try {
         await navigator.clipboard.writeText(text);
-        action.textContent = 'Copié';
+        action.textContent = t.copied;
       } catch {
         const selection = window.getSelection();
         if (!selection) return;
@@ -143,22 +162,22 @@
   function receiptUpload(version) {
     const form = document.createElement('form');
     form.className = 'reservation-receipt';
-    const label = element('label', 'Reçu du virement');
+    const label = element('label', t.receipt);
     const file = document.createElement('input');
     Object.assign(file, {type: 'file', name: 'receipt', accept: 'image/jpeg,image/png,application/pdf', required: true});
     const picker = document.createElement('span');
     picker.className = 'reservation-file-picker';
-    const chosenFile = element('span', 'Choisir une photo ou un PDF');
+    const chosenFile = element('span', t.chooseFile);
     chosenFile.setAttribute('aria-hidden', 'true');
     picker.append(chosenFile, file);
     label.append(picker);
     file.addEventListener('change', () => {
-      chosenFile.textContent = file.files[0]?.name || 'Choisir une photo ou un PDF';
+      chosenFile.textContent = file.files[0]?.name || t.chooseFile;
     });
-    const submit = element('button', 'Déposer le reçu');
+    const submit = element('button', t.upload);
     submit.className = 'reservation-action';
     submit.type = 'submit';
-    const hint = element('small', 'JPG, PNG ou PDF · 5 Mo maximum');
+    const hint = element('small', t.fileLimit);
     hint.id = 'aubergeReceiptHint';
     file.setAttribute('aria-describedby', hint.id);
     form.append(label, hint, submit);
@@ -166,21 +185,27 @@
       event.preventDefault();
       const selection = file.files[0];
       if (!selection || selection.size > 5 * 1024 * 1024) {
-        status.textContent = 'Sélectionnez un reçu de 5 Mo maximum.';
+        status.textContent = t.fileError;
         return;
       }
       clearTimeout(timer);
       submit.disabled = true;
-      status.textContent = 'Envoi du reçu…';
+      status.textContent = t.uploading;
       const data = new FormData(form);
       data.set('ticket', ticket);
       try {
+        if (preview) {
+          Object.assign(previewRecords.get(ticket), {state:'review', has_receipt:true});
+          file.value = '';
+          await fetchStatus(version);
+          return;
+        }
         const response = await fetchWithDeadline(bookingApi, {method:'POST', body:data}, 30000);
         if (!response.ok) throw new Error('upload');
         file.value = '';
         await fetchStatus(version);
       } catch {
-        if (current === version) status.textContent = 'Le reçu n’a pas été enregistré. Réessayez ou contactez le gîte sur WhatsApp.';
+        if (current === version) status.textContent = t.uploadFailed;
       } finally {
         submit.disabled = false;
       }
@@ -200,7 +225,7 @@
     clearTimeout(timer);
     current++;
     status.textContent = '';
-    title.textContent = 'Réserver votre séjour';
+    title.textContent = t.title;
     content.replaceChildren();
     if (!dialog.open) dialog.showModal();
     return current;
@@ -219,15 +244,16 @@
     }
     content.replaceChildren();
     status.textContent = '';
-    title.textContent = 'Réserver votre séjour';
+    title.textContent = t.title;
     const state = record.state;
     const ref = reference(record);
     const referenceLine = element('p', ref);
     referenceLine.className = 'reservation-reference';
     content.append(referenceLine);
+    if (preview) content.append(element('p', t.preview));
     if (state === 'queued') {
-      title.textContent = 'Un instant, s’il vous plaît';
-      status.textContent = 'Vérification de votre séjour en cours';
+      title.textContent = t.waiting;
+      status.textContent = t.checking;
       const waiting = document.createElement('section');
       waiting.className = 'reservation-wait';
       const progress = document.createElement('div');
@@ -235,13 +261,13 @@
       progress.setAttribute('aria-hidden', 'true');
       const steps = document.createElement('ol');
       steps.className = 'reservation-wait-steps';
-      steps.setAttribute('aria-label', 'Étapes de la réservation');
-      const checking = element('li', 'Vérification');
+      steps.setAttribute('aria-label', t.details);
+      const checking = element('li', t.check);
       checking.setAttribute('aria-current', 'step');
-      steps.append(checking, element('li', 'Virement'));
+      steps.append(checking, element('li', t.transfer));
       waiting.append(steps, progress,
-        element('strong', 'Restez sur cette page'),
-        element('p', 'Le montant de l’acompte et le RIB s’afficheront automatiquement. Cela peut prendre environ une minute.'),
+        element('strong', t.stayHere),
+        element('p', t.paymentWait),
         referenceLine);
       content.append(waiting);
       poll(version);
@@ -249,26 +275,26 @@
     }
     if (['unavailable', 'declined', 'expired'].includes(state)) {
       status.textContent = {
-        unavailable: 'Cette option n’a pas pu être enregistrée. Vérifiez les chambres disponibles ou contactez-nous.',
-        declined: 'La demande a été clôturée. Contactez-nous si vous avez déjà fait un virement.',
-        expired: 'Votre option a expiré. Contactez-nous si vous avez déjà fait un virement.',
+        unavailable: t.cannotHold,
+        declined: t.closed,
+        expired: t.expired,
       }[state];
-      content.append(whatsapp('Contacter le gîte', 'Bonjour, je souhaite de l’aide pour ma demande ' + ref + '.'));
+      content.append(whatsapp(t.contact, t.subject + ' · ' + ref));
       return;
     }
-    content.append(element('p', 'Séjour du ' + format(record.arrival) + ' au ' + format(record.departure)));
+    content.append(element('p', t[record.board || 'half'] + ' · ' + format(record.arrival) + ' → ' + format(record.departure)));
     if (state === 'held') {
-      title.textContent = 'Moyen de paiement';
+      title.textContent = t.payment;
       if (!record.holder || !record.rib) {
-        status.textContent = 'Votre option est enregistrée. Contactez-nous pour connaître les modalités de paiement.';
-        content.append(whatsapp('Contacter le gîte', 'Bonjour, au sujet de mon option ' + ref + '.'));
+        status.textContent = t.missingBank;
+        content.append(whatsapp(t.contact, t.subject + ' · ' + ref));
       } else {
-        status.textContent = 'Votre séjour est en option';
-        const expiry = new Intl.DateTimeFormat('fr-FR', {
+        status.textContent = t.held;
+        const expiry = new Intl.DateTimeFormat(language, {
           dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Casablanca',
         }).format(new Date(record.expires_at));
-        const instruction = element('p', 'Après le virement, déposez votre reçu ci-dessous.');
-        const deadline = element('p', 'Option valable jusqu’au ' + expiry + ' (heure du Maroc).');
+        const instruction = element('p', t.uploadAfter);
+        const deadline = element('p', t.deadline + ' ' + expiry + ' (' + t.maTime + ')');
         deadline.className = 'reservation-deadline';
         content.append(paymentDetails(record), deadline, instruction, receiptUpload(version),
           contactWithoutTransfer(ref));
@@ -278,25 +304,25 @@
       return;
     }
     if (state === 'confirmed') {
-      status.textContent = 'Votre réservation est confirmée.';
+      status.textContent = t.confirmed;
       return;
     }
-    status.textContent = state === 'review' ? 'Virement à vérifier · Envoyez le reçu au gîte.'
-      : 'Le gîte est en train de traiter votre demande.';
+    status.textContent = state === 'review' ? t.review
+      : t.processing;
     if (state === 'review' && !record.has_receipt) {
       if (record.rib && record.holder && Date.parse(record.expires_at) > Date.now()) {
-        const details = button('Voir les coordonnées du virement', () => {
+        const details = button(t.paymentDetails, () => {
           if (Date.parse(record.expires_at) <= Date.now()) {
             details.remove();
             return;
           }
           clearTimeout(timer);
-          const until = new Intl.DateTimeFormat('fr-FR', {
+          const until = new Intl.DateTimeFormat(language, {
             dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Casablanca',
           }).format(new Date(record.expires_at));
           details.replaceWith(paymentDetails(record),
-            element('p', 'Coordonnées affichées jusqu’au ' + until + ' (heure du Maroc).'));
-          title.textContent = 'Moyen de paiement';
+            element('p', t.detailsUntil + ' ' + until + ' (' + t.maTime + ')'));
+          title.textContent = t.payment;
           poll(version, Math.max(1000, Date.parse(record.expires_at) - Date.now()));
         });
         content.append(details);
@@ -304,7 +330,7 @@
       content.append(receiptUpload(version));
     }
     if (state === 'review' && !record.has_receipt) content.append(contactWithoutTransfer(ref));
-    if (record.has_receipt) status.textContent = 'Reçu enregistré · Virement à vérifier';
+    if (record.has_receipt) status.textContent = t.receiptSaved;
     content.append(receipt(ref, record.has_receipt));
     poll(version, 15000);
   }
@@ -316,31 +342,31 @@
       render(result, version);
       return result;
     } catch (error) {
-      status.textContent = error.message === 'unknown' ? 'Aucune demande retrouvée sur cet appareil.'
-        : 'Suivi indisponible. Vous pouvez réessayer.';
-      content.replaceChildren(button('Réessayer', () => fetchStatus(version)));
+      status.textContent = error.message === 'unknown' ? t.unknown
+        : t.statusError;
+      content.replaceChildren(button(t.retry, () => fetchStatus(version)));
       return null;
     }
   }
 
   function identity(version, selection, rooms) {
-    status.textContent = 'Votre séjour est disponible';
-    const nights = (Date.parse(selection.departure) - Date.parse(selection.arrival)) / 86400000;
+    status.textContent = t.available;
+    const nights = pricing.nightsBetween(selection.arrival, selection.departure);
     const form = document.createElement('form');
     form.className = 'reservation-identity';
     const name = document.createElement('input');
     Object.assign(name, {autocomplete: 'name', required: true, minLength: 2, maxLength: 90, type: 'text'});
     const phone = document.createElement('input');
-    Object.assign(phone, {autocomplete: 'tel', required: true, maxLength: 30, type: 'tel', inputMode: 'tel'});
-    const nameLabel = element('label', 'Nom complet');
+    Object.assign(phone, {autocomplete: 'tel', required: true, maxLength: 30, type: 'tel', inputMode: 'tel', dir:'ltr'});
+    const nameLabel = element('label', t.name);
     nameLabel.append(name);
-    const phoneLabel = element('label', 'Téléphone / WhatsApp');
+    const phoneLabel = element('label', t.phone);
     phoneLabel.append(phone);
     const city = document.createElement('input');
     Object.assign(city, {autocomplete:'address-level2', required:true, maxLength:100, type:'text'});
-    const cityLabel = element('label', 'Ville');
+    const cityLabel = element('label', t.city);
     cityLabel.append(city);
-    const submit = element('button', 'Continuer');
+    const submit = element('button', t.continue);
     submit.className = 'reservation-action';
     submit.type = 'submit';
     form.append(nameLabel, phoneLabel, cityLabel, submit);
@@ -352,31 +378,39 @@
     const photo = document.createElement('img');
     Object.assign(photo, {src:'/Imsfrane-demo/images/gite-atlas/auberge-approach.webp', alt:'', width:56, height:56, decoding:'async'});
     const trip = document.createElement('div');
-    trip.append(element('strong', 'Votre séjour au gîte'),
-      element('p', guests + (guests === 1 ? ' voyageur' : ' voyageurs') + ' · Demi-pension'));
+    const group = [t.travellers + ' ' + guests, t[selection.board]].join(' · ');
+    trip.append(element('strong', t.subject), element('p', group));
     intro.append(photo, trip);
+    if (preview) summary.append(element('p', t.preview));
     const dates = document.createElement('dl');
     dates.className = 'reservation-dates';
-    for (const [label, value] of [['Arrivée', selection.arrival], ['Départ', selection.departure]]) {
+    for (const [label, value] of [[t.arrival, selection.arrival], [t.departure, selection.departure]]) {
       const day = document.createElement('div');
       day.append(element('dt', label), element('dd', format(value)));
       dates.append(day);
     }
     const total = document.createElement('div');
     total.className = 'reservation-summary-total';
-    total.append(element('span', 'Total du séjour'),
-      element('strong', money(nights * (selection.adults * 250 + selection.children * 125))));
+    total.append(element('span', t.total),
+      element('strong', money(pricing.total(selection.board, nights, selection.adults, selection.children, selection.young_children))));
     summary.append(intro, dates, total);
-    const step = element('p', 'Étape 1 sur 2 · Vos coordonnées');
+    const step = element('p', t.details);
     step.className = 'reservation-step';
     content.replaceChildren(step, summary, form, contactWithoutTransfer());
+    phone.addEventListener('input', () => phone.setCustomValidity(''));
     const pendingTicket = crypto.randomUUID();
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (submitPending) return;
+      const normalizedPhone = phone.value.trim().replace(/[ ().-]/g, '');
+      if (!/^(?:0[567]\d{8}|\+[1-9]\d{7,14})$/.test(normalizedPhone)) {
+        phone.setCustomValidity(t.invalid);
+        phone.reportValidity();
+        return;
+      }
       submitPending = true;
       submit.disabled = true;
-      status.textContent = 'Envoi de votre demande…';
+      status.textContent = t.sending;
       try {
         const previousTicket = readTicket();
         const result = await request('submit', {
@@ -386,7 +420,7 @@
         ticket = result.resumed ? previousTicket : pendingTicket;
         saveTicket(ticket);
         render(result, version);
-        if (result.state === 'queued') {
+        if (!preview && result.state === 'queued') {
           fetchWithDeadline(bookingApi, {method:'POST', headers:{'Content-Type':'application/json'},
             body:JSON.stringify({action:'wake', ticket})}, 14000)
             .then(() => fetchStatus(version)).catch(() => {});
@@ -399,28 +433,28 @@
             ['service', 'Failed to fetch', 'NetworkError when attempting to fetch resource.'].includes(error.message) ||
             error.name === 'AbortError' || error instanceof TypeError) {
           status.textContent = error.message === 'active' || error.message === 'limit'
-            ? 'Une demande est déjà en cours pour ce numéro.'
-            : 'La demande n’a pas pu être vérifiée. Vous pouvez reprendre son suivi ou contacter le gîte.';
+            ? t.active
+            : t.pending;
           const recovery = document.createElement('div');
           recovery.dataset.bookingRecovery = '';
           if (recovered) {
-            recovery.append(button('Reprendre ma demande', () => {
+            recovery.append(button(t.resume, () => {
               ticket = recovered;
               fetchStatus(version);
             }));
           }
-          recovery.append(whatsapp('Contacter le gîte sur WhatsApp',
-            'Bonjour, je souhaite reprendre ma demande de réservation.'));
+          recovery.append(whatsapp(t.contact,
+            t.resume));
           form.append(recovery);
           return;
         }
         status.textContent = ({
-          invalid: 'Vérifiez votre nom, votre numéro et les dates sélectionnées.',
-          rooms: 'La disponibilité a changé. Fermez cette fenêtre et relancez la recherche.',
-          unavailable: 'Ces dates ne sont plus disponibles. Relancez la recherche.',
-          stale: 'Le planning se met à jour. Réessayez dans quelques minutes.',
-          limit: 'Trop de demandes ont été envoyées récemment. Réessayez dans quelques minutes.',
-        })[error.message] || 'La demande n’a pas pu être envoyée. Réessayez ou utilisez « Poser une question ».';
+          invalid: t.invalid,
+          rooms: t.rooms,
+          unavailable: t.unavailable,
+          stale: t.stale,
+          limit: t.limit,
+        })[error.message] || t.failed;
       } finally {
         submitPending = false;
         submit.disabled = false;
@@ -438,7 +472,7 @@
       if (!readTicket()) return false;
       const version = open();
       ticket = readTicket();
-      status.textContent = 'Chargement de votre demande…';
+      status.textContent = t.loading;
       fetchStatus(version);
       return true;
     },

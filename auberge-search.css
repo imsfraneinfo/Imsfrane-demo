@@ -1,0 +1,54 @@
+#atlas-find.atlas-find-embedded {
+  box-sizing: border-box;
+  max-inline-size: 590px;
+  margin: 16px 0 0;
+  padding: clamp(14px, 3vw, 23px);
+  border: 1px solid #d0ddd0;
+  border-radius: 12px;
+  background: #f8fbf7;
+  color: #183525;
+  text-align: start;
+}
+#atlas-find h2 { color: #183525; font-size: clamp(19px, 3vw, 25px); line-height: 1.25; margin: 0 0 12px; }
+#atlas-find .af-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px 11px; }
+#atlas-find label { display: grid; grid-template-rows: 1fr auto; gap: 4px; min-inline-size: 0; color: #183525; font-size: 13px; font-weight: 700; line-height: 1.25; }
+#atlas-find :is(input,select) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  border: 1px solid #657a6a;
+  border-radius: 7px;
+  background: #fff;
+  color: #173525;
+  padding: 6px 8px;
+  font: inherit;
+}
+#atlas-find .af-actions, #atlas-find .af-result-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-block-start: 11px; }
+#atlas-find :is(button,a) {
+  box-sizing: border-box;
+  flex: 1 1 125px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 10px;
+  border: 1px solid #254a33;
+  border-radius: 7px;
+  background: #254a33;
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+#atlas-find :is(.af-track,[data-ask]) { background: white; color: #254a33; }
+#atlas-find :is(button,a,input,select):focus-visible { outline: 2px solid #9e5b14; outline-offset: 2px; }
+#atlas-find [hidden] { display: none !important; }
+#atlas-find .af-result { margin-block-start: 12px; padding-block-start: 11px; border-block-start: 1px solid #bacdbb; }
+#atlas-find .af-result p { margin: 0; color: #183525; line-height: 1.4; }
+#atlas-find button:disabled { opacity: .68; cursor: wait; }
+@media (min-width: 1050px) { #atlas-find .af-fields { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 410px) { #atlas-find .af-fields { gap: 8px; } }

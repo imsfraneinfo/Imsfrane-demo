@@ -1,5 +1,6 @@
 (function () {
 'use strict';
+if (window.ImsEnquiry) return;
 const language = document.documentElement.lang?.slice(0,2) || 'en';
 const words = {
  fr:{email:'Envoyer par e-mail',whatsapp:'Envoyer sur WhatsApp',address:'Adresse e-mail',phone:'Téléphone / WhatsApp',hint:'Choisissez l’e-mail ou WhatsApp pour envoyer votre demande. Pour un envoi par e-mail, le téléphone est facultatif.',sending:'Envoi en cours…',sent:'Votre demande a été envoyée par e-mail. Nous vous répondrons à l’adresse indiquée. La réservation reste à confirmer.',failed:'L’envoi par e-mail n’a pas abouti. Vos informations sont conservées : réessayez ou choisissez WhatsApp.',unavailable:'L’envoi direct par e-mail est temporairement indisponible. Vos informations sont conservées. Vous pouvez utiliser WhatsApp ou nous écrire à imsfraneinfo@gmail.com.',limit:'Veuillez patienter avant de réessayer, ou contactez-nous sur WhatsApp.',opening:'Ouverture de WhatsApp…',contact:'Demande depuis le site',optional:'Facultatif pour l’envoi par e-mail',emailHint:'Requise pour l’envoi par e-mail, facultative pour WhatsApp.'},
@@ -14,6 +15,11 @@ const pending = new WeakSet();
 const requestIds = new WeakMap();
 async function send(form, payload, status, button) {
  if (pending.has(form)) return;
+ if (location.hostname === 'imsfraneinfo.github.io') {
+  const messages = {fr:'Mode aperçu. Aucun message envoyé.',en:'Preview mode. No message was sent.',es:'Modo de vista previa. No se ha enviado ningún mensaje.',ar:'وضع المعاينة. لم تُرسل أي رسالة.'};
+  status.textContent = messages[language] || messages.en;
+  return;
+ }
  pending.add(form); const oldText=button.textContent;
  const controls=[...form.querySelectorAll('button[type="submit"],#sendEmail')];
  controls.forEach(b=>b.disabled=true); form.setAttribute('aria-busy','true');
@@ -45,7 +51,18 @@ function init() {
  form.addEventListener('input',()=>{requestIds.delete(form);const status=form.querySelector('[data-enquiry-status]');if(status?.dataset.state==='success'){status.textContent='';delete status.dataset.state;}});
  if(booking)return;
  const status=document.getElementById('contactFormMessage'),date=document.getElementById('contactDate');
- if(date){const now=new Date();date.min=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');}
+ if(date) date.min = new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const query = new URLSearchParams(location.search);
+ const subject = document.getElementById('contactSubject');
+ const subjectValue = query.get('subject');
+ if (subjectValue && Array.from(subject.options).some(option => option.value === subjectValue && !option.disabled)) {
+   subject.value = subjectValue;
+   const arrival = query.get('date') || '';
+   if (date && /^\d{4}-\d{2}-\d{2}$/.test(arrival) && arrival >= date.min) date.value = arrival;
+   const people = document.getElementById('contactPeople');
+   const count = Number(query.get('people'));
+   if (people && Number.isInteger(count) && count >= Number(people.min || 1) && count <= Number(people.max || 60)) people.value = count;
+ }
  const value=id=>(document.getElementById(id)?.value || '').trim();
  const select=document.getElementById('contactSubject');
  const message=()=>[language==='ar'?'مسفران':'IMSFRANE',...['contactName','contactPhone','contactEmail','contactCountry','contactDate','contactPeople'].map(id=>{
