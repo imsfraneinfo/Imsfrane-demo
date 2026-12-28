@@ -112,7 +112,8 @@
 
 /* Keep instructions and form states readable through the site themes. */
 #bookingNew .bk-kicker { color: #315244 !important; }
-#bookingNew .bk-hero .bk-kicker { color: #e0ebe2 !important; }
+#bookingNew :is(.bk-hero,.bk-summary) .bk-kicker { color: #e0ebe2 !important; }
+#bookingNew .bk-choice small { color: #48554d !important; }
 #bookingNew .bk-note { color: #4d5c54 !important; }
 #bookingNew .bk-alert { color: #493717 !important; }
 #bookingNew .bk-alert a { color: #214d36; text-decoration: underline; font-weight: 700; }
