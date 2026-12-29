@@ -314,3 +314,15 @@
 [dir="rtl"] .canyoning-detail .canyoning-slider-controls button {
   transform: scaleX(-1);
 }
+
+/* Authentic trip photo gallery */
+.canyoning-detail .canyoning-slider {
+  max-width: 580px;
+}
+.canyoning-detail .canyoning-slider-track img {
+  height: clamp(300px, 115vw, 640px);
+  object-fit: contain;
+}
+.canyoning-detail .canyoning-photos img:first-child {
+  object-position: center 50%;
+}
