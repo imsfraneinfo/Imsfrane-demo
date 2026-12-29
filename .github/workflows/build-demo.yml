@@ -2,7 +2,7 @@ name: Publish Imsfrane demo
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/build-demo.yml", "build_accommodation_routes.py", "accommodation-menu.js", "auberge-room-photos/**", "build_canyoning.py", "canyoning-assets/**"]
+    paths: [".github/workflows/build-demo.yml", "build_accommodation_routes.py", "accommodation-menu.js", "auberge-room-photos/**", "build_canyoning.py", "update_canyoning_gallery.py", "canyoning-assets/**"]
   workflow_dispatch:
 concurrency:
   group: imsfrane-demo-publish
@@ -30,6 +30,8 @@ jobs:
           if ! grep -q 'activity=canyoning' public/fr/canyoning/index.html; then
             python3 build_canyoning.py public
           fi
+      - name: Apply and verify authentic canyoning photo gallery
+        run: python3 update_canyoning_gallery.py public
       - name: Adapt demo hosting paths and verify the official mirror
         run: |
           python3 - <<'PY'
@@ -96,7 +98,11 @@ jobs:
               home = (root / lang / "index.html").read_text(encoding="utf-8")
               page = (root / lang / "canyoning" / "index.html").read_text(encoding="utf-8")
               assert home.count(link) >= 2 and 'class="hp-activity-card hp-canyoning"' in home, lang
-              assert f'src="{prefix}canyoning-assets/waterfall.webp"' in page, lang
+              assert f'src="{prefix}canyoning-assets/trip-08-waterfall-rappel.webp"' in page, lang
+              assert "1 / 10" in page, lang
+              for asset in Path("canyoning-assets").glob("trip-*.webp"):
+                  assert f'src="{prefix}canyoning-assets/{asset.name}"' in page, (lang, asset.name)
+                  assert (root / "canyoning-assets" / asset.name).is_file(), asset.name
               assert 'class="hp-home canyoning-detail"' in page, lang
               assert 'class="canyoning-hero-inner"' in page and 'href="#canyoning-programme"' in page, lang
           assert "function ensureCanyoningLinks()" in navigation.read_text(encoding="utf-8")
