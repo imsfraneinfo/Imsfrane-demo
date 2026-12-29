@@ -98,7 +98,7 @@ jobs:
               home = (root / lang / "index.html").read_text(encoding="utf-8")
               page = (root / lang / "canyoning" / "index.html").read_text(encoding="utf-8")
               assert home.count(link) >= 2 and 'class="hp-activity-card hp-canyoning"' in home, lang
-              assert f'src="{prefix}canyoning-assets/trip-08-waterfall-rappel.webp"' in page, lang
+              assert f'src="{prefix}canyoning-assets/trip-09-waterfall-guide.webp"' in page, lang
               assert "1 / 10" in page, lang
               for asset in Path("canyoning-assets").glob("trip-*.webp"):
                   assert f'src="{prefix}canyoning-assets/{asset.name}"' in page, (lang, asset.name)

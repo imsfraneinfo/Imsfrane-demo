@@ -40,14 +40,48 @@ ALT = {
 CSS = """
 /* Authentic trip photo gallery */
 .canyoning-detail .canyoning-slider {
-  max-width: 580px;
+  max-width: 520px;
+}
+.canyoning-detail .canyoning-slider-track {
+  scrollbar-width: none;
+  background: transparent;
+}
+.canyoning-detail .canyoning-slider-track::-webkit-scrollbar {
+  display: none;
+}
+.canyoning-detail .canyoning-slider-track > li {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
 }
 .canyoning-detail .canyoning-slider-track img {
-  height: clamp(300px, 115vw, 640px);
-  object-fit: contain;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 .canyoning-detail .canyoning-photos img:first-child {
   object-position: center 50%;
+}
+.canyoning-detail .canyoning-photos img:nth-child(2) {
+  object-position: center 56%;
+}
+.canyoning-detail .canyoning-photos img:nth-child(3) {
+  object-position: 61% 64%;
+}
+@media (max-width: 650px) {
+  .canyoning-detail .canyoning-photos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .52fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    height: clamp(260px, 94vw, 420px);
+    gap: 4px;
+  }
+  .canyoning-detail .canyoning-photos img:not(:first-child) {
+    display: block;
+  }
 }
 """
 def photo(lang, index, hero_first=False):
@@ -64,7 +98,7 @@ def replace_once(html, pattern, transform):
     return result
 
 def update_page(html, lang):
-    hero = [photo(lang, 7, True), photo(lang, 3), photo(lang, 9)]
+    hero = [photo(lang, 8, True), photo(lang, 2), photo(lang, 5)]
     html = replace_once(html, r'(<div class="canyoning-photos">).*?(</div>)',
         lambda m: m[1] + "\n        " + "\n        ".join(hero) + "\n      " + m[2])
     gallery = "\n".join("      <li>" + photo(lang, i) + "</li>" for i in range(len(NAMES)))
@@ -73,9 +107,9 @@ def update_page(html, lang):
     html = replace_once(html, r'(<span aria-live="polite" dir="ltr">)\d+ / \d+(</span>)',
         lambda m: m[1] + "1 / " + str(len(NAMES)) + m[2])
     html = replace_once(html, r'(/canyoning-assets/canyoning\.css)(?:\?[^"]*)?"',
-        lambda m: m[1] + '?v=real-trip-20261229"')
+        lambda m: m[1] + '?v=real-trip-hero2-20261229"')
     html = replace_once(html, r'(<meta property="og:image" content="[^"]*/canyoning-assets/)[^"]+"',
-        lambda m: m[1] + NAMES[7] + '.webp"')
+        lambda m: m[1] + NAMES[8] + '.webp"')
     return html
 
 def build(root):
@@ -88,8 +122,8 @@ def build(root):
             shutil.copyfile(source, target)
     css = destination / "canyoning.css"
     styles = css.read_text(encoding="utf-8")
-    if "/* Authentic trip photo gallery */" not in styles:
-        css.write_text(styles.rstrip() + "\n" + CSS, encoding="utf-8")
+    styles = styles.split("/* Authentic trip photo gallery */", 1)[0].rstrip()
+    css.write_text(styles + "\n" + CSS, encoding="utf-8")
     for lang in ALT:
         page = root / lang / "canyoning" / "index.html"
         html = update_page(page.read_text(encoding="utf-8"), lang)
