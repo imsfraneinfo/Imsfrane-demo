@@ -62,21 +62,40 @@ CSS = """
   object-fit: cover;
   object-position: center;
 }
+/* Matched portrait proportions across the hero mosaic. */
+.canyoning-detail .canyoning-photos {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+.canyoning-detail .canyoning-photos img {
+  object-fit: cover;
+  object-position: var(--photo-focus, 50% 50%);
+}
+.canyoning-detail .canyoning-slider-track img {
+  object-position: var(--photo-focus, 50% 50%);
+}
+/* Individual focal points keep the people and equipment in frame. */
+.canyoning-detail img[src$="trip-01-meeting.webp"] { --photo-focus: 48% 82%; }
+.canyoning-detail img[src$="trip-02-mountain-trail.webp"] { --photo-focus: 50% 77%; }
+.canyoning-detail img[src$="trip-03-approach.webp"] { --photo-focus: 52% 72%; }
+.canyoning-detail img[src$="trip-04-team-briefing.webp"] { --photo-focus: 61% 72%; }
+.canyoning-detail img[src$="trip-05-guide-briefing.webp"] { --photo-focus: 57% 68%; }
+.canyoning-detail img[src$="trip-06-rope-preparation.webp"] { --photo-focus: 74% 91%; }
+.canyoning-detail img[src$="trip-07-first-descent.webp"] { --photo-focus: 54% 62%; }
+.canyoning-detail img[src$="trip-08-waterfall-rappel.webp"] { --photo-focus: 50% 53%; }
+.canyoning-detail img[src$="trip-09-waterfall-guide.webp"] { --photo-focus: 53% 100%; }
+.canyoning-detail img[src$="trip-10-waterfall-finish.webp"] { --photo-focus: 65% 80%; }
+/* Match the base first-child selector's specificity. */
 .canyoning-detail .canyoning-photos img:first-child {
-  object-position: center 50%;
-}
-.canyoning-detail .canyoning-photos img:nth-child(2) {
-  object-position: center 56%;
-}
-.canyoning-detail .canyoning-photos img:nth-child(3) {
-  object-position: 61% 64%;
+  object-position: var(--photo-focus, 50% 50%);
 }
 @media (max-width: 650px) {
   .canyoning-detail .canyoning-photos {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, .52fr);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     grid-template-rows: repeat(2, minmax(0, 1fr));
-    height: clamp(260px, 94vw, 420px);
+    width: 100%;
+    aspect-ratio: 9 / 8;
+    height: auto;
     gap: 4px;
   }
   .canyoning-detail .canyoning-photos img:not(:first-child) {
@@ -107,7 +126,7 @@ def update_page(html, lang):
     html = replace_once(html, r'(<span aria-live="polite" dir="ltr">)\d+ / \d+(</span>)',
         lambda m: m[1] + "1 / " + str(len(NAMES)) + m[2])
     html = replace_once(html, r'(/canyoning-assets/canyoning\.css)(?:\?[^"]*)?"',
-        lambda m: m[1] + '?v=real-trip-hero2-20261229"')
+        lambda m: m[1] + '?v=real-trip-smartcrop-20261229"')
     html = replace_once(html, r'(<meta property="og:image" content="[^"]*/canyoning-assets/)[^"]+"',
         lambda m: m[1] + NAMES[8] + '.webp"')
     return html
